@@ -1,0 +1,51 @@
+# Windsurf Rules
+# Read by Windsurf IDE — mirrors .cursor/rules/ but in plain format.
+# See full context: CLAUDE.md | ai/context/conventions.md | tech/tech-stack.md
+
+## Project Identity
+- Framework: Next.js 15 App Router
+- Language: TypeScript 5 (strict)
+- Styling: Tailwind CSS v4 + CSS custom properties from design tokens
+- Package manager: npm
+
+## Core Rules (Always Apply)
+
+### Never Do
+- Do not use `any` TypeScript type — use `unknown` and narrow
+- Do not use default exports for React components
+- Do not hard-code colors (#hex, rgb) — use design tokens from design/tokens/tokens.json
+- Do not use `console.log` in src/ — use console.warn/error or a logger utility
+- Do not use `useEffect` to fetch data — use Server Components or data fetching libraries
+- Do not add npm dependencies without human approval
+
+### Always Do
+- Use named exports for components
+- Use Next.js `<Image>` and `<Link>` components instead of native HTML equivalents
+- Use `@/` path aliases for imports (configured in tsconfig.json)
+- Add `data-testid` to all components for testability
+- Check prefers-reduced-motion before adding animations
+- Wrap async operations in try/catch with typed error handling
+
+### File Naming
+- Components: PascalCase (UserCard.tsx)
+- Utilities: camelCase (formatDate.ts)
+- Hooks: useCamelCase.ts
+- Routes: kebab-case directories (user-profile/)
+- Tests: ComponentName.test.tsx co-located with source
+
+### Architecture
+- Server Components are the default — add 'use client' only when needed
+- Keep client islands small and focused
+- Feature-first folder organization inside src/components/
+- No barrel index.ts files — import directly
+
+## Design System
+- All visual values come from design/tokens/tokens.json
+- Token naming: --token-[category]-[name]
+- Accessibility: WCAG 2.2 AA minimum
+- Dark mode: required — use semantic tokens not primitive colors
+
+## Workflow
+For complex tasks (>3 files), always create a plan first.
+When uncertain, ask before acting.
+After changes, run: npm run typecheck && npm run lint && npm run test

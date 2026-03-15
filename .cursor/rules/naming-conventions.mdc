@@ -1,0 +1,45 @@
+---
+description: Naming convention rules. Apply whenever creating or renaming files, variables, functions, types, or components.
+alwaysApply: true
+---
+
+# Naming Convention Rules
+
+> Full reference: `NAMING_CONVENTIONS.md` at the project root.
+
+## Files & Folders
+- Folders: `kebab-case` always — `user-auth/`, `02-design/`
+- Markdown docs: `kebab-case.md` — `design-system.md`
+- Source files: `kebab-case.ts` — `auth-service.ts`
+- React components: `PascalCase.tsx` — `UserCard.tsx`
+- Hooks: `use-kebab-case.ts` — `use-auth.ts`
+- Test files: `[name].test.ts` — `auth-service.test.ts`
+- Type files: `kebab-case.types.ts` — `user.types.ts`
+
+## Variables & Functions
+- Variables: `camelCase` — `userName`, `currentPage`
+- Functions: `camelCase` verb-first — `getUserById()`, `formatDate()`
+- Booleans: `is/has/can/should` prefix — `isLoading`, `hasAccess`
+- Event handlers: `handle` prefix — `handleSubmit()`, `handleClose()`
+- Callback props: `on` prefix — `onSubmit`, `onChange`
+
+## Types & Components
+- Types/Interfaces: `PascalCase` — `UserProfile`, `ApiResponse`
+- Component props: `[Name]Props` — `UserCardProps`
+- Enums: `PascalCase`, values `SCREAMING_SNAKE_CASE` — `UserRole.SUPER_ADMIN`
+
+## Constants & Environment
+- Constants: `SCREAMING_SNAKE_CASE` — `MAX_RETRY_COUNT`
+- Env vars: `SCREAMING_SNAKE_CASE` — `DATABASE_URL`
+- Browser-exposed (Next.js): prefix with `NEXT_PUBLIC_`
+
+## Database
+- Tables: `snake_case` plural — `users`, `order_items`
+- Columns: `snake_case` — `created_at`, `user_id`
+- Foreign keys: `[table_singular]_id` — `user_id`
+
+## Don'ts
+- ❌ No abbreviations (use `authentication` not `auth` in var names)
+- ❌ No single-letter variables except loop indexes (`i`, `j`, `k`)
+- ❌ No `data`, `info`, `stuff` as variable names — be specific
+- ❌ No `temp` or `tmp` variables in production code

@@ -1,0 +1,73 @@
+---
+description: Design system and component rules for Cursor AI
+globs: ["**/*.tsx", "**/*.css", "src/components/**"]
+alwaysApply: false
+---
+
+# Design Rules — UI & Components
+
+## Design System Principles
+1. **Token-first:** every visual value (color, spacing, radius, font size) comes from `design/tokens/tokens.json`
+2. **Accessible by default:** all interactive components need focus styles, ARIA labels, and keyboard support
+3. **Dark mode aware:** components must work in both light and dark themes — use semantic tokens, not primitive tokens
+4. **Motion respect:** check `prefers-reduced-motion` before any CSS animation or transition
+
+## Component Architecture (Atomic Design)
+- **Atoms:** primitives — `Button`, `Input`, `Badge`, `Icon`, `Avatar`
+- **Molecules:** composed atoms — `SearchBar`, `FormField`, `UserCard`
+- **Organisms:** complex sections — `NavigationBar`, `DataTable`, `HeroSection`
+- **Templates:** page layouts
+- **Pages:** full routes in `app/`
+
+## Component Requirements
+Every new component must:
+1. Export as a **named export** (not default)
+2. Accept `className` prop for Tailwind composition
+3. Forward `ref` if it wraps a native element (use `React.forwardRef`)
+4. Include a `data-testid` attribute (kebab-case: `data-testid="user-card"`)
+5. Handle both `disabled` and `aria-disabled` states for interactive elements
+
+## CSS / Tailwind Rules
+- Use Tailwind utility classes for layout (`flex`, `grid`, `p-4`)
+- Use CSS custom properties (design tokens) for colors and brand values
+- Use `clsx` or `cn()` helper for conditional classes
+- Never mix Tailwind arbitrary values (`bg-[#hex]`) — create a token instead
+
+## Accessibility Requirements (Non-Negotiable)
+- All `<img>` must have meaningful `alt` text (or `alt=""` for decorative)
+- All `<button>` must have accessible text (visible or via `aria-label`)
+- All form `<input>` must have associated `<label>`
+- Color contrast: minimum 4.5:1 for normal text, 3:1 for large text
+- All modals/dialogs must trap focus and be closeable with Escape
+- See `design/accessibility.md` for full checklist
+
+## Animation & Motion
+```css
+/* Always wrap animations in this media query */
+@media (prefers-reduced-motion: no-preference) {
+  .animated-element {
+    animation: fadeIn 0.2s ease-out;
+  }
+}
+```
+
+## Component File Template
+```tsx
+// src/components/[feature]/ComponentName.tsx
+import type { ComponentProps } from "react";
+import { cn } from "@lib/utils";
+
+type ComponentNameProps = ComponentProps<"div"> & {
+  // your props here
+};
+
+export function ComponentName({ className, ...props }: ComponentNameProps) {
+  return (
+    <div
+      className={cn("base-classes", className)}
+      data-testid="component-name"
+      {...props}
+    />
+  );
+}
+```

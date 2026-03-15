@@ -1,0 +1,59 @@
+---
+description: Testing rules. Apply when writing or modifying test files, or adding new business logic.
+alwaysApply: false
+globs: ["**/*.test.ts", "**/*.test.tsx", "**/*.spec.ts", "tests/**/*"]
+---
+
+# Testing Rules
+
+> Full reference: `docs/04-testing/test-strategy.md`
+
+## Testing Philosophy
+- Test behavior, not implementation details.
+- Tests are documentation — a failing test should tell you exactly what broke.
+- Each test has ONE assertion focus (may have multiple `expect` calls if they test the same behavior).
+- Tests must be deterministic — no randomness, no time dependencies without mocking.
+
+## Required Test Coverage
+- **Unit tests:** All functions with logic > 2 lines
+- **Integration tests:** All API routes and service methods
+- **E2E tests:** All critical user flows (login, checkout, primary feature)
+- **Coverage target:** Minimum 80% line coverage
+
+## Test File Naming
+- Unit: `[file-name].test.ts` — co-located next to the file under test
+- Integration: `[feature].integration.test.ts` — in `tests/integration/`
+- E2E: `[flow-name].e2e.ts` — in `tests/e2e/`
+
+## Test Structure (AAA Pattern)
+```typescript
+describe('FunctionOrClassName', () => {
+  it('should [expected behavior] when [condition]', () => {
+    // Arrange
+    const input = buildUser({ role: 'admin' })
+
+    // Act
+    const result = someFunction(input)
+
+    // Assert
+    expect(result).toEqual(expectedOutput)
+  })
+})
+```
+
+## Rules
+- ✅ Use `describe` blocks to group related tests
+- ✅ Use `it('should...')` for test names
+- ✅ Mock external dependencies (DB, APIs, email) — never hit real services in unit tests
+- ✅ Use builder functions (`buildUser()`) for test data, not inline objects
+- ✅ Reset mocks after each test (`afterEach(() => jest.clearAllMocks())`)
+- ❌ No `test.only` or `describe.only` committed to main
+- ❌ No `test.skip` without a comment explaining why
+- ❌ No testing implementation details (don't test that a specific function was called unless it's the contract)
+- ❌ No assertions on `console.log` output
+
+## When Writing New Logic
+Always write or ask for tests:
+1. Unit test for the pure function/service method
+2. Integration test if it touches external systems
+3. Update `docs/04-testing/test-plan.md` for the current feature

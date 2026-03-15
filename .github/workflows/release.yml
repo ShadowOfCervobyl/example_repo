@@ -1,0 +1,48 @@
+# Release — Generate Changelog & Create GitHub Release
+# Triggered when a version tag matching v*.*.* is pushed.
+# Creates a GitHub release with an auto-generated changelog.
+
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+jobs:
+  release:
+    name: Create Release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # Required to create releases
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # Full history for changelog generation
+
+      - name: Generate Changelog
+        id: changelog
+        uses: orhun/git-cliff-action@v3
+        with:
+          config: cliff.toml  # Optional: create cliff.toml for custom changelog format
+          args: --latest --strip header
+        # Alternative: use conventional-changelog or release-please
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Release ${{ github.ref_name }}
+          body: ${{ steps.changelog.outputs.content }}
+          draft: false
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          # e.g. v1.0.0-beta.1 → prerelease: true
+
+      - name: Update Release Notes Doc
+        run: |
+          echo "## ${{ github.ref_name }} — $(date '+%Y-%m-%d')" >> docs/01-product/release-notes.md
+          echo "" >> docs/01-product/release-notes.md
+          echo "${{ steps.changelog.outputs.content }}" >> docs/01-product/release-notes.md
+          echo "" >> docs/01-product/release-notes.md
+          # Note: This step requires a commit — consider a separate bot commit workflow

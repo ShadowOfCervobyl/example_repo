@@ -1,0 +1,49 @@
+---
+description: General coding rules for this project. Apply to all files.
+alwaysApply: true
+---
+
+# General Coding Rules
+
+## Project Identity
+- Project: [PROJECT NAME]
+- Full context: Read `CLAUDE.md` and `NAMING_CONVENTIONS.md` before coding.
+- Docs root: `docs/` — all specs, decisions, and designs live here.
+
+## Code Quality
+- Write code that is readable first, performant second.
+- Functions should do ONE thing. Extract helpers if logic branches.
+- Maximum file length: **300 lines**. Split into modules if exceeded.
+- Maximum function length: **50 lines**. Extract if longer.
+- No dead code — remove commented-out code blocks before committing.
+- No `console.log` in committed code — use a logger utility.
+- No `any` types in TypeScript unless absolutely necessary — document why if used.
+
+## Naming
+- Follow `NAMING_CONVENTIONS.md` exactly.
+- Variable/function: `camelCase`
+- Files/folders: `kebab-case`
+- Components: `PascalCase`
+- Constants/env: `SCREAMING_SNAKE_CASE`
+
+## Error Handling
+- Always handle async errors — use try/catch or .catch()
+- Return meaningful error messages — not just "Error"
+- Log errors with enough context to debug (function name, input params)
+- Never swallow errors silently
+
+## Imports
+- Use absolute imports with path aliases (e.g. `@/components/`) over relative `../../`
+- Group imports: 1) libraries, 2) internal modules, 3) relative files
+- Order within groups: alphabetical
+
+## Security
+- Never hardcode credentials, tokens, or secrets
+- Validate and sanitize all user inputs server-side
+- See `docs/03-development/security.md` for the full checklist
+
+## Before Committing
+- Run linter and fix all errors
+- Run typecheck — zero type errors
+- Run tests — all must pass
+- Update docs if behavior changed

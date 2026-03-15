@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 💬 Ask a question
+    url: https://github.com/[ORG]/[REPO]/discussions
+    about: Use GitHub Discussions for general questions and ideas.
+  - name: 📚 Documentation
+    url: https://github.com/[ORG]/[REPO]/blob/main/docs/README.md
+    about: Check the docs before opening an issue.

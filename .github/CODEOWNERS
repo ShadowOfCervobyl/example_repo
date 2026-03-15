@@ -1,0 +1,27 @@
+# Owners by Code Area
+# See: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+# Default owner — reviewed by at least 1 team member
+*                   @your-org/team
+
+# Product documentation — product team reviews
+/product/           @your-org/product
+
+# Design system & tokens — design team + frontend lead
+/design/            @your-org/design @your-org/frontend-lead
+/src/styles/        @your-org/design @your-org/frontend-lead
+
+# AI tooling configuration — team lead reviews changes to agent behavior
+CLAUDE.md           @your-org/team-lead
+AGENTS.md           @your-org/team-lead
+/ai/                @your-org/team-lead
+/.cursor/           @your-org/team-lead
+.windsurfrules      @your-org/team-lead
+
+# CI/CD — devops / team lead
+/.github/           @your-org/team-lead
+/infra/             @your-org/devops
+
+# Security-sensitive areas — require security review
+/src/auth/          @your-org/security @your-org/team-lead
+/src/middleware.ts  @your-org/security @your-org/team-lead

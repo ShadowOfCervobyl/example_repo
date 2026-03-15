@@ -1,0 +1,159 @@
+/* =============================================================================
+   globals.css — Design Token CSS Custom Properties + Base Styles
+   Source of truth: design/tokens/tokens.json
+   DO NOT add hard-coded color values here — always use CSS custom properties
+   ============================================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Light Mode Tokens (default)
+   ───────────────────────────────────────────────────────────────────────────── */
+:root {
+  /* --- Brand Colors --- */
+  --token-color-brand-default:    #2563eb;  /* brand.600 */
+  --token-color-brand-hover:      #1d4ed8;  /* brand.700 */
+  --token-color-brand-subtle:     #eff6ff;  /* brand.50  */
+  --token-color-brand-text:       #1d4ed8;  /* brand.700 */
+
+  /* --- Background --- */
+  --token-color-bg-default:       #ffffff;
+  --token-color-bg-subtle:        #f8fafc;
+  --token-color-bg-muted:         #f1f5f9;
+  --token-color-bg-inverse:       #0f172a;
+
+  /* --- Foreground / Text --- */
+  --token-color-fg-default:       #0f172a;
+  --token-color-fg-muted:         #64748b;
+  --token-color-fg-subtle:        #94a3b8;
+  --token-color-fg-inverse:       #ffffff;
+
+  /* --- Border --- */
+  --token-color-border-default:   #e2e8f0;
+  --token-color-border-strong:    #cbd5e1;
+  --token-color-border-focus:     #3b82f6;
+
+  /* --- Status --- */
+  --token-color-status-success:   #22c55e;
+  --token-color-status-warning:   #f59e0b;
+  --token-color-status-error:     #ef4444;
+  --token-color-status-info:      #3b82f6;
+
+  /* --- Semantic Background (status) --- */
+  --token-color-bg-success:       #f0fdf4;
+  --token-color-bg-warning:       #fffbeb;
+  --token-color-bg-error:         #fef2f2;
+  --token-color-bg-info:          #eff6ff;
+
+  /* --- Spacing (component) --- */
+  --token-space-xs:               4px;
+  --token-space-sm:               8px;
+  --token-space-md:               16px;
+  --token-space-lg:               24px;
+  --token-space-xl:               32px;
+  --token-space-2xl:              48px;
+  --token-space-3xl:              64px;
+
+  /* --- Border Radius --- */
+  --token-radius-sm:              4px;
+  --token-radius-md:              8px;
+  --token-radius-lg:              12px;
+  --token-radius-xl:              16px;
+  --token-radius-full:            9999px;
+
+  /* --- Typography --- */
+  --token-font-sans:              'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --token-font-mono:              'JetBrains Mono', 'Fira Code', Consolas, monospace;
+  --token-font-size-xs:           0.75rem;    /* 12px */
+  --token-font-size-sm:           0.875rem;   /* 14px */
+  --token-font-size-base:         1rem;       /* 16px */
+  --token-font-size-lg:           1.125rem;   /* 18px */
+  --token-font-size-xl:           1.25rem;    /* 20px */
+  --token-font-size-2xl:          1.5rem;     /* 24px */
+  --token-font-size-3xl:          1.875rem;   /* 30px */
+  --token-font-size-4xl:          2.25rem;    /* 36px */
+
+  /* --- Motion --- */
+  --token-duration-instant:       50ms;
+  --token-duration-fast:          150ms;
+  --token-duration-normal:        250ms;
+  --token-duration-slow:          400ms;
+  --token-easing-default:         cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* --- Shadow --- */
+  --token-shadow-sm:              0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --token-shadow-md:              0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --token-shadow-lg:              0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Dark Mode Tokens
+   ───────────────────────────────────────────────────────────────────────────── */
+.dark {
+  --token-color-brand-default:    #3b82f6;
+  --token-color-brand-hover:      #60a5fa;
+  --token-color-brand-subtle:     rgba(59, 130, 246, 0.1);
+  --token-color-brand-text:       #60a5fa;
+
+  --token-color-bg-default:       #0f172a;
+  --token-color-bg-subtle:        #1e293b;
+  --token-color-bg-muted:         #334155;
+  --token-color-bg-inverse:       #ffffff;
+
+  --token-color-fg-default:       #f8fafc;
+  --token-color-fg-muted:         #94a3b8;
+  --token-color-fg-subtle:        #64748b;
+  --token-color-fg-inverse:       #0f172a;
+
+  --token-color-border-default:   #1e293b;
+  --token-color-border-strong:    #334155;
+
+  --token-shadow-sm:              0 1px 2px 0 rgb(0 0 0 / 0.3);
+  --token-shadow-md:              0 4px 6px -1px rgb(0 0 0 / 0.4);
+  --token-shadow-lg:              0 10px 15px -3px rgb(0 0 0 / 0.5);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Base Reset & Global Styles
+   ───────────────────────────────────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-family: var(--token-font-sans);
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background-color: var(--token-color-bg-default);
+  color: var(--token-color-fg-default);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Focus Styles (accessibility — DO NOT REMOVE)
+   ───────────────────────────────────────────────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--token-color-border-focus);
+  outline-offset: 2px;
+  border-radius: var(--token-radius-sm);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Reduced Motion (accessibility)
+   ───────────────────────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

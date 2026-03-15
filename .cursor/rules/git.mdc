@@ -1,0 +1,65 @@
+---
+description: Git workflow rules. Apply when creating branches, writing commit messages, or preparing pull requests.
+alwaysApply: false
+---
+
+# Git Workflow Rules
+
+> Full reference: `CONTRIBUTING.md`
+
+## Branch Naming
+```
+feat/FEAT-NNN-kebab-description    → new features
+fix/FIX-NNN-kebab-description      → bug fixes
+chore/kebab-description            → tooling, deps, config
+docs/kebab-description             → docs only
+refactor/kebab-description         → refactor, no new behavior
+```
+
+## Commit Format (Conventional Commits)
+```
+<type>(<scope>): <imperative short summary>
+
+[optional body — explain WHY not WHAT]
+
+[optional footer — CLOSES #NNN, BREAKING CHANGE: ...]
+```
+
+**Types:** `feat` | `fix` | `docs` | `style` | `refactor` | `test` | `chore` | `perf` | `ci`
+
+### Good Examples
+```
+feat(auth): add Google OAuth login
+fix(dashboard): correct revenue calculation for zero values
+test(auth): add unit tests for token refresh flow
+chore(deps): upgrade to Next.js 15.2
+docs(api): document pagination parameters
+```
+
+### Bad Examples
+```
+"fixing stuff"
+"WIP"
+"update files"
+"misc changes"
+```
+
+## Commit Rules
+- ✅ Commits are atomic — one logical change per commit
+- ✅ Present tense, imperative mood: "add feature" not "added feature"
+- ✅ Reference issue/feature IDs in footers when relevant: `CLOSES #42`
+- ❌ No `WIP` commits on PRs going to `main`
+- ❌ Never commit directly to `main` or `release/*`
+- ❌ No `console.log`, `debugger`, or test-only code in commits
+
+## Before Opening a PR
+1. Rebase on latest `main`
+2. Run: lint → typecheck → tests (all must pass)
+3. Fill the PR template completely
+4. Self-review your diff — remove debugging code, check naming
+5. Request review from the right `CODEOWNERS`
+
+## Merge Strategy
+- **Squash merge** to `main` — clean linear history
+- **Merge commit** for `release/*` branches only
+- Delete the source branch after merge
