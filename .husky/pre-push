@@ -1,0 +1,25 @@
+# pre-push — Tier 2 local CI gate (~2–5min)
+#
+# Runs npm run ci:push (format, lint, typecheck, unit + integration tests,
+# coverage ≥80%, deadcode, token validation, a11y, production build),
+# then smoke E2E tests tagged @smoke when tests/e2e/*.spec.ts exist.
+#
+# Full E2E suite runs in remote CI on PRs to staging/main only.
+# See docs/development-plan.md §9.
+#
+# To bypass in an emergency: git push --no-verify
+# Never bypass when pushing to staging or main.
+
+set -e
+
+echo "[pre-push] Running full local CI gate (ci:push)..."
+npm run ci:push
+
+echo "[pre-push] Running smoke E2E tests (@smoke tag)..."
+if find tests/e2e -name "*.spec.ts" 2>/dev/null | grep -q .; then
+  npm run test:e2e:smoke
+else
+  echo "[pre-push] No E2E tests found — skipping smoke suite."
+fi
+
+echo "[pre-push] All local checks passed."

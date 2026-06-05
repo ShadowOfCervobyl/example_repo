@@ -1,20 +1,21 @@
 # CLAUDE.md — Project Memory
 
-> Read at session start. Keep concise, current, and actionable. Update when the project evolves.
-> **Required before any implementation:** `docs/development-plan.md`
+> Read at session start. Keep concise, current, and actionable. Update when the
+> project evolves. **Required before any implementation:**
+> `docs/development-plan.md`
 
 ---
 
 ## Project Overview
 
-**Name:** [Project Name]
-**Type:** [Web App / API / Mobile / Library]
-**Status:** [Alpha / Beta / Production]
-**Stack snapshot:** TypeScript · Next.js (App Router) · Tailwind CSS · PostgreSQL · Vercel
+**Name:** [Project Name] **Type:** [Web App / API / Mobile / Library]
+**Status:** [Alpha / Beta / Production] **Stack snapshot:** TypeScript · Next.js
+(App Router) · Tailwind CSS · PostgreSQL · Vercel
 
 **One-liner:** [What this product does in one sentence.]
 
-**Doc index:** `docs/README.md` → `docs/development-plan.md` (**required before any implementation**) → `product/PRD.md` → `tech/architecture.md`
+**Doc index:** `docs/README.md` → `docs/development-plan.md` (**required before
+any implementation**) → `product/PRD.md` → `tech/architecture.md`
 
 ---
 
@@ -61,9 +62,9 @@ npm run test:e2e         # Playwright E2E and regression tests
 npm run test:a11y        # Accessibility tests
 npm run validate-tokens  # Validate design tokens against DTCG schema
 npm run deadcode         # Dead code and unused export check (run after dep/export changes)
-npm run ci:commit        # Pre-commit gate: format + lint + typecheck + unit tests
-npm run ci:push          # Pre-push gate: ci:commit + integration + coverage (≥80%)
-npm run ci:pr            # Full pipeline parity: ci:commit + ci:push
+npm run ci:commit        # Tier 1: lint-staged + typecheck (Husky pre-commit)
+npm run ci:push          # Tier 2: full local gate — see docs/development-plan.md §9
+npm run ci:pr            # Tier 3: ci:push + smoke E2E + npm audit (before opening PR)
 ```
 
 ---
@@ -71,22 +72,28 @@ npm run ci:pr            # Full pipeline parity: ci:commit + ci:push
 ## Code Conventions
 
 ### Naming
+
 - **Components:** PascalCase (`UserCard.tsx`, `AuthProvider.tsx`)
-- **Utilities / hooks files:** kebab-case (`format-date.ts`, `use-auth-session.ts`)
+- **Utilities / hooks files:** kebab-case (`format-date.ts`,
+  `use-auth-session.ts`)
 - **Hook exports:** `useCamelCase` (`useAuthSession`)
 - **Constants:** `SCREAMING_SNAKE_CASE` (`MAX_RETRY_COUNT`)
-- **Types/Interfaces:** PascalCase, no `I` prefix (`UserProfile`, not `IUserProfile`)
+- **Types/Interfaces:** PascalCase, no `I` prefix (`UserProfile`, not
+  `IUserProfile`)
 - **Files/paths:** kebab-case for everything except component files
 
 ### Architecture Rules
+
 - **No barrel files** — import directly from source files
 - **Feature-first** inside `src/components/` — group by domain, not type
-- **Server Components by default** — `'use client'` only when browser APIs or interactivity require it
+- **Server Components by default** — `'use client'` only when browser APIs or
+  interactivity require it
 - **No `any` types** — use `unknown` and narrow, or define proper types
 - **Design tokens only** — no hard-coded color, spacing, or radius in JSX or CSS
 - **`@/` path aliases** — no `../../` beyond one level
 
 ### Quality gates
+
 - **`npm run lint` must exit 0 with zero warnings** — this is a merge blocker
 - **Never `--no-verify`** on commit or push — fix the underlying issue
 - **Never `eslint-disable`** without human approval
@@ -99,33 +106,38 @@ npm run ci:pr            # Full pipeline parity: ci:commit + ci:push
 > Read `ai/context/gotchas.md` before modifying existing patterns.
 
 Key gotchas:
-- Environment variables: client-side vars must be `NEXT_PUBLIC_*` — never put secrets here
+
+- Environment variables: client-side vars must be `NEXT_PUBLIC_*` — never put
+  secrets here
 - Database: run migrations before testing against local DB
-- Design tokens: changes to `design/tokens/tokens.json` require `npm run validate-tokens` before committing
-- Auth: session checks live in middleware — do not add auth guards in individual components
-- `'use client'` on a layout makes all children client components — push it to the smallest leaf
+- Design tokens: changes to `design/tokens/tokens.json` require
+  `npm run validate-tokens` before committing
+- Auth: session checks live in middleware — do not add auth guards in individual
+  components
+- `'use client'` on a layout makes all children client components — push it to
+  the smallest leaf
 
 ---
 
 ## Deeper Context (load on demand — not all at once)
 
-| Topic | File |
-| ----- | ---- |
-| Implementation checklist | `docs/development-plan.md` |
-| Full architecture | `tech/architecture.md` |
-| Tech stack rationale | `tech/tech-stack.md` |
-| API contracts | `tech/api-spec.md` |
-| Security program | `tech/security.md` |
-| Naming conventions | `NAMING_CONVENTIONS.md` |
-| Codebase navigation map | `ai/context/codebase-map.md` |
-| Known footguns | `ai/context/gotchas.md` |
+| Topic                        | File                              |
+| ---------------------------- | --------------------------------- |
+| Implementation checklist     | `docs/development-plan.md`        |
+| Full architecture            | `tech/architecture.md`            |
+| Tech stack rationale         | `tech/tech-stack.md`              |
+| API contracts                | `tech/api-spec.md`                |
+| Security program             | `tech/security.md`                |
+| Naming conventions           | `NAMING_CONVENTIONS.md`           |
+| Codebase navigation map      | `ai/context/codebase-map.md`      |
+| Known footguns               | `ai/context/gotchas.md`           |
 | Design system (all surfaces) | `design/design-system-central.md` |
-| Design tokens | `design/tokens/tokens.json` |
-| Component inventory | `design/component-library.md` |
-| SEO and AEO | `design/search-discovery.md` |
-| Product context | `product/PRD.md` |
-| User personas | `product/user-personas.md` |
-| Agent rules | `AGENTS.md` |
+| Design tokens                | `design/tokens/tokens.json`       |
+| Component inventory          | `design/component-library.md`     |
+| SEO and AEO                  | `design/search-discovery.md`      |
+| Product context              | `product/PRD.md`                  |
+| User personas                | `product/user-personas.md`        |
+| Agent rules                  | `AGENTS.md`                       |
 
 ---
 

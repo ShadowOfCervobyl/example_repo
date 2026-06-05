@@ -1,0 +1,15 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": ["src/**/*.{ts,tsx}"],
+  "project": ["**/*.{ts,tsx,js,mjs}"],
+  "ignore": ["tests/**", ".next/**", "coverage/**", "scripts/**"],
+  "ignoreDependencies": [
+    "@testing-library/react",
+    "postcss",
+    "@eslint/js",
+    "typescript-eslint",
+    "eslint-plugin-react",
+    "eslint-plugin-react-hooks",
+    "eslint-plugin-jsx-a11y"
+  ]
+}

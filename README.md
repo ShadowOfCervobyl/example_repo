@@ -1,14 +1,19 @@
 # AI-First Project Template
 
-A structured, opinionated starter for software teams building with AI agents. Every file has a purpose. Every rule is enforced.
+A structured, opinionated starter for software teams building with AI agents.
+Every file has a purpose. Every rule is enforced.
 
 ---
 
 ## What this is
 
-This template encodes the practices behind disciplined AI-assisted development — the patterns that keep AI-generated output production-quality rather than prototype-quality. It is opinionated by design: concrete rules, automated enforcement, and clear ownership over every architectural decision.
+This template encodes the practices behind disciplined AI-assisted development —
+the patterns that keep AI-generated output production-quality rather than
+prototype-quality. It is opinionated by design: concrete rules, automated
+enforcement, and clear ownership over every architectural decision.
 
-Use it to start a new project, or extract the parts that solve specific pain points in an existing one.
+Use it to start a new project, or extract the parts that solve specific pain
+points in an existing one.
 
 ---
 
@@ -16,24 +21,35 @@ Use it to start a new project, or extract the parts that solve specific pain poi
 
 Teams and developers who:
 
-- Use AI coding agents (Claude Code, Cursor, Windsurf, or similar) as part of their workflow
+- Use AI coding agents (Claude Code, Cursor, Windsurf, or similar) as part of
+  their workflow
 - Want automated quality gates, not just guidelines in a wiki
 - Need a structure that scales from prototype to production without a rewrite
-- Care about security, accessibility, and long-term maintainability alongside shipping speed
+- Care about security, accessibility, and long-term maintainability alongside
+  shipping speed
 
 ---
 
 ## What is included
 
-- **Master Development Plan** — a binding contract that governs every implementation, human or AI
-- **Centralized design system** — design tokens, shadcn/UI primitives, and copy standards for all surfaces (web, admin, marketing, email, mobile)
-- **Security program** — OWASP Top 10, CWE taxonomy, Gitleaks on every commit, RLS testing protocol
-- **Quality gates** — 80% coverage floor, zero-warning lint, pre-commit and pre-push Husky hooks
-- **CI pipeline** — secrets scan, dependency audit, quality, sharded unit tests, coverage gate, build, sharded E2E, accessibility
-- **Docs quality gate** — CI checks that source changes include corresponding documentation updates
-- **SEO and AEO** — structured data, Core Web Vitals targets, AI engine discoverability
-- **AI context layer** — agent memory, codebase map, known footguns, prompt library, skill routing
-- **Documentation system** — one canonical owner per topic, no duplication enforced
+- **Master Development Plan** — a binding contract that governs every
+  implementation, human or AI
+- **Centralized design system** — design tokens, shadcn/UI primitives, and copy
+  standards for all surfaces (web, admin, marketing, email, mobile)
+- **Security program** — OWASP Top 10, CWE taxonomy, Gitleaks on every commit,
+  RLS testing protocol
+- **Quality gates** — 80% coverage floor, zero-warning lint, pre-commit and
+  pre-push Husky hooks
+- **CI pipeline** — secrets scan, dependency audit, quality, sharded unit tests,
+  coverage gate, build, sharded E2E, accessibility
+- **Docs quality gate** — CI checks that source changes include corresponding
+  documentation updates
+- **SEO and AEO** — structured data, Core Web Vitals targets, AI engine
+  discoverability
+- **AI context layer** — agent memory, codebase map, known footguns, prompt
+  library, skill routing
+- **Documentation system** — one canonical owner per topic, no duplication
+  enforced
 
 ---
 
@@ -61,34 +77,45 @@ npm run dev
 
 ### The master development plan
 
-`docs/development-plan.md` is the binding implementation contract for every change. It covers planning protocols, governance, security requirements, quality gates, testing requirements, and the definition of done. Read it before writing any code.
+`docs/development-plan.md` is the binding implementation contract for every
+change. It covers planning protocols, governance, security requirements, quality
+gates, testing requirements, and the definition of done. Read it before writing
+any code.
 
 ### Design tokens
 
-All visual values — color, spacing, radius, shadow, typography, motion — originate in `design/tokens/tokens.json` and flow to every surface. No hard-coded values anywhere. Dark mode and all surfaces are covered from the same source.
+All visual values — color, spacing, radius, shadow, typography, motion —
+originate in `design/tokens/tokens.json` and flow to every surface. No
+hard-coded values anywhere. Dark mode and all surfaces are covered from the same
+source.
 
 ### Quality gates
 
-| Gate | Command | Trigger |
-| ---- | ------- | ------- |
-| Commit hook | `npm run ci:commit` | Every commit (Husky pre-commit) |
-| Push hook | `npm run ci:push` | Every push (Husky pre-push) |
-| Pre-PR check | `npm run ci:pr` | Before opening a PR (manual) |
-| Remote CI | GitHub Actions | On every push and pull request |
+| Tier       | Command             | Trigger                      | What runs                                                                                                                                      |
+| ---------- | ------------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 — Commit | `npm run ci:commit` | Husky pre-commit             | lint-staged + typecheck                                                                                                                        |
+| 2 — Push   | `npm run ci:push`   | Husky pre-push (+ smoke E2E) | Full local gate: format, lint, typecheck, unit + integration tests, coverage ≥80%, deadcode, tokens, a11y, build; then `@smoke` E2E if present |
+| 3 — Pre-PR | `npm run ci:pr`     | Manual before opening a PR   | `ci:push` + smoke E2E + `npm audit`                                                                                                            |
+| Remote CI  | GitHub Actions      | Every push and PR            | Tier 2 plus Gitleaks, full sharded E2E (PRs to staging/main), docs gate, Lighthouse                                                            |
 
-Coverage floor: 80% across all metrics. Never lower. Never bypass with `--no-verify`.
+Full E2E runs in CI only; locally you get smoke tests on push. Details:
+`docs/development-plan.md` §9.
+
+Coverage floor: 80% across all metrics. Never lower. Never bypass with
+`--no-verify`.
 
 ### Working with AI agents
 
 Each AI tool picks up project context automatically:
 
-| Tool | Config |
-| ---- | ------ |
-| Claude Code | `CLAUDE.md` |
-| Cursor | `.cursor/rules/` |
-| Windsurf | `.windsurfrules` |
+| Tool        | Config           |
+| ----------- | ---------------- |
+| Claude Code | `CLAUDE.md`      |
+| Cursor      | `.cursor/rules/` |
+| Windsurf    | `.windsurfrules` |
 
-Load `CLAUDE.md` and `docs/development-plan.md` at the start of every AI session.
+Load `CLAUDE.md` and `docs/development-plan.md` at the start of every AI
+session.
 
 ---
 
@@ -142,7 +169,9 @@ Load `CLAUDE.md` and `docs/development-plan.md` at the start of every AI session
 
 ## Documentation
 
-All documentation follows a single canonical owner rule: each topic is owned by exactly one file. Others link to it rather than repeating its content. The full index and owner table are in `docs/README.md`.
+All documentation follows a single canonical owner rule: each topic is owned by
+exactly one file. Others link to it rather than repeating its content. The full
+index and owner table are in `docs/README.md`.
 
 Start here before any implementation:
 
@@ -155,7 +184,8 @@ Start here before any implementation:
 
 ## Contributing
 
-See `CONTRIBUTING.md` for the contribution workflow. See `docs/development-plan.md` for the full implementation standard.
+See `CONTRIBUTING.md` for the contribution workflow. See
+`docs/development-plan.md` for the full implementation standard.
 
 ---
 

@@ -1,21 +1,24 @@
-import { defineConfig } from 'vitest/config'
-import path from 'path'
+import { defineConfig } from "vitest/config";
+import path from "path";
 
 export default defineConfig({
   test: {
+    // Allow empty suites during early project setup; remove once tests exist.
+    passWithNoTests: true,
+
     // Test environment — jsdom for React component tests.
     // Switch to 'node' for pure logic / API handler tests that don't need a DOM.
-    environment: 'jsdom',
+    environment: "jsdom",
 
     // Path alias — mirrors tsconfig "paths" so @/ resolves correctly in tests.
     alias: {
-      '@': path.resolve(__dirname, './src'),
+      "@": path.resolve(__dirname, "./src"),
     },
 
     // Coverage via v8 (fast, no instrumentation). Istanbul is also supported.
     coverage: {
-      provider: 'v8',
-      reporter: ['text', 'json', 'json-summary', 'lcov'],
+      provider: "v8",
+      reporter: ["text", "json", "json-summary", "lcov"],
       // 80% floor on all metrics — matches the CI coverage gate.
       thresholds: {
         lines: 80,
@@ -24,12 +27,12 @@ export default defineConfig({
         statements: 80,
       },
       exclude: [
-        'node_modules/**',
-        '.next/**',
-        'tests/**',
-        '**/*.config.*',
-        '**/*.d.ts',
-        'src/types/**',
+        "node_modules/**",
+        ".next/**",
+        "tests/**",
+        "**/*.config.*",
+        "**/*.d.ts",
+        "src/types/**",
       ],
     },
 
@@ -40,4 +43,4 @@ export default defineConfig({
     // Never run `vitest --ui --api.host=0.0.0.0` in shared or CI environments.
     api: false,
   },
-})
+});
