@@ -1,153 +1,130 @@
-# Contributing to [PROJECT NAME]
+# Contributing
 
-Thank you for contributing! This guide covers everything you need to know to contribute effectively.
+Thank you for contributing. This guide covers everything needed to contribute effectively.
 
----
-
-## Table of Contents
-
-1. [Ground Rules](#ground-rules)
-2. [Branching Strategy](#branching-strategy)
-3. [Commit Conventions](#commit-conventions)
-4. [Pull Request Process](#pull-request-process)
-5. [Code Standards](#code-standards)
-6. [Documentation Standards](#documentation-standards)
-7. [Getting Help](#getting-help)
+**Required reading before contributing:**
+1. `docs/development-plan.md` — the binding implementation contract
+2. `CLAUDE.md` — project memory and commands
+3. `NAMING_CONVENTIONS.md` — all naming rules
 
 ---
 
 ## Ground Rules
 
-- **Read the docs first.** Check [`docs/03-development/`](docs/03-development/) before starting.
-- **One thing per PR.** Keep pull requests focused and scoped.
-- **Tests are required.** Do not submit PRs that break or reduce test coverage.
+- **Read the development plan first.** `docs/development-plan.md` governs every implementation.
+- **One thing per PR.** Focused, scoped pull requests only.
+- **Tests are required.** Every PR ships with tests for the behavior it adds or changes.
 - **No secrets in code.** Never commit credentials, tokens, or keys — use `.env.local`.
-- **Ask before big changes.** Open an issue or discuss in Slack before large refactors.
+- **No hook bypasses.** Never `--no-verify` on commit or push — fix the failing hook.
+- **No eslint-disable.** Fix the code; do not silence the linter without human approval.
+- **80% coverage floor.** Never lower the coverage threshold.
+- **Ask before big changes.** Open an issue before large refactors or new dependencies.
 
 ---
 
 ## Branching Strategy
 
-We use **GitHub Flow** with environment branches.
+Long-lived branches — `main` and `staging` are always required:
 
-```
-main           ← production-ready code (protected)
-  └── feat/FEAT-NNN-short-description   ← new features
-  └── fix/FIX-NNN-short-description     ← bug fixes
-  └── chore/short-description           ← tooling, deps, config
-  └── docs/short-description            ← documentation only
-  └── refactor/short-description        ← refactors without behavior change
-```
+| Branch | Status | Purpose |
+| ------ | ------ | ------- |
+| `main` | **Required** | Production — merge from `staging` only |
+| `staging` | **Required** | Integration; PR target before production |
+| `development` | Optional | Daily feature work when team size warrants a third long-lived branch |
 
-### Branch Naming Rules
+Short-lived topic branches (branch from `development` if it exists, otherwise from `staging`):
 
 | Type | Pattern | Example |
-|------|---------|---------|
+| ---- | ------- | ------- |
 | Feature | `feat/FEAT-NNN-kebab-name` | `feat/FEAT-012-user-auth` |
 | Bug fix | `fix/FIX-NNN-kebab-name` | `fix/FIX-007-login-redirect` |
 | Chore | `chore/kebab-name` | `chore/upgrade-dependencies` |
 | Docs | `docs/kebab-name` | `docs/update-api-reference` |
-| Refactor | `refactor/kebab-name` | `refactor/extract-auth-service` |
+| Refactor | `refactor/kebab-name` | `refactor/extract-auth-utils` |
 
-### Environment Branches
-
-| Branch | Environment | Deployed via |
-|--------|-------------|-------------|
-| `main` | Staging | Auto on merge |
-| `release/vX.Y.Z` | Production | Manual tag trigger |
+Delete topic branches after merge.
 
 ---
 
 ## Commit Conventions
 
-We follow [Conventional Commits](https://www.conventionalcommits.org/).
-
-### Format
+Follow [Conventional Commits](https://www.conventionalcommits.org/).
 
 ```
-<type>(<scope>): <short summary>
+<type>(<scope>): <imperative short summary>
 
-[optional body]
+[optional body — explain WHY not WHAT]
 
-[optional footer — CLOSES #issue, BREAKING CHANGE: ...]
+[optional footer — CLOSES #NNN, BREAKING CHANGE: ...]
 ```
 
-### Types
-
-| Type | When to Use |
-|------|------------|
-| `feat` | New feature |
-| `fix` | Bug fix |
-| `docs` | Documentation only |
-| `style` | Formatting, no logic change |
-| `refactor` | Refactor without feature/fix |
-| `test` | Adding or updating tests |
-| `chore` | Build process, deps, tooling |
-| `perf` | Performance improvement |
-| `ci` | CI/CD configuration |
-
-### Examples
+**Types:** `feat` | `fix` | `docs` | `style` | `refactor` | `test` | `chore` | `perf` | `ci`
 
 ```bash
+# Good
 feat(auth): add Google OAuth login
 fix(dashboard): correct revenue calculation for zero values
-docs(api): document pagination parameters
-chore(deps): upgrade to React 19
 test(auth): add unit tests for token refresh flow
+chore(deps): upgrade to Next.js 16
+
+# Bad
+"fixing stuff"   "WIP"   "update files"   "misc changes"
 ```
 
 ---
 
 ## Pull Request Process
 
-1. **Open from a feature branch** — never directly from `main`
-2. **Fill out the PR template** completely — all checklist items
-3. **Link to the feature spec** — `Closes #NNN` or link to `docs/07-features/`
-4. **All CI checks must pass** — lint, typecheck, tests
-5. **Request review** from the relevant `CODEOWNERS`
-6. **One approving review** required before merge
-7. **Squash merge** — keep `main` history clean
+1. Open from a topic branch — never directly from `main` or `staging`
+2. Run `npm run ci:pr` — full local pipeline parity before opening
+3. Fill out the PR template completely — all checklist items
+4. Link to the story or issue: `CLOSES #NNN`
+5. Verify docs updated for any source, API, or architecture change (CI enforces this — see `docs-gate` job)
+6. All CI checks must pass
+7. Request review from the relevant `CODEOWNERS`
+8. One approving review required before merge
+9. Squash merge to `staging` or `main`
 
-### PR Title Format
+---
 
-```
-feat(scope): short description (#issue)
-```
+## Quality Gates
+
+Run `npm run ci:pr` before opening any PR. For full CI tier details, see `docs/development-plan.md` § 9.
+
+If a hook fails, fix the underlying issue. Never bypass with `--no-verify`.
 
 ---
 
 ## Code Standards
 
-All conventions are documented in full at:
-- [`NAMING_CONVENTIONS.md`](NAMING_CONVENTIONS.md) — naming rules
-- [`docs/03-development/naming-conventions.md`](docs/03-development/naming-conventions.md) — code-level detail
-- [`.cursor/rules/`](.cursor/rules/) — Cursor AI rules (also apply to humans)
+- Full naming rules: `NAMING_CONVENTIONS.md`
+- Architecture rules: `tech/architecture.md`
+- Design rules: `design/design-system-central.md`
+- Security rules: `tech/security.md`
+- Testing rules: `tests/README.md`
 
 ### Quick Reference
 
-- **Files & folders:** `kebab-case`
-- **React components:** `PascalCase` (file + export name)
-- **Functions & variables:** `camelCase`
-- **Constants:** `SCREAMING_SNAKE_CASE`
-- **Types & interfaces:** `PascalCase`
-- **Boolean variables:** prefix with `is`, `has`, `can`, `should`
-- **Event handlers:** prefix with `handle` or `on`
-- **Max file length:** 300 lines — split if larger
-- **Max function length:** 50 lines — extract if larger
+- Files and folders: `kebab-case`
+- React components: `PascalCase` (file + export)
+- Functions and variables: `camelCase`
+- Constants: `SCREAMING_SNAKE_CASE`
+- Max file length: 300 lines
+- Max function length: 50 lines
 
 ---
 
 ## Documentation Standards
 
-- Update relevant docs whenever you change behavior
-- Log architectural decisions in [`docs/06-logs/decisions.md`](docs/06-logs/decisions.md)
-- Log implementation session in [`docs/06-logs/implementation.md`](docs/06-logs/implementation.md)
-- Keep `CLAUDE.md` current with any major stack/convention changes
+- Update only the **canonical** file for a topic — see `docs/development-plan.md` § 13 for the canonical owner table.
+- Link to canonical files rather than duplicating content.
+- Update docs **after** behavior ships and CI is green — not before.
+- Never create parallel implementation logs — use `docs/00-context/open-questions.md` for in-flight decisions.
+- Keep `CLAUDE.md` current with any stack or convention changes.
 
 ---
 
 ## Getting Help
 
-- **Slack:** `#dev` channel
 - **Issues:** Open a GitHub issue using the appropriate template
-- **Docs:** Start at [`docs/README.md`](docs/README.md)
+- **Docs:** Start at `docs/README.md`

@@ -14,15 +14,15 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
+    "test:integration": "vitest run tests/integration",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:a11y": "vitest run tests/accessibility",
-    "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate",
-    "db:studio": "drizzle-kit studio",
-    "db:push": "drizzle-kit push",
     "validate-tokens": "node scripts/validate-tokens.js",
-    "check-all": "npm run format:check && npm run lint && npm run typecheck && npm run test"
+    "deadcode": "knip",
+    "ci:commit": "npm run format:check && npm run lint && npm run typecheck && npm run test",
+    "ci:push": "npm run ci:commit && npm run test:integration && npm run test:coverage && npm run deadcode",
+    "ci:pr": "npm run ci:commit && npm run ci:push"
   },
   "dependencies": {
     "next": "15.x",
@@ -38,7 +38,7 @@
     "eslint": "^9.x",
     "prettier": "^3.x",
     "typescript": "^5.x",
-    "vitest": "^3.x"
+    "vitest": "^3.2.4"
   },
   "engines": {
     "node": ">=20.0.0",

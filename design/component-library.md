@@ -66,7 +66,7 @@
 
 1. Check this file — does a similar component exist?
 2. Create in `src/components/[feature]/ComponentName.tsx`
-3. Follow conventions in `design/design-system.md`
+3. Follow conventions in `design/design-system-central.md`
 4. Add status 🔵 Draft here
 5. Follow vibe design workflow in `design/ai-design-workflow.md`
 6. Update status when shipped

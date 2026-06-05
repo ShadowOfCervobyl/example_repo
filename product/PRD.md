@@ -5,7 +5,7 @@
 **Version:** v0.1
 **Author:** [Your Name]
 **Status:** Draft | In Review | Approved
-**Last Updated:** 2026-03-15
+**Last Updated:** [YYYY-MM-DD]
 
 ---
 
@@ -111,7 +111,7 @@ See `design/ux-flows/` for detailed flow diagrams.
 - **Accessibility:** WCAG 2.2 AA minimum — no exceptions
 - **Dark mode:** Required
 - **Responsive:** Mobile-first, breakpoints: 375px / 768px / 1024px / 1440px
-- **Design system:** Follow `design/design-system.md`
+- **Design system:** Follow `design/design-system-central.md`
 - **Brand:** Follow `design/design-brief.md`
 
 ---
@@ -161,4 +161,4 @@ See `design/ux-flows/` for detailed flow diagrams.
 
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
-| 0.1 | 2026-03-15 | [Author] | Initial draft |
+| 0.1 | [YYYY-MM-DD] | [Author] | Initial draft |

@@ -1,7 +1,6 @@
 # Anthropic Resources — Courses, Docs & Prompting Best Practices
 
 > Curated reference list of official Anthropic learning resources and community guides.
-> Updated: March 2026.
 
 ---
 
@@ -44,7 +43,6 @@ Key modules:
 
 ### Coursera: "Claude Code in Action" (Anthropic x Coursera)
 **URL:** [coursera.org](https://coursera.org)
-**Last updated:** November 2025
 **Format:** Self-paced, certificate of completion
 
 Learning objectives:

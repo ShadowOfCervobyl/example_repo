@@ -62,7 +62,7 @@
 
 | ID | Question | Answer | Resolved | Resolved By |
 |----|----------|--------|----------|-------------|
-| OQ-000 | [Example: Should we use Supabase or build our own auth?] | We use Supabase — see ADR-001 | 2026-03-08 | [NAME] |
+| OQ-000 | [Example: Should we use Supabase or build our own auth?] | We use Supabase — see ADR-001 | [YYYY-MM-DD] | [NAME] |
 
 ---
 

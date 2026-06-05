@@ -1,49 +1,52 @@
 ---
 description: Architecture and folder structure rules. Apply when creating new files, modules, or features.
 alwaysApply: false
-globs: ["src/**/*", "app/**/*", "lib/**/*", "services/**/*"]
+globs: ["src/**/*", "app/**/*", "tests/**/*"]
 ---
 
-# Architecture & Structure Rules
+# Architecture and Structure Rules
 
-> Full reference: `docs/03-development/architecture.md` and `docs/03-development/folder-structure.md`
+> **References:** `docs/development-plan.md`, `NAMING_CONVENTIONS.md`, `tech/architecture.md`
 
 ## Core Principles
-- **Separation of concerns** — UI, business logic, and data access must be separate layers.
-- **Feature cohesion** — Group files by feature/domain, not by type.
-- **Avoid barrel files** — Only use `index.ts` re-exports for public component APIs.
-- **No circular dependencies** — Lower-level modules must not import from higher-level modules.
 
-## Layered Architecture
+- **Thin routes** — `app/` pages compose Server Components; logic lives in `src/lib/` and hooks
+- **Server first** — RSC / SSR by default; `'use client'` only when browser APIs or interactivity require it
+- **No barrel `index.ts`** — direct imports from source files
+- **No extra layers** — no `services/`, `repositories/`, or other abstractions without an ADR
+
+## Lean Layers
+
 ```
-UI Layer         → Components, pages, layouts
-Service Layer    → Business logic, orchestration
-Data Layer       → API calls, database queries, repositories
-Shared Layer     → Types, constants, utilities used across layers
+app/              → routes and pages only (no logic)
+src/components/   → UI (no business logic, no service-role calls)
+src/lib/          → pure utilities, actions, validation, domain types
+src/hooks/        → state and data logic
+src/types/        → shared TypeScript types (no imports from other layers)
+src/config/       → app constants and feature flags
 ```
 
-## Module Rules
-- Each feature/domain lives in its own folder with its own tests alongside the code.
-- Shared utilities go in `src/lib/` or `src/utils/` — never in a feature directory.
-- External service integrations (Stripe, SendGrid, etc.) live in `src/services/[service-name]/`.
-- Configuration goes in `src/config/` — never inline magic values.
+Lower layers cannot import higher layers (`lib` cannot import `components`).
 
-## File Creation Checklist
-Before creating a new file, ask:
-1. Does a similar file already exist? → Extend it.
-2. Is this logic reusable across features? → Put it in `shared/` or `lib/`.
-3. Is this a new feature? → Create `07-features/FEAT-NNN-name/` in docs first.
-4. Does this file have a corresponding test? → Create it now, not later.
+## Before Creating a File
 
-## Component Architecture
-- Smart components (with state/data) → `containers/` or `features/`
-- Dumb components (pure UI) → `components/ui/` (reusable) or alongside feature
-- Page components → `app/[route]/page.tsx` (Next.js) or `pages/` (other)
-- Layouts → `app/[route]/layout.tsx` or `layouts/`
+1. Search for existing utility or component — extend before creating
+2. Check `NAMING_CONVENTIONS.md` for correct location and name
+3. Check `docs/development-plan.md` § 7 — folder table
+4. Add tests in the same PR (see `tests/README.md`)
 
-## Anti-Patterns to Avoid
-- ❌ Logic in page components — extract to hooks or services
-- ❌ API calls directly in components — use a service or hook
-- ❌ Hardcoded URLs, ports, or config values — use constants/env vars
-- ❌ God files — one file, one responsibility
-- ❌ Deep nesting (>4 levels) — flatten or restructure
+## Long-Term Principles
+
+- **Scalable** — design for 10× data, users, and features from the first line
+- **Maintainable** — max 300 lines per file, max 50 per function
+- **No circular dependencies** — enforce with ESLint `import/no-cycle`
+- **Feature-first** inside `src/components/` — group by domain, not by type
+- **Observable** — every critical flow has error tracking and performance measurement
+
+## Anti-Patterns
+
+- ❌ Logic in page or layout components — extract to `src/lib/` or hooks
+- ❌ API calls or sensitive operations in client components
+- ❌ Accepting `userId` from request body for authorisation — derive from session
+- ❌ God files and deep nesting (> 4 levels without documented reason)
+- ❌ Duplicate UI kits or parallel design token systems

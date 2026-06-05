@@ -45,10 +45,21 @@ We follow the **Testing Pyramid**:
 ```bash
 npm run test              # Unit tests (watch mode off)
 npm run test:watch        # Unit tests (watch mode)
-npm run test:coverage     # With coverage report
-npm run test:e2e          # Playwright E2E tests
-npm run test:e2e:ui       # Playwright UI mode (visual)
+npm run test:coverage     # Unit tests with coverage report
+npm run test:integration  # Integration tests (API + DB)
+npm run test:e2e          # Playwright E2E and regression tests
+npm run test:e2e:ui       # Playwright UI mode (visual debugger)
 npm run test:a11y         # Accessibility tests
+```
+
+### Running a single shard locally
+
+```bash
+# Run shard 1 of 4 (Vitest)
+npm run test -- --shard=1/4
+
+# Run shard 2 of 4 (Playwright)
+npx playwright test --shard=2/4
 ```
 
 ---
@@ -104,20 +115,109 @@ Use queries in this order (most semantic → least):
 
 ---
 
-## Coverage Targets
+## Coverage Floor
 
-| Category | Target |
-|----------|--------|
-| Statements | > 80% |
-| Branches | > 75% |
-| Functions | > 80% |
-| Lines | > 80% |
+| Category | Minimum (CI fails below this) |
+| -------- | ----------------------------- |
+| Statements | **80%** |
+| Branches | **80%** |
+| Functions | **80%** |
+| Lines | **80%** |
 
-**100% coverage is NOT the goal.** Focus coverage on:
+**The floor is not the goal** — aim higher. 100% is not required, but 80% is a hard gate. Never lower this threshold to make CI pass; add tests instead.
+
+Focus coverage on:
 - Business logic utilities in `src/lib/`
 - Complex UI components with multiple states
-- Authentication flows
+- Authentication and session flows
 - Data transformation functions
+- Server actions and API routes
+
+---
+
+## Integration Tests
+
+Integration tests verify that real subsystems work together: API routes, server actions, database queries, and third-party service integrations.
+
+**Location:** `tests/integration/`
+
+**Naming:** `[feature].integration.test.ts`
+
+**Rules:**
+- Run against a real (test) database — do not mock the DB in integration tests
+- Use test fixtures and seed data — never depend on production data
+- Clean up created records in `afterEach` or `afterAll`
+- Do not use `vi.mock` for the database or ORM layer
+
+```typescript
+// tests/integration/users.integration.test.ts
+describe('POST /api/users', () => {
+  it('creates a user and returns 201', async () => {
+    const res = await fetch('/api/users', {
+      method: 'POST',
+      body: JSON.stringify({ email: 'test@example.com', name: 'Test' }),
+    });
+    expect(res.status).toBe(201);
+    // Clean up
+    await db.users.delete({ where: { email: 'test@example.com' } });
+  });
+});
+```
+
+---
+
+## Regression Tests
+
+Regression tests ensure previously working behavior does not break. They are a subset of E2E tests that explicitly target critical user flows and historical bug scenarios.
+
+**Location:** `tests/e2e/` — use the `regression/` subdirectory or the `.regression.spec.ts` suffix
+
+**When to add a regression test:**
+- A bug is fixed: write an E2E test that would have caught it
+- A critical flow is verified manually before each release: automate it
+- A stakeholder says "we can never break X": capture X as a regression test
+
+```typescript
+// tests/e2e/regression/checkout-flow.regression.spec.ts
+test('user can complete checkout after adding item to cart', async ({ page }) => {
+  // This test was added after the cart-total regression in v1.2
+  await page.goto('/products');
+  await page.getByRole('button', { name: 'Add to cart' }).first().click();
+  await page.getByRole('link', { name: 'Checkout' }).click();
+  await expect(page.getByRole('heading', { name: 'Order summary' })).toBeVisible();
+});
+```
+
+---
+
+## Test Sharding
+
+Sharding splits the test suite across parallel workers in CI, reducing total wall-clock time. Both Vitest and Playwright support sharding natively.
+
+### How it works
+
+- CI runs 4 parallel shards for unit tests and 4 for E2E
+- Each shard processes a distinct, non-overlapping subset of test files
+- Coverage reports from Vitest shards are merged into one report before the 80% gate is evaluated
+- Playwright blob reports are merged into one HTML report after all shards complete
+
+### Running shards locally
+
+```bash
+# Unit test shard (Vitest)
+npm run test -- --shard=1/4    # run 1 of 4 shards
+npm run test -- --shard=2/4    # run another quarter
+
+# E2E shard (Playwright)
+npx playwright test --shard=1/4
+```
+
+### Adjusting shard count
+
+The default is 4 shards. Adjust the matrix in `.github/workflows/ci.yml` (`matrix.shard: [1, 2, 3, 4]`) to match your test suite size. Typical guidance:
+- Under 200 unit tests: 2 shards is sufficient
+- 200–1000 unit tests: 4 shards
+- Over 1000 unit tests or slow tests: 8 shards
 
 ---
 

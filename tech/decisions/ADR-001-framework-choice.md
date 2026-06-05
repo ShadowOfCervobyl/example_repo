@@ -2,7 +2,7 @@
 
 **ID:** ADR-001
 **Title:** Use Next.js 15 App Router as the primary framework
-**Date:** 2026-03-15
+**Date:** [YYYY-MM-DD]
 **Status:** Accepted
 
 ---

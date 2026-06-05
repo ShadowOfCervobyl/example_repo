@@ -1,6 +1,5 @@
 # Competitive Analysis
 
-**Updated:** 2026-03-15
 **Purpose:** Understand the market landscape to sharpen our differentiation strategy.
 
 ---

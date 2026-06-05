@@ -1,51 +1,89 @@
 # Documentation Index
 
-> **Everything about this project, in one place.**
-> Use this as your starting point — follow the numbered sections in order.
+> Everything about this project, in one place.
+> **Start here, then follow pointers — never duplicate content across files.**
 
 ---
 
-## 📂 Documentation Structure
+## Start Here
 
-| Folder | Purpose | Who Reads It |
-|--------|---------|-------------|
-| [`00-context/`](00-context/) | WHY we're building — vision, assumptions, open questions | Everyone |
-| [`01-product/`](01-product/) | WHAT we're building — PRD, user stories, roadmap | PM, Design, Eng |
-| [`02-design/`](02-design/) | How it LOOKS — design system, tokens, Figma, audits | Design, Eng |
-| [`03-development/`](03-development/) | HOW we built it — architecture, naming, API | Eng |
-| [`04-testing/`](04-testing/) | QUALITY — test strategy, test plans, QA | QA, Eng |
-| [`05-devops/`](05-devops/) | SHIPPING — CI/CD, deployment, monitoring | DevOps, Eng |
-| [`06-logs/`](06-logs/) | MEMORY — decisions, bugs, retros, insights | Everyone |
-| [`07-features/`](07-features/) | PER-FEATURE — specs, tasks, designs | PM, Design, Eng |
-
----
-
-## 🚀 New to the Project? Start Here
-
-1. **Understand the vision** → [`00-context/vision.md`](00-context/vision.md)
-2. **Read the PRD** → [`01-product/prd.md`](01-product/prd.md)
-3. **Review the design system** → [`02-design/design-system.md`](02-design/design-system.md)
-4. **Set up your environment** → [`03-development/environment.md`](03-development/environment.md)
-5. **Understand the architecture** → [`03-development/architecture.md`](03-development/architecture.md)
-6. **Read naming conventions** → [`../NAMING_CONVENTIONS.md`](../NAMING_CONVENTIONS.md)
-7. **Read how to contribute** → [`../CONTRIBUTING.md`](../CONTRIBUTING.md)
+| Step | File | Purpose |
+| ---- | ---- | ------- |
+| 1 | `docs/development-plan.md` | **Required before any implementation** — the binding contract |
+| 2 | `CLAUDE.md` | AI session memory, stack, commands |
+| 3 | `ai/context/codebase-map.md` | Directory navigation map |
+| 4 | `docs/00-context/vision.md` | Why we're building this |
+| 5 | `product/PRD.md` | What we're building |
+| 6 | `NAMING_CONVENTIONS.md` | All naming rules |
+| 7 | `CONTRIBUTING.md` | How to contribute |
 
 ---
 
-## 🛠️ Starting a New Feature? Follow This Order
+## Canonical Topic Owners
 
-1. Check if a feature spec exists → [`07-features/`](07-features/)
-2. If not, create one using the template → [`07-features/_template/`](07-features/_template/)
-3. Check open questions → [`00-context/open-questions.md`](00-context/open-questions.md)
-4. Build → log your implementation → [`06-logs/implementation.md`](06-logs/implementation.md)
-5. Document architecture decisions → [`06-logs/decisions.md`](06-logs/decisions.md)
+One file owns each topic. Link to it; never repeat its content elsewhere.
+
+| Topic | Canonical file |
+| ----- | -------------- |
+| **Implementation ritual** | `docs/development-plan.md` |
+| Architecture | `tech/architecture.md` |
+| Tech stack and dependencies | `tech/tech-stack.md` |
+| API contracts | `tech/api-spec.md` |
+| Security program | `tech/security.md` |
+| Performance budgets | `tech/performance.md` |
+| Architecture decisions | `tech/decisions/` (ADR-XXX) |
+| Naming | `NAMING_CONVENTIONS.md` |
+| **Design system (all surfaces)** | `design/design-system-central.md` |
+| Design tokens | `design/tokens/tokens.json` |
+| Token naming and usage | `design/tokens/README.md` |
+| Component inventory | `design/component-library.md` |
+| Accessibility | `design/accessibility.md` |
+| **SEO and AEO** | `design/search-discovery.md` |
+| Typography | `design/typography.md` |
+| Color system | `design/color-palette.md` |
+| UX flows | `design/ux-flows/` |
+| AI design workflow | `design/ai-design-workflow.md` |
+| Pencil design guide | `design/pencil-guide.md` |
+| Product requirements | `product/PRD.md` |
+| Roadmap | `product/roadmap.md` |
+| User personas | `product/user-personas.md` |
+| User stories | `product/user-stories.md` |
+| Testing practices (unit, integration, E2E, regression, sharding) | `tests/README.md` |
+| CI/CD | `.github/workflows/` |
+| Infrastructure | `infra/` |
+| Agent rules | `AGENTS.md` |
+| Agent session memory | `CLAUDE.md` |
+| Known footguns | `ai/context/gotchas.md` |
+| Directory map | `ai/context/codebase-map.md` |
+| Continual learning | `ai/context/continual-learning.md` |
+| Agent workflow definitions | `ai/agents/` |
+| AI prompt templates | `ai/prompts/` |
+| AI-assisted dev methodology | `docs/vibe-coding-guide.md` |
+| Pre-launch checklist | `docs/pre-launch-checklist.md` |
+| MCP connector cards | `ai/mcp/connector-card-template.md` |
+| Product decisions | `product/decisions/` (PDL-XXX) |
+| Glossary | `docs/glossary.md` |
 
 ---
 
-## 🤖 For AI Assistants (Cursor/Claude)
+## For AI Agents
 
-Load these files for full project context:
-- `CLAUDE.md` (root) — stack, conventions, current task
-- `NAMING_CONVENTIONS.md` (root) — all naming rules
-- `03-development/architecture.md` — system structure
-- `07-features/[CURRENT_FEATURE]/feature-spec.md` — current work
+Load these files at session start (in order):
+
+1. `CLAUDE.md` — project memory
+2. `docs/development-plan.md` — implementation rules
+3. `ai/context/codebase-map.md` — directory navigation
+4. `ai/context/gotchas.md` — before modifying complex areas
+
+Then load the relevant reference for your work area (see `AGENTS.md` § Context Loading).
+
+**Do not load all files at once** — load progressively to preserve context window quality.
+
+---
+
+## Documentation Hygiene
+
+- **One canonical owner per topic.** If content belongs in `tech/security.md`, do not repeat it in `CLAUDE.md`.
+- **Link, never copy.** Reference the canonical file instead of duplicating its content.
+- **Doc-after-code.** Update canonical files only after behavior ships and CI is green.
+- **No implementation logs.** Use `docs/00-context/open-questions.md` for in-flight decisions only.

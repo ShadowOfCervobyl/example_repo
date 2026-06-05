@@ -2,7 +2,7 @@
 
 **ID:** ADR-002
 **Title:** Tailwind CSS for utilities, CSS custom properties for design token values
-**Date:** 2026-03-15
+**Date:** [YYYY-MM-DD]
 **Status:** Accepted
 
 ---

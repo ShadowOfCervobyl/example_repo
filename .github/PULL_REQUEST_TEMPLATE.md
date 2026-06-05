@@ -4,12 +4,12 @@
 > Brief description of what this PR does and why. Link to the relevant user story if applicable.
 
 **Type:**
-- [ ] 🚀 Feature (new functionality)
-- [ ] 🐛 Bug fix
-- [ ] ♻️ Refactor (no behavior change)
-- [ ] 📝 Documentation
-- [ ] 🧪 Tests
-- [ ] 🔧 Chore / Config
+- [ ] Feature (new functionality)
+- [ ] Bug fix
+- [ ] Refactor (no behavior change)
+- [ ] Documentation
+- [ ] Tests
+- [ ] Chore / Config
 
 **Related:** [US-XXX](../product/user-stories.md) | [ADR-XXX](../tech/decisions/) | Issue #
 
@@ -27,7 +27,9 @@
 > How was this tested? What scenarios were covered?
 
 - [ ] Unit tests added/updated
-- [ ] E2E tests added/updated (if applicable)
+- [ ] Integration tests added/updated (if applicable — API routes, server actions, DB)
+- [ ] E2E / regression tests added/updated (if applicable — critical user flows)
+- [ ] Accessibility tests pass (`npm run test:a11y`)
 - [ ] Manual testing in dev environment
 - [ ] Tested on mobile viewport
 
@@ -60,7 +62,11 @@
 
 ---
 
+### Documentation
+- [ ] Canonical docs updated for any changed contract, API, or architecture
+- [ ] No duplicate content added (link to canonical file instead)
+- [ ] `CLAUDE.md` updated if new conventions introduced
+
 ### Post-Merge Tasks
-- [ ] Update `ai/context/codebase-map.md` if structure changed
-- [ ] Update `CLAUDE.md` if new conventions were introduced
+- [ ] Update `ai/context/codebase-map.md` if directory structure changed
 - [ ] Notify team of any breaking changes

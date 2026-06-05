@@ -1,61 +1,67 @@
 ---
-description: Core project conventions and tech stack rules for Cursor AI
+description: Core project conventions and tech stack rules. Apply to all TypeScript, TSX, CSS, and JSON files.
 globs: ["**/*.ts", "**/*.tsx", "**/*.css", "**/*.json"]
 alwaysApply: true
 ---
 
 # Project Rules — Core
 
+> **Required before any implementation:** `docs/development-plan.md`, `CLAUDE.md`, `NAMING_CONVENTIONS.md`
+
 ## Tech Stack
-- **Framework:** Next.js 15 with App Router (not Pages Router)
-- **Language:** TypeScript 5 — strict mode, no `any`
-- **Styling:** Tailwind CSS v4 — use design tokens from `design/tokens/tokens.json` as Tailwind theme values, no hard-coded colors or spacing
-- **State:** React built-ins (useState, useContext, useReducer) + Zustand for global state if needed
-- **Database:** Drizzle ORM + PostgreSQL
-- **Auth:** NextAuth.js v5 (Auth.js)
-- **Testing:** Vitest (unit) + Playwright (e2e)
+
+- **Framework:** Next.js App Router (not Pages Router)
+- **Language:** TypeScript strict mode — no `any`
+- **Styling:** Tailwind CSS + CSS custom properties from `design/tokens/tokens.json` — no hard-coded values
+- **Database:** ORM + PostgreSQL — parameterised queries only
+- **Auth:** session-based — logic in `middleware.ts` only
+- **Testing:** Vitest (unit/integration) + Playwright (E2E)
 - **Package manager:** npm
 
-## Code Conventions
+## TypeScript Rules
 
-### TypeScript
-- Always define return types for functions that aren't immediately obvious
-- Prefer `type` over `interface` for objects (unless extending is needed)
-- Use `unknown` instead of `any` — narrow with type guards
-- Use `const` assertions for readonly arrays/objects
+- Define return types for non-obvious functions
+- Prefer `type` over `interface` unless extension is needed
+- Use `unknown` — never `any` — narrow with Zod or type guards
+- Use `const` assertions for readonly arrays and objects
 - Prefer discriminated unions over boolean flags
 
-### React / Next.js
-- **Server Components by default** — only add `'use client'` when state/effects/browser APIs are needed
-- Use `async/await` with Server Components, not `useEffect` for data fetching
-- Extract client islands as small as possible — keep them focused
-- Use Next.js `<Image>` for all images (no native `<img>`)
-- Use Next.js `<Link>` for internal navigation (no `<a href>`)
-- Prefer `loading.tsx` and `error.tsx` colocated with routes
+## React and Next.js Rules
 
-### File Organization
-- Feature-first grouping: `src/components/[feature]/ComponentName.tsx`
-- Co-locate stories: `ComponentName.stories.tsx` next to `ComponentName.tsx`
-- Co-locate unit tests: `ComponentName.test.tsx` next to `ComponentName.tsx`
-- No barrel `index.ts` files — import directly from source files
+- Server Components by default — `'use client'` only for state, browser APIs, or event handlers
+- `async/await` in Server Components — no `useEffect` for data fetching
+- Extract client islands as small as possible — push `'use client'` to leaf components
+- Use `<Image>` for all images, `<Link>` for all internal navigation
+- `loading.tsx` and `error.tsx` co-located with routes
 
-### Naming
-- Components: PascalCase (`UserCard`, `AuthProvider`)
-- Functions/hooks: camelCase (`formatDate`, `useAuthSession`)
-- CSS custom properties: `--token-[category]-[name]` (e.g., `--token-color-brand-primary`)
-- Constants: SCREAMING_SNAKE_CASE
-- Route params: kebab-case in URLs (`/user-profile/[userId]`)
+## File Organisation
 
-### Design Tokens
-- Colors, spacing, border-radius, shadows: ALWAYS use tokens from `design/tokens/tokens.json`
-- CSS custom properties are set in `src/styles/globals.css`
-- Never use Tailwind `bg-[#hex]` arbitrary values — define a token first
+- Feature-first: `src/components/[feature]/ComponentName.tsx`
+- Co-located unit tests: `ComponentName.test.tsx`
+- No barrel `index.ts` — import directly from source files
+- Follow `NAMING_CONVENTIONS.md` exactly
+
+## Design Tokens
+
+- All colors, spacing, radius, shadows, motion: from `design/tokens/tokens.json`
+- CSS custom properties set in `src/styles/globals.css`
+- No Tailwind arbitrary values (`bg-[#hex]`, `p-[13px]`)
+- Same token system for web, email, and mobile — see `design/design-system-central.md`
+
+## Quality
+
+- `npm run lint` zero errors and zero warnings (`--max-warnings 0`)
+- Never `eslint-disable` without human approval
+- Never `--no-verify` on commit or push
+- Coverage ≥ 80% — never lower the threshold
 
 ## Prohibited Patterns
-- ❌ `any` type
-- ❌ `// @ts-ignore`
-- ❌ Hard-coded colors in JSX or CSS (`#FF0000`, `rgb(...)`)
-- ❌ `console.log` in production code — use `console.warn/error` or a logger
-- ❌ `useEffect` for data fetching — use Server Components or React Query
-- ❌ Default exports for components — use named exports
-- ❌ Relative imports going up more than 2 levels — use `@/` path aliases
+
+- ❌ `any` type or `@ts-ignore`
+- ❌ Hard-coded colors, spacing, or radius in JSX or CSS
+- ❌ `console.log` in committed code
+- ❌ `useEffect` for data fetching
+- ❌ Default exports for components
+- ❌ Relative imports beyond one level up (`../../`) — use `@/`
+- ❌ Barrel `index.ts` re-exports
+- ❌ New `npm` dependencies without human approval

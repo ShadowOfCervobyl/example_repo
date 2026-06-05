@@ -64,7 +64,7 @@
 - ✅ Verbs for functions — `createUser`, `deleteRecord`, `formatDate`
 - ✅ Nouns for variables — `userId`, `currentUser`, `errorMessage`
 - ❌ No single-letter names except loop counters (`i`, `j`, `k`)
-- ❌ No abbreviations — `authentication` not `auth` in variable names (exception: widely known like `id`, `url`, `api`)
+- ❌ No opaque abbreviations — use well-known short forms (`auth`, `config`, `err`, `id`, `url`, `api`) but never invent obscure ones (`usr`, `psswd`, `val`)
 
 ---
 
@@ -137,6 +137,21 @@ DELETE /api/users/:id       → delete user
 
 ---
 
+## CSS Design Tokens
+
+| Context | Convention | Example |
+|---------|-----------|---------|
+| CSS custom properties | `--token-[category]-[sub]-[name]` | `--token-color-brand-default` |
+| Color tokens | `--token-color-[role]-[variant]` | `--token-color-bg-subtle`, `--token-color-fg-muted` |
+| Spacing tokens | `--token-space-[context]-[size]` | `--token-space-component-md`, `--token-space-layout-lg` |
+| Radius tokens | `--token-radius-[size]` | `--token-radius-md`, `--token-radius-lg` |
+| Motion tokens | `--token-duration-[speed]` | `--token-duration-fast`, `--token-duration-base` |
+| Custom CSS classes | BEM: `block__element--modifier` | `.card__title--truncated` |
+
+Full token reference: `design/tokens/README.md` · Token values: `design/tokens/tokens.json`
+
+---
+
 ## Database
 
 | Context | Convention | Example |
@@ -147,7 +162,7 @@ DELETE /api/users/:id       → delete user
 | Foreign keys | `[table_singular]_id` | `user_id`, `order_id` |
 | Junction tables | `[table1]_[table2]` | `users_roles` |
 | Indexes | `idx_[table]_[column]` | `idx_users_email` |
-| Migrations | `YYYY-MM-DD-NNN-description` | `2026-03-08-001-add-users-table` |
+| Migrations | `YYYY-MM-DD-NNN-description` | `YYYY-MM-DD-001-add-users-table` |
 
 ---
 
@@ -212,4 +227,4 @@ chore(deps): upgrade to Next.js 15.2
 
 ---
 
-*Last updated: 2026-03-08 | See CONTRIBUTING.md for enforcement policy*
+*See CONTRIBUTING.md for enforcement policy*

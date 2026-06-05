@@ -123,7 +123,7 @@
 
 ## Related Documents
 
-- PRD: [`../01-product/prd.md`](../01-product/prd.md)
+- PRD: [`../../product/PRD.md`](../../product/PRD.md)
 - Assumptions: [`assumptions.md`](assumptions.md)
 - Open Questions: [`open-questions.md`](open-questions.md)
 

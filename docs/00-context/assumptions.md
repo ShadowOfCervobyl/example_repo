@@ -79,7 +79,7 @@
 
 - Vision: [`vision.md`](vision.md)
 - Open Questions: [`open-questions.md`](open-questions.md)
-- PRD: [`../01-product/prd.md`](../01-product/prd.md)
+- PRD: [`../../product/PRD.md`](../../product/PRD.md)
 
 ---
 

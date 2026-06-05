@@ -1,168 +1,164 @@
-# 🌀 Vibe Coding Template Repo
+# AI-First Project Template
 
-> **The AI-first project starter kit** — engineered for humans who orchestrate AI agents, not just write code.
-
-This repository is a comprehensive, opinionated template for building software using **vibe coding** — the practice of guiding AI assistants through natural-language descriptions to generate, refine, and ship production-quality software. Every folder and file has a purpose. Nothing is a throwaway placeholder.
+A structured, opinionated starter for software teams building with AI agents. Every file has a purpose. Every rule is enforced.
 
 ---
 
-## Philosophy
+## What this is
 
-> *"Vibe coding is when you fully give in to the vibes, embrace exponentials, and forget that the code even exists."*
-> — Andrej Karpathy, February 2025
+This template encodes the practices behind disciplined AI-assisted development — the patterns that keep AI-generated output production-quality rather than prototype-quality. It is opinionated by design: concrete rules, automated enforcement, and clear ownership over every architectural decision.
 
-In practice, great vibe coding is **disciplined AI collaboration**, not blind trust. This template enforces:
-
-- 🧠 **AI-first context** — every layer of the project feeds rich context to AI agents
-- 📐 **Design-to-code traceability** — tokens flow from Figma → CSS → components
-- 📝 **Living documentation** — docs stay in sync with code because AI updates them
-- 🔐 **Human-in-the-loop gates** — security, architecture, and product decisions stay human-owned
-- 🔄 **Iterate fast, review smart** — the describe–test–refine loop, made explicit
+Use it to start a new project, or extract the parts that solve specific pain points in an existing one.
 
 ---
 
-## Repository Map
+## Who it is for
+
+Teams and developers who:
+
+- Use AI coding agents (Claude Code, Cursor, Windsurf, or similar) as part of their workflow
+- Want automated quality gates, not just guidelines in a wiki
+- Need a structure that scales from prototype to production without a rewrite
+- Care about security, accessibility, and long-term maintainability alongside shipping speed
+
+---
+
+## What is included
+
+- **Master Development Plan** — a binding contract that governs every implementation, human or AI
+- **Centralized design system** — design tokens, shadcn/UI primitives, and copy standards for all surfaces (web, admin, marketing, email, mobile)
+- **Security program** — OWASP Top 10, CWE taxonomy, Gitleaks on every commit, RLS testing protocol
+- **Quality gates** — 80% coverage floor, zero-warning lint, pre-commit and pre-push Husky hooks
+- **CI pipeline** — secrets scan, dependency audit, quality, sharded unit tests, coverage gate, build, sharded E2E, accessibility
+- **Docs quality gate** — CI checks that source changes include corresponding documentation updates
+- **SEO and AEO** — structured data, Core Web Vitals targets, AI engine discoverability
+- **AI context layer** — agent memory, codebase map, known footguns, prompt library, skill routing
+- **Documentation system** — one canonical owner per topic, no duplication enforced
+
+---
+
+## Quick start
+
+```bash
+# Clone and install
+git clone <your-repo-url> my-project
+cd my-project
+npm install
+
+# Copy environment variables
+cp .env.example .env.local
+
+# Run all local quality checks
+npm run ci:pr
+
+# Start development
+npm run dev
+```
+
+---
+
+## Core concepts
+
+### The master development plan
+
+`docs/development-plan.md` is the binding implementation contract for every change. It covers planning protocols, governance, security requirements, quality gates, testing requirements, and the definition of done. Read it before writing any code.
+
+### Design tokens
+
+All visual values — color, spacing, radius, shadow, typography, motion — originate in `design/tokens/tokens.json` and flow to every surface. No hard-coded values anywhere. Dark mode and all surfaces are covered from the same source.
+
+### Quality gates
+
+| Gate | Command | Trigger |
+| ---- | ------- | ------- |
+| Commit hook | `npm run ci:commit` | Every commit (Husky pre-commit) |
+| Push hook | `npm run ci:push` | Every push (Husky pre-push) |
+| Pre-PR check | `npm run ci:pr` | Before opening a PR (manual) |
+| Remote CI | GitHub Actions | On every push and pull request |
+
+Coverage floor: 80% across all metrics. Never lower. Never bypass with `--no-verify`.
+
+### Working with AI agents
+
+Each AI tool picks up project context automatically:
+
+| Tool | Config |
+| ---- | ------ |
+| Claude Code | `CLAUDE.md` |
+| Cursor | `.cursor/rules/` |
+| Windsurf | `.windsurfrules` |
+
+Load `CLAUDE.md` and `docs/development-plan.md` at the start of every AI session.
+
+---
+
+## Repository structure
 
 ```
 .
-├── CLAUDE.md                   # AI agent memory — read this first
-├── AGENTS.md                   # Rules of engagement for AI agents
-├── .cursor/rules/              # Cursor IDE rules
-├── .windsurfrules              # Windsurf IDE rules
-│
-├── docs/                       # Meta guides & references
-│   ├── vibe-coding-guide.md    # The philosophy & workflow
-│   ├── anthropic-resources.md  # Courses, prompting best practices
-│   ├── ai-tools-comparison.md  # Cursor vs Windsurf vs Claude Code etc.
-│   └── glossary.md             # Terminology
-│
-├── product/                    # Product layer (WHY we're building)
-│   ├── PRD.md                  # AI-first Product Requirements Document
-│   ├── roadmap.md              # Now / Next / Later roadmap
-│   ├── user-personas.md        # Who we're building for
-│   ├── user-stories.md         # Epics & user stories with AC
-│   ├── competitive-analysis.md # Market landscape
-│   ├── metrics.md              # KPIs, OKRs, analytics plan
-│   └── decisions/              # Product Decision Log (PDL)
-│
-├── design/                     # Design layer (HOW it looks & feels)
-│   ├── design-brief.md         # Visual direction & brand personality
-│   ├── design-system.md        # Component taxonomy & principles
-│   ├── tokens/                 # Design tokens (W3C DTCG format)
-│   ├── typography.md           # Type system
-│   ├── color-palette.md        # Color system with dark mode
-│   ├── component-library.md    # Component inventory & status
-│   ├── figma-guide.md          # Figma workflow & AI handoff
-│   ├── ux-flows/               # User flow diagrams
-│   ├── accessibility.md        # WCAG 2.2 standards
-│   └── ai-design-workflow.md   # Vibe design process
-│
-├── src/                        # Source code
-│   ├── components/             # UI components (atomic design)
-│   ├── lib/                    # Utilities & helpers
-│   ├── hooks/                  # Custom hooks
-│   ├── styles/                 # Global CSS & design token mappings
-│   ├── types/                  # TypeScript types
-│   └── config/                 # App configuration & feature flags
-│
-├── tech/                       # Technical architecture layer
-│   ├── tech-stack.md           # Every technology, versioned & reasoned
-│   ├── architecture.md         # System design & diagrams
-│   ├── api-spec.md             # API contracts
-│   ├── data-model.md           # Entity relationships
-│   ├── security.md             # Security principles & AI code review checklist
-│   ├── performance.md          # Performance budgets & targets
-│   └── decisions/              # Architecture Decision Records (ADRs)
-│
-├── ai/                         # AI tooling & agent layer
-│   ├── prompts/                # Reusable prompt library
-│   ├── context/                # Additional context files for agents
-│   ├── agents/                 # Agent workflow definitions
-│   └── mcp/                    # Model Context Protocol config
-│
-├── tests/                      # Test suite
-│   ├── unit/                   # Unit tests
-│   ├── integration/            # Integration tests
-│   ├── e2e/                    # End-to-end tests (Playwright)
-│   └── accessibility/          # Automated a11y tests
-│
-├── .github/                    # CI/CD
-│   ├── workflows/              # GitHub Actions
-│   └── pull_request_template.md
-│
-├── infra/                      # Infrastructure & environments
-└── scripts/                    # Developer utility scripts
+├── CLAUDE.md                        # AI session memory — load first
+├── AGENTS.md                        # Agent rules, hard limits, skill routing
+├── CONTRIBUTING.md                  # Contribution workflow
+├── docs/
+│   ├── development-plan.md          # Master development plan — required reading
+│   ├── vibe-coding-guide.md         # AI-assisted development methodology
+│   ├── pre-launch-checklist.md      # Pre-release verification checklist
+│   └── README.md                    # Documentation index and canonical owners table
+├── design/
+│   ├── design-system-central.md     # Centralized design system (all surfaces)
+│   ├── search-discovery.md          # SEO and AEO reference
+│   └── tokens/tokens.json           # Design tokens — single source of truth
+├── src/
+│   ├── app/                         # Next.js App Router pages (thin — no logic)
+│   ├── components/                  # UI components (atomic design + shadcn/UI)
+│   ├── lib/                         # Pure utilities and server actions
+│   ├── hooks/                       # Custom React hooks
+│   ├── styles/                      # Global CSS and token CSS custom properties
+│   ├── types/                       # Shared TypeScript types
+│   └── config/                      # Feature flags and app constants
+├── tech/
+│   ├── architecture.md              # System design and module boundaries
+│   ├── security.md                  # Security program (OWASP, CWE, RLS, SAST)
+│   ├── tech-stack.md                # Every dependency documented and justified
+│   └── decisions/                   # Architecture Decision Records (ADRs)
+├── ai/
+│   ├── context/                     # Agent memory: codebase map, gotchas, conventions
+│   ├── agents/                      # Agent workflow definitions
+│   ├── prompts/                     # Reusable prompt templates
+│   └── mcp/                         # Model Context Protocol connector cards
+├── tests/
+│   ├── unit/                        # Vitest unit tests (co-locate with source preferred)
+│   ├── integration/                 # API and DB integration tests
+│   ├── e2e/                         # Playwright E2E and regression tests
+│   └── accessibility/               # axe-core accessibility tests
+├── product/                         # PRD, roadmap, personas, user stories
+├── infra/                           # Environment and infrastructure docs
+└── .github/
+    ├── workflows/                   # CI/CD pipelines
+    └── PULL_REQUEST_TEMPLATE.md     # PR checklist
 ```
 
 ---
 
-## Quickstart
+## Documentation
 
-```bash
-# 1. Clone and install
-git clone <your-repo-url>
-cd <repo-name>
-bash scripts/setup.sh
+All documentation follows a single canonical owner rule: each topic is owned by exactly one file. Others link to it rather than repeating its content. The full index and owner table are in `docs/README.md`.
 
-# 2. Copy environment variables
-cp .env.example .env.local
+Start here before any implementation:
 
-# 3. Start dev server
-npm run dev
-
-# 4. Run all checks
-npm run lint && npm run typecheck && npm run test
-```
+1. `docs/development-plan.md` — implementation rules and definition of done
+2. `CLAUDE.md` — project stack, commands, and AI session memory
+3. `ai/context/codebase-map.md` — directory navigation map
+4. `ai/context/gotchas.md` — known footguns
 
 ---
 
-## Working with AI Agents
+## Contributing
 
-This repo is optimized for use with:
-
-| Tool | Purpose | Config file |
-|------|---------|-------------|
-| **Claude Code** | Autonomous coding agent | `CLAUDE.md` |
-| **Cursor** | AI-powered IDE | `.cursor/rules/` |
-| **Windsurf** | AI agentic editor | `.windsurfrules` |
-| **v0 / Bolt** | UI scaffolding | `design/ai-design-workflow.md` |
-| **MCP Servers** | Extend AI capabilities | `ai/mcp/` |
-
-**Before starting any AI session:** point your agent at `CLAUDE.md` and `ai/context/codebase-map.md`. These two files dramatically improve output quality.
-
----
-
-## Key Workflows
-
-### Starting a New Feature
-1. Create or update the user story in `product/user-stories.md`
-2. Check the design tokens and component library in `design/`
-3. Use the prompt in `ai/prompts/feature-prompt-template.md`
-4. Follow the agent workflow in `ai/agents/feature-agent.md`
-5. Raise PR using `.github/pull_request_template.md`
-
-### Making a Design Change
-1. Update tokens in `design/tokens/tokens.json`
-2. Follow `design/ai-design-workflow.md` for the Figma → code flow
-3. Run `scripts/validate-tokens.js` to ensure token validity
-4. Review `design/accessibility.md` before shipping
-
-### Making an Architecture Decision
-1. Copy `tech/decisions/ADR-000-template.md`
-2. Fill it in and link from `tech/architecture.md`
-3. Update `tech/tech-stack.md` if a new technology is introduced
-
----
-
-## Learning Resources
-
-- 📖 [Vibe Coding Guide](docs/vibe-coding-guide.md) — Start here if you're new to vibe coding
-- 🤖 [Anthropic Resources](docs/anthropic-resources.md) — Courses and prompting best practices
-- 🛠️ [AI Tools Comparison](docs/ai-tools-comparison.md) — Picking the right tool for the right job
-- 📚 [Glossary](docs/glossary.md) — Terms and definitions
+See `CONTRIBUTING.md` for the contribution workflow. See `docs/development-plan.md` for the full implementation standard.
 
 ---
 
 ## License
 
-MIT — use freely, attribute kindly.
+MIT

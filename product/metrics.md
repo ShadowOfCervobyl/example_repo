@@ -1,6 +1,5 @@
 # Metrics, KPIs & Analytics Plan
 
-**Updated:** 2026-03-15
 **Purpose:** Define what we measure, why, and how to track it.
 
 ---

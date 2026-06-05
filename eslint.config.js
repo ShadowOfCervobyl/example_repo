@@ -47,6 +47,26 @@ export default tseslint.config(
             "no-console": ["warn", { "allow": ["warn", "error"] }],
             "prefer-const": "error",
             "no-var": "error",
+
+            // No barrel file imports — import directly from source files, not from index re-exports.
+            // This prevents accidental full-module imports and keeps the dependency graph explicit.
+            // See CLAUDE.md § Architecture Rules.
+            "no-restricted-imports": ["error", {
+                "patterns": [
+                    {
+                        "regex": "^@\\/components\\/index$",
+                        "message": "Import directly from the component file, not from a barrel index."
+                    },
+                    {
+                        "regex": "^@\\/lib\\/index$",
+                        "message": "Import directly from the lib file, not from a barrel index."
+                    },
+                    {
+                        "regex": "^@\\/hooks\\/index$",
+                        "message": "Import directly from the hook file, not from a barrel index."
+                    }
+                ]
+            }],
         },
         settings: {
             react: {
@@ -62,7 +82,8 @@ export default tseslint.config(
             "out/**",
             "dist/**",
             "node_modules/**",
-            "*.config.js",  // Allow config files to be less strict
+            "*.config.js",   // Allow config files to be less strict
+        "*.config.ts",   // Vitest, Playwright, Tailwind configs
             "scripts/**",   // Scripts can use console.log
         ],
     }

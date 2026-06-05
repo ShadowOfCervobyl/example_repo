@@ -1,7 +1,6 @@
 # AI Tools Comparison — Picking the Right Tool for the Job
 
 > A practical reference for when to use each AI tool in a vibe coding workflow.
-> Updated: March 2026.
 
 ---
 

@@ -6,28 +6,40 @@ globs: ["**/*.test.ts", "**/*.test.tsx", "**/*.spec.ts", "tests/**/*"]
 
 # Testing Rules
 
-> Full reference: `docs/04-testing/test-strategy.md`
+> **References:** `tests/README.md`, `docs/development-plan.md` § 9
 
-## Testing Philosophy
-- Test behavior, not implementation details.
-- Tests are documentation — a failing test should tell you exactly what broke.
-- Each test has ONE assertion focus (may have multiple `expect` calls if they test the same behavior).
-- Tests must be deterministic — no randomness, no time dependencies without mocking.
+## Philosophy
 
-## Required Test Coverage
-- **Unit tests:** All functions with logic > 2 lines
-- **Integration tests:** All API routes and service methods
-- **E2E tests:** All critical user flows (login, checkout, primary feature)
-- **Coverage target:** Minimum 80% line coverage
+- Test behavior, not implementation details
+- Per story: **≥ 1 happy path + ≥ 2 edge cases** per acceptance criterion
+- Tests are documentation — a failing test must tell you exactly what broke
+- TDD preferred for `src/lib/` and server actions: red → green → refactor
 
-## Test File Naming
-- Unit: `[file-name].test.ts` — co-located next to the file under test
+## Coverage Threshold
+
+**Minimum 80%** line and branch coverage. CI fails below this. Never lower the threshold — add tests instead.
+
+## Test Layers
+
+| Layer | Location | Runner |
+| ----- | -------- | ------ |
+| Unit (lib/utils) | co-located `*.test.ts` | Vitest |
+| Component | co-located `*.test.tsx` | Vitest + Testing Library |
+| Integration | `tests/integration/*.integration.test.ts` | Vitest |
+| E2E | `tests/e2e/*.spec.ts` | Playwright |
+| A11y | `tests/accessibility/*.a11y.test.ts` | Vitest + axe-core |
+
+## File Naming
+
+- Unit: `[ComponentOrModule].test.ts(x)` — co-located next to source
 - Integration: `[feature].integration.test.ts` — in `tests/integration/`
-- E2E: `[flow-name].e2e.ts` — in `tests/e2e/`
+- E2E: `[flow-name].spec.ts` — in `tests/e2e/`
+- A11y: `[scope].a11y.test.ts` — in `tests/accessibility/`
 
-## Test Structure (AAA Pattern)
+## Test Structure (AAA)
+
 ```typescript
-describe('FunctionOrClassName', () => {
+describe('FunctionOrComponentName', () => {
   it('should [expected behavior] when [condition]', () => {
     // Arrange
     const input = buildUser({ role: 'admin' })
@@ -42,18 +54,18 @@ describe('FunctionOrClassName', () => {
 ```
 
 ## Rules
-- ✅ Use `describe` blocks to group related tests
-- ✅ Use `it('should...')` for test names
-- ✅ Mock external dependencies (DB, APIs, email) — never hit real services in unit tests
-- ✅ Use builder functions (`buildUser()`) for test data, not inline objects
-- ✅ Reset mocks after each test (`afterEach(() => jest.clearAllMocks())`)
-- ❌ No `test.only` or `describe.only` committed to main
-- ❌ No `test.skip` without a comment explaining why
-- ❌ No testing implementation details (don't test that a specific function was called unless it's the contract)
-- ❌ No assertions on `console.log` output
 
-## When Writing New Logic
-Always write or ask for tests:
-1. Unit test for the pure function/service method
-2. Integration test if it touches external systems
-3. Update `docs/04-testing/test-plan.md` for the current feature
+- ✅ Mock external boundaries in unit tests (DB, APIs, email)
+- ✅ Use builder functions (`buildUser()`) for test data
+- ✅ Reset mocks after each test
+- ✅ `data-testid` in kebab-case for E2E selectors
+- ❌ No `test.only` or `describe.only` committed to any branch
+- ❌ No `test.skip` without a comment and an issue reference
+- ❌ No testing implementation details — test observable behavior
+
+## When Adding Logic
+
+1. Write failing test first (red)
+2. Implement minimal code (green)
+3. Refactor — keep tests green
+4. Run `npm run ci:push` (includes coverage gate)

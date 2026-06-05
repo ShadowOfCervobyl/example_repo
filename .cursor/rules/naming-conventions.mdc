@@ -39,7 +39,7 @@ alwaysApply: true
 - Foreign keys: `[table_singular]_id` — `user_id`
 
 ## Don'ts
-- ❌ No abbreviations (use `authentication` not `auth` in var names)
-- ❌ No single-letter variables except loop indexes (`i`, `j`, `k`)
-- ❌ No `data`, `info`, `stuff` as variable names — be specific
-- ❌ No `temp` or `tmp` variables in production code
+- ❌ No opaque abbreviations — use well-known short forms (`auth`, `config`, `btn`, `err`) but never invent obscure ones (`usr`, `psswd`, `val`)
+- ❌ No single-letter variables except loop indexes (`i`, `j`, `k`) and conventional lambda params
+- ❌ No `data`, `info`, `stuff`, `thing` as standalone names — be specific
+- ❌ No `temp` or `tmp` variables in committed code
