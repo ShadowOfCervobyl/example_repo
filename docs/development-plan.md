@@ -258,11 +258,7 @@ New or changed strings appear in web UI, admin, marketing, transactional email, 
 
 ### Security system prompt
 
-Every AI session working on auth, API, or data handling must include in its context:
-
-> "You are a security-aware developer who avoids weaknesses in the code. Generate secure code that prevents top security weaknesses listed in OWASP Top 10 and CWE."
-
-Research shows this reduces AI-generated vulnerability rates by 47–56%.
+Use the security system prompt from `tech/security.md` § Security posture for every AI session touching auth, API, or data. Research shows this framing reduces AI-generated vulnerability rates by 47–56%.
 
 ---
 
@@ -364,20 +360,7 @@ Red → green → refactor for `src/lib/` and server actions. Write the failing 
 
 ## 11. Skill routing (agents)
 
-Before implementing any task, load the appropriate skill playbook from `$HOME/.agents/skills/<skill-name>/SKILL.md`. If a skill file is unavailable, act as a domain expert.
-
-| Task type | Skills to load |
-| --------- | -------------- |
-| UI / design | `impeccable`, `shadcn`, `tailwind-design-system`, `minimalist-ui` |
-| SEO / AEO | `seo`, `ai-seo`, `seo-optimizer` |
-| Security | `security-review`, `security-scan` |
-| Architecture | `architecture`, `improve-codebase-architecture` |
-| Testing / QA | `test-driven-development`, `vitest`, `playwright-best-practices` |
-| Database | `postgresql-table-design`, `postgresql-optimization` |
-| Code quality | `code-review-and-quality`, `refactor` |
-| UX copy | `ux-writing`, `ux-copy` |
-
-Run `npx skills update -g -y` if skills are more than 7 days old.
+**Reference:** `AGENTS.md` § Skill Routing — load task-appropriate skill playbooks before implementing. Run `npx skills update -g -y` if skills are more than 7 days old.
 
 ---
 

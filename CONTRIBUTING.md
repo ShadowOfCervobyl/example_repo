@@ -79,21 +79,17 @@ chore(deps): upgrade to Next.js 16
 2. Run `npm run ci:pr` — full local pipeline parity before opening
 3. Fill out the PR template completely — all checklist items
 4. Link to the story or issue: `CLOSES #NNN`
-5. All CI checks must pass
-6. Request review from the relevant `CODEOWNERS`
-7. One approving review required before merge
-8. Squash merge to `staging` or `main`
+5. Verify docs updated for any source, API, or architecture change (CI enforces this — see `docs-gate` job)
+6. All CI checks must pass
+7. Request review from the relevant `CODEOWNERS`
+8. One approving review required before merge
+9. Squash merge to `staging` or `main`
 
 ---
 
 ## Quality Gates
 
-| Gate | Command | When |
-| ---- | ------- | ---- |
-| Pre-commit | `npm run ci:commit` | Runs automatically via Husky |
-| Pre-push | `npm run ci:push` | Runs automatically via Husky |
-| Full parity | `npm run ci:pr` | Run manually before opening a PR |
-| Remote CI | GitHub Actions | Runs on push and PR |
+Run `npm run ci:pr` before opening any PR. For full CI tier details, see `docs/development-plan.md` § 9.
 
 If a hook fails, fix the underlying issue. Never bypass with `--no-verify`.
 
@@ -120,7 +116,7 @@ If a hook fails, fix the underlying issue. Never bypass with `--no-verify`.
 
 ## Documentation Standards
 
-- Update only the **canonical** file for a topic — see `docs/development-plan.md` § 11 for the canonical owner table.
+- Update only the **canonical** file for a topic — see `docs/development-plan.md` § 13 for the canonical owner table.
 - Link to canonical files rather than duplicating content.
 - Update docs **after** behavior ships and CI is green — not before.
 - Never create parallel implementation logs — use `docs/00-context/open-questions.md` for in-flight decisions.
