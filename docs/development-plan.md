@@ -418,36 +418,41 @@ Bare template forks may not pass full `ci:push` until scaffold, tests, and
 dependencies exist. Use milestone gates in `docs/template-customization.md`
 instead of lowering thresholds.
 
-| Phase                              | Local expectation                               | Remote CI                                               |
-| ---------------------------------- | ----------------------------------------------- | ------------------------------------------------------- |
-| **M0–M3** (`.template-ci` present) | `ci:commit` on commit; `ci:template` on push    | Quality + build + docs-gate; tests/coverage/E2E skipped |
-| **M4+** (delete `.template-ci`)    | Full `ci:push` / `ci:pr` before PR to `staging` | Full workflow matrix                                    |
+| Phase                              | Local expectation                               | Remote CI                                                         |
+| ---------------------------------- | ----------------------------------------------- | ----------------------------------------------------------------- |
+| **M0–M3** (`.template-ci` present) | `ci:commit` on commit; `ci:template` on push    | Security, Quality, Build, Template verify; full-gate jobs skipped |
+| **M4+** (delete `.template-ci`)    | Full `ci:push` / `ci:pr` before PR to `staging` | Full workflow matrix                                              |
 
 Gitleaks is **not** part of the pre-commit hook — it runs in Tier 2 (`ci:push`)
-and in remote CI once `.template-ci` is removed at M4.
+at M4+. Remote CI runs Gitleaks in template phase too (remote is stricter than
+local `ci:template`).
 
 `ci:template` runs: `ci:commit`, `format:check`, `validate-tokens`, and
 `ci:verify-template` (doc consistency greps). See `scripts/verify-template.mjs`.
 
 ### Local vs remote CI parity matrix
 
-| GitHub Actions job                    | Local command                                     | Tier                               |
-| ------------------------------------- | ------------------------------------------------- | ---------------------------------- |
-| Secret Scan (Gitleaks)                | `npm run gitleaks`                                | `ci:push`                          |
-| Dependency Audit                      | `npm audit --audit-level=high`                    | `ci:push`                          |
-| Code Quality — Prettier               | `npm run format:check`                            | `ci:push`                          |
-| Code Quality — ESLint                 | `npm run lint`                                    | `ci:push`                          |
-| Code Quality — TypeScript             | `npm run typecheck`                               | `ci:push`                          |
-| Code Quality — design tokens          | `npm run validate-tokens`                         | `ci:push`                          |
-| Unit Tests + Coverage Gate            | `npm run test:coverage` (≥80% all metrics)        | `ci:push`                          |
-| Integration Tests                     | `npm run test:integration`                        | `ci:push`                          |
-| Dead Code Check                       | `npm run deadcode`                                | `ci:push`                          |
-| Accessibility Tests                   | `npm run test:a11y`                               | `ci:push`                          |
-| Production Build                      | `npm run build`                                   | `ci:push`                          |
-| E2E / Regression (sharded)            | `npm run test:e2e:smoke:optional` (`@smoke` only) | pre-push / `ci:pr`                 |
-| Docs Quality Gate                     | —                                                 | **remote PR only**                 |
-| Lighthouse Performance Budget         | —                                                 | **remote PR only**                 |
-| Full E2E suite (all Playwright tests) | —                                                 | **remote PR to staging/main only** |
+| GitHub Actions job (display name)               | Local command                                          | Tier                                |
+| ----------------------------------------------- | ------------------------------------------------------ | ----------------------------------- |
+| `2 · Security — Secret Scan (Gitleaks)`         | `npm run gitleaks`                                     | `ci:push` (M4+)                     |
+| `2 · Security — Dependency Audit`               | `npm audit --audit-level=high`                         | `ci:push`                           |
+| `3 · Quality — Lint, Typecheck & Design Tokens` | `format:check`, `lint`, `typecheck`, `validate-tokens` | `ci:push` / `ci:template`           |
+| `4 · Template — Repo Verification`              | `npm run ci:verify-template`                           | `ci:template`                       |
+| `4 · Tests — Unit Tests` + Coverage Gate        | `npm run test:coverage` (≥80% all metrics)             | `ci:push`                           |
+| `4 · Tests — Integration`                       | `npm run test:integration`                             | `ci:push`                           |
+| `4 · Hygiene — Dead Code Check`                 | `npm run deadcode`                                     | `ci:push`                           |
+| `4 · Tests — Accessibility`                     | `npm run test:a11y`                                    | `ci:push`                           |
+| `5 · Build — Production Build`                  | `npm run build`                                        | `ci:push` / `ci:template`           |
+| `6 · E2E — Playwright` (smoke locally)          | `npm run test:e2e:smoke:optional` (`@smoke` only)      | pre-push / `ci:pr`                  |
+| `3 · Quality — Docs Gate (PR only)`             | —                                                      | **remote PR only**                  |
+| `6 · Performance — Lighthouse Budget`           | —                                                      | **remote PR only**                  |
+| Full E2E suite (all Playwright tests)           | —                                                      | **remote PR to staging/main only**  |
+| `7 · Summary — Pipeline Complete`               | —                                                      | **remote only** (branch protection) |
+
+**Branch protection:** require `7 · Summary — Pipeline Complete` on
+`staging`/`main`. Skipped jobs (template phase) do not block when configured
+correctly in GitHub. `[skip-docs-gate]` in the PR title bypasses the docs gate —
+maintainer approval only.
 
 `npm run gitleaks` requires the Gitleaks CLI locally; without it the script
 skips with a warning (CI always runs Gitleaks).

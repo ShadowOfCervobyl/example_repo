@@ -1,3 +1,4 @@
 # Template-phase CI marker — delete this file at adopter milestone M4.
-# While present: pre-push runs `npm run ci:template`; GitHub Actions skips
-# coverage, build, E2E, a11y, and Lighthouse jobs. See docs/development-plan.md §9.
+# While present: pre-push runs `npm run ci:template`; remote CI runs
+# Security, Quality, Build, and Template verify; skips unit tests, coverage,
+# integration, dead-code, a11y, E2E, and Lighthouse. See docs/development-plan.md §9.

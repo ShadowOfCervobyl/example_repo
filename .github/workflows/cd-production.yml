@@ -1,8 +1,9 @@
 # CD — Deploy to Production
-# Triggered manually via workflow_dispatch, or automatically on a release tag (v*.*.*).
-# Requires explicit approval from a production environment reviewer.
+# Manual dispatch, or after Release workflow completes on a version tag.
 
-name: CD Production
+name: Deploy — Production
+
+run-name: "Deploy Production — ${{ github.event.inputs.version || github.event.workflow_run.head_branch || github.ref_name }}"
 
 on:
   workflow_dispatch:
@@ -10,42 +11,73 @@ on:
       version:
         description: "Version tag to deploy (e.g. v1.2.0)"
         required: true
-  push:
-    tags:
-      - "v*.*.*"
+  workflow_run:
+    workflows: ["Release — Changelog & GitHub Release"]
+    types: [completed]
+
+permissions:
+  contents: read
 
 jobs:
-  deploy-production:
-    name: Deploy to Production
+  gate:
+    name: "0 · Gate — Release Must Pass"
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    environment:
-      name: production
-      url: ${{ steps.deploy.outputs.url }}
-    # Configure environment protection rules in GitHub:
-    # Settings → Environments → production → Required reviewers
-
+    if: |
+      github.event_name == 'workflow_dispatch' ||
+      github.event.workflow_run.conclusion == 'success'
     steps:
-      - name: Checkout
+      - name: Confirm deploy gate
+        run: echo "Production deploy gate passed."
+
+  build-production:
+    name: "1 · Build — Production Artifact"
+    runs-on: ubuntu-latest
+    needs: [gate]
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.inputs.version || github.ref }}
+          ref: ${{ github.event.inputs.version || github.event.workflow_run.head_sha || github.ref }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "20"
+          cache: npm
 
-      - name: Install Dependencies
-        run: npm install
+      - name: Install dependencies (npm ci)
+        run: npm ci
 
-      - name: Build
+      - name: Production build
         run: npm run build
         env:
           NODE_ENV: production
           DATABASE_URL: ${{ secrets.PROD_DATABASE_URL }}
           AUTH_SECRET: ${{ secrets.PROD_AUTH_SECRET }}
-          # Add other production secrets here
+
+      - name: Upload production build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-build
+          path: .next
+          retention-days: 1
+
+  deploy-production:
+    name: "2 · Deploy — Production Environment"
+    runs-on: ubuntu-latest
+    needs: [build-production]
+    timeout-minutes: 20
+    environment:
+      name: production
+      url: ${{ steps.deploy.outputs.url }}
+
+    steps:
+      - name: Download production build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: production-build
+          path: .next
 
       # ── REPLACE BELOW WITH YOUR HOSTING PROVIDER ──────────────────────────
       # Example: Vercel
@@ -57,14 +89,13 @@ jobs:
       #     vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
       #     vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
       #     vercel-args: '--prod'
-      # ──────────────────────────────────────────────────────────────────────
 
-      - name: Tag Production Deployment
+      - name: Deploy placeholder
+        id: deploy
         run: |
           echo "Deployed version ${{ github.event.inputs.version || github.ref_name }} to production."
+          echo "url=https://example.com" >> "$GITHUB_OUTPUT"
 
-      - name: Notify on Failure
+      - name: Notify on failure
         if: failure()
-        run: |
-          echo "Production deployment failed! Immediate action required."
-          # Add Slack/PagerDuty alert here
+        run: echo "Production deployment failed! Immediate action required."
