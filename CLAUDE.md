@@ -46,6 +46,9 @@ docs/             # Process guides and meta documentation
 ## Common Commands
 
 ```bash
+# First-time setup (generates package-lock.json — commit it, then CI switches to 'npm ci')
+npm install
+
 npm run dev              # Start dev server (localhost:3000)
 npm run build            # Production build
 npm run typecheck        # tsc --noEmit (zero errors required)
