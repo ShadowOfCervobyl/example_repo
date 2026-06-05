@@ -5,8 +5,9 @@
             "args": [
                 "-y",
                 "@modelcontextprotocol/server-filesystem",
-                "/Users/your-username/path/to/project"
+                "/REPLACE/WITH/ABSOLUTE/PATH/TO/PROJECT"
             ],
+            "_setup_note": "Replace the path above with the absolute path to your project root.",
             "description": "File system access for reading and writing project files"
         },
         "github": {
