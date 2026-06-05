@@ -7,6 +7,7 @@ code.
 - Security binding: `tech/security.md` — read before auth, data, API, env, or CI
   changes
 - Doc index: `docs/README.md`
+- **Template adopters:** `docs/template-customization.md` (milestones M0–M6)
 
 ---
 
@@ -200,7 +201,7 @@ clear need.
 ### Lean layers
 
 ```
-app/              → routes and pages only (thin)
+src/app/          → routes and pages only (thin)
 src/components/   → UI; no business logic; no service role
 src/lib/          → pure utilities; no side effects
 src/hooks/        → state and data logic
@@ -308,7 +309,7 @@ or CI changes.
 - Rate limiting on all user-facing API endpoints
 - Auth in middleware — not in components
 - Error responses must not leak internal state
-- Gitleaks secret scan on every commit and every CI run
+- Gitleaks secret scan on every push (local `ci:push` + remote CI)
 
 ### Security system prompt
 
@@ -341,7 +342,7 @@ boundaries.
 
 | Adding            | Location                                          |
 | ----------------- | ------------------------------------------------- |
-| Page or route     | `app/[route]/page.tsx`                            |
+| Page or route     | `src/app/[route]/page.tsx`                        |
 | UI component      | `src/components/[feature]/PascalCase.tsx`         |
 | shadcn primitive  | `src/components/ui/ComponentName.tsx`             |
 | Utility           | `src/lib/[module].ts`                             |
@@ -361,8 +362,23 @@ aliases; no barrel `index.ts`; PascalCase for component files and exports.
 
 ## 9. Quality gates and CI tiers
 
-Local CI is split into three tiers: fast commit, thorough push, optional pre-PR.
-**Smoke E2E runs locally; the full E2E suite runs in remote CI only.**
+Local CI mirrors GitHub Actions (`.github/workflows/ci.yml`) in two Husky tiers.
+**`npm run ci:push` has parity with remote CI** for every job except full E2E
+(smoke only locally), docs-gate, and Lighthouse.
+
+### Non-negotiable gates (all phases — including template)
+
+These rules apply from the first commit on any fork. **No exceptions.**
+
+| Gate               | Requirement                                                                                                                                 |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| **ESLint**         | `npm run lint` exits **0** with **zero errors and zero warnings** (`eslint . --max-warnings 0`). Warnings are merge blockers, not advisory. |
+| **lint-staged**    | Pre-commit runs ESLint with `--max-warnings 0` on every staged `*.{ts,tsx,js,jsx}` file.                                                    |
+| **Hook bypass**    | **Never** `git commit --no-verify` or `git push --no-verify`. Fix the root cause.                                                           |
+| **eslint-disable** | **Never** without explicit human approval — fix the code instead.                                                                           |
+
+Template phase (before M4) may defer full `ci:push`; it **does not** defer lint
+discipline or the no-verify ban. See `docs/template-customization.md`.
 
 ### Tier 1 — Commit hook (every commit, ~5–15s)
 
@@ -373,38 +389,68 @@ npm run ci:commit   # lint-staged (Prettier + ESLint on staged files) + typechec
 ```
 
 Staged-file lint keeps commits fast; project-wide typecheck catches cross-file
-type errors.
+type errors. Everything else runs at push time.
 
 ### Tier 2 — Push hook (every push, ~2–5min)
 
-Husky `.husky/pre-push` runs `npm run ci:push`, then smoke E2E when
-`tests/e2e/*.spec.ts` exist:
+Husky `.husky/pre-push` branches on template phase:
 
 ```bash
-npm run ci:push     # format:check + lint + typecheck + unit tests + integration +
-                    # coverage (≥80%) + deadcode + validate-tokens + a11y + build
-# then: npm run test:e2e:smoke (@smoke tag only)
+# While .template-ci exists (M0–M3):
+npm run ci:template
+
+# After M4 (delete .template-ci):
+npm run ci:push
+npm run test:e2e:smoke:optional  # @smoke E2E when tests/e2e/*.spec.ts exist
 ```
 
 ### Tier 3 — Pre-PR (manual, before opening PR)
 
+Same as the push hook — use when you want to verify without pushing:
+
 ```bash
-npm run ci:pr       # ci:push + smoke E2E + npm audit --audit-level=high
+npm run ci:pr   # ci:push + test:e2e:smoke:optional
 ```
 
-Optional local secret scan (requires Gitleaks CLI): `npm run gitleaks`
+### Template phase (fresh fork — before M4)
 
-### Remote CI pipeline (GitHub Actions)
+Bare template forks may not pass full `ci:push` until scaffold, tests, and
+dependencies exist. Use milestone gates in `docs/template-customization.md`
+instead of lowering thresholds.
 
-Remote CI runs everything in Tier 2 **plus**:
+| Phase                              | Local expectation                               | Remote CI                                               |
+| ---------------------------------- | ----------------------------------------------- | ------------------------------------------------------- |
+| **M0–M3** (`.template-ci` present) | `ci:commit` on commit; `ci:template` on push    | Quality + build + docs-gate; tests/coverage/E2E skipped |
+| **M4+** (delete `.template-ci`)    | Full `ci:push` / `ci:pr` before PR to `staging` | Full workflow matrix                                    |
 
-| Check                         | When                                                  |
-| ----------------------------- | ----------------------------------------------------- |
-| Gitleaks secret scan          | Every push and PR                                     |
-| `npm audit` (high/critical)   | Every push and PR (also in `ci:pr` locally)           |
-| Full E2E suite (sharded)      | PRs targeting `staging` and `main` only               |
-| Docs quality gate             | PRs when `src/` or `app/` changes without doc updates |
-| Lighthouse performance budget | PRs                                                   |
+Gitleaks is **not** part of the pre-commit hook — it runs in Tier 2 (`ci:push`)
+and in remote CI once `.template-ci` is removed at M4.
+
+`ci:template` runs: `ci:commit`, `format:check`, `validate-tokens`, and
+`ci:verify-template` (doc consistency greps). See `scripts/verify-template.mjs`.
+
+### Local vs remote CI parity matrix
+
+| GitHub Actions job                    | Local command                                     | Tier                               |
+| ------------------------------------- | ------------------------------------------------- | ---------------------------------- |
+| Secret Scan (Gitleaks)                | `npm run gitleaks`                                | `ci:push`                          |
+| Dependency Audit                      | `npm audit --audit-level=high`                    | `ci:push`                          |
+| Code Quality — Prettier               | `npm run format:check`                            | `ci:push`                          |
+| Code Quality — ESLint                 | `npm run lint`                                    | `ci:push`                          |
+| Code Quality — TypeScript             | `npm run typecheck`                               | `ci:push`                          |
+| Code Quality — design tokens          | `npm run validate-tokens`                         | `ci:push`                          |
+| Unit Tests + Coverage Gate            | `npm run test:coverage` (≥80% all metrics)        | `ci:push`                          |
+| Integration Tests                     | `npm run test:integration`                        | `ci:push`                          |
+| Dead Code Check                       | `npm run deadcode`                                | `ci:push`                          |
+| Accessibility Tests                   | `npm run test:a11y`                               | `ci:push`                          |
+| Production Build                      | `npm run build`                                   | `ci:push`                          |
+| E2E / Regression (sharded)            | `npm run test:e2e:smoke:optional` (`@smoke` only) | pre-push / `ci:pr`                 |
+| Docs Quality Gate                     | —                                                 | **remote PR only**                 |
+| Lighthouse Performance Budget         | —                                                 | **remote PR only**                 |
+| Full E2E suite (all Playwright tests) | —                                                 | **remote PR to staging/main only** |
+
+`npm run gitleaks` requires the Gitleaks CLI locally; without it the script
+skips with a warning (CI always runs Gitleaks).
 
 Never lower the coverage threshold. If coverage drops, add tests.
 
@@ -437,11 +483,37 @@ first.
 
 ---
 
-## 11. Skill routing (agents)
+## 11. Skill routing and token efficiency (agents) — mandatory
 
-**Reference:** `AGENTS.md` § Skill Routing — load task-appropriate skill
-playbooks before implementing. Run `npx skills update -g -y` if skills are more
-than 7 days old.
+**Reference:** `AGENTS.md` § Skill Routing and § Token efficiency.
+
+### Skills-first (required)
+
+Before implementing, searching the codebase, or answering architecture
+questions:
+
+1. Check whether a domain skill applies (`$HOME/.agents/skills/<name>/SKILL.md`
+   or Cursor skill plugins).
+2. If a skill matches — even ~1% chance — **load and follow it** before writing
+   code or running broad file reads.
+3. Run `npx skills update -g -y` if skills are more than 7 days old.
+
+### Token efficiency (LLM context — not design tokens)
+
+Preserve context window for reasoning, not redundant file content:
+
+| Do                                                    | Don't                                     |
+| ----------------------------------------------------- | ----------------------------------------- |
+| Load `CLAUDE.md` + this plan + one area doc           | Paste entire directories into chat        |
+| `grep` / targeted `read` for symbols and paths        | Read every file "to understand the repo"  |
+| Progressive context per `AGENTS.md` § Context Loading | Duplicate policy prose in prompts         |
+| Link to canonical docs                                | Copy §9 CI matrix into every agent prompt |
+
+**Design tokens** (`design/tokens/tokens.json`, `--token-*` CSS variables) are a
+separate topic — see `design/tokens/README.md`.
+
+Disambiguation: **token efficiency** = LLM context discipline; **design tokens**
+= visual values from `tokens.json`.
 
 ---
 
@@ -481,47 +553,53 @@ unrelated things. Start fresh sessions often.
 
 **Policy:** one canonical owner per topic. Link, never copy.
 
-| Topic                        | Canonical file                    |
-| ---------------------------- | --------------------------------- |
-| This execution ritual        | `docs/development-plan.md`        |
-| Architecture                 | `tech/architecture.md`            |
-| Naming                       | `NAMING_CONVENTIONS.md`           |
-| Tech stack and deps          | `tech/tech-stack.md`              |
-| Security program             | `tech/security.md`                |
-| API contracts                | `tech/api-spec.md`                |
-| CI/CD                        | `.github/workflows/`              |
-| Design system (all surfaces) | `design/design-system-central.md` |
-| Design tokens                | `design/tokens/tokens.json`       |
-| SEO and AEO                  | `design/search-discovery.md`      |
-| Testing practices            | `tests/README.md`                 |
-| Agent rules                  | `AGENTS.md`                       |
-| Agent session memory         | `CLAUDE.md`                       |
-| Known footguns               | `ai/context/gotchas.md`           |
-| Codebase navigation          | `ai/context/codebase-map.md`      |
-| Pre-launch checklist         | `docs/pre-launch-checklist.md`    |
+| Topic                        | Canonical file                       |
+| ---------------------------- | ------------------------------------ |
+| This execution ritual        | `docs/development-plan.md`           |
+| Architecture                 | `tech/architecture.md`               |
+| Naming                       | `NAMING_CONVENTIONS.md`              |
+| Tech stack and deps          | `tech/tech-stack.md`                 |
+| Security program             | `tech/security.md`                   |
+| API contracts                | `tech/api-spec.md`                   |
+| CI/CD                        | `.github/workflows/`                 |
+| Design system (all surfaces) | `design/design-system-central.md`    |
+| Design tokens                | `design/tokens/tokens.json`          |
+| SEO and AEO                  | `design/search-discovery.md`         |
+| Testing practices            | `tests/README.md`                    |
+| Agent rules                  | `AGENTS.md`                          |
+| Agent session memory         | `CLAUDE.md`                          |
+| Known footguns               | `ai/context/gotchas.md`              |
+| Codebase navigation          | `ai/context/codebase-map.md`         |
+| Pre-launch checklist         | `docs/pre-launch-checklist.md`       |
+| Template customization       | `docs/template-customization.md`     |
+| Docs compliance (maintainer) | `docs/compliance-checklist.md`       |
+| Agent/process glossary       | `docs/glossary.md`                   |
+| Product entity glossary      | `product/glossary.md`                |
+| Incident response (stub)     | `docs/runbooks/incident-response.md` |
 
 ---
 
 ## 14. Per-implementation checklist
 
-| Step | Action                                                                              |
-| ---- | ----------------------------------------------------------------------------------- |
-| 0    | Load this plan + `CLAUDE.md` + `ai/context/codebase-map.md` + story                 |
-| 1    | Confirm acceptance criteria; ask if ambiguous                                       |
-| 2    | **Data structure first** — define types for human approval before implementation    |
-| 3    | Git checkpoint: `git add -A && git commit -m "checkpoint: before [task]"`           |
-| 4    | Architecture change checklist if DB / auth / API (`tech/architecture.md`)           |
-| 5    | Security checklist for any sensitive surface (`tech/security.md`)                   |
-| 6    | **Dependency gate** — no new packages without approval; verify package exists first |
-| 7    | Plan file paths per `NAMING_CONVENTIONS.md` and §8                                  |
-| 8    | Write failing tests (red)                                                           |
-| 9    | Implement minimal code (green)                                                      |
-| 10   | `typecheck`; `lint` (0 errors, 0 warnings); full test suite; coverage ≥ 80%         |
-| 11   | Hygiene: no dead code, no debug statements, no committed artifacts                  |
-| 12   | Docs gate: update canonical files for shipped behavior; never duplicate             |
-| 13   | If publish-facing: SEO/AEO checklist (`design/search-discovery.md`)                 |
-| 14   | If UI change: token check; accessibility check; copy review                         |
-| 15   | Run `npm run ci:push` locally — must pass before PR                                 |
+| Step | Action                                                                               |
+| ---- | ------------------------------------------------------------------------------------ |
+| 0    | Load this plan + `CLAUDE.md` + `ai/context/codebase-map.md` + story                  |
+| 0a   | **Skills-first** — load domain skill if applicable (`§11`); progressive context only |
+| 1    | Confirm acceptance criteria; ask if ambiguous                                        |
+| 2    | **Data structure first** — define types for human approval before implementation     |
+| 3    | Git checkpoint: `git add -A && git commit -m "checkpoint: before [task]"`            |
+| 4    | Architecture change checklist if DB / auth / API (`tech/architecture.md`)            |
+| 5    | Security checklist for any sensitive surface (`tech/security.md`)                    |
+| 6    | **Dependency gate** — no new packages without approval; verify package exists first  |
+| 7    | Plan file paths per `NAMING_CONVENTIONS.md` and §8                                   |
+| 8    | Write failing tests (red)                                                            |
+| 9    | Implement minimal code (green)                                                       |
+| 10   | `typecheck`; `lint` (0 errors, 0 warnings); full test suite; coverage ≥ 80%          |
+| 11   | Hygiene: no dead code, no debug statements, no committed artifacts                   |
+| 12   | Docs gate: update canonical files for shipped behavior; never duplicate              |
+| 13   | If publish-facing: SEO/AEO checklist (`design/search-discovery.md`)                  |
+| 14   | If UI change: token check; accessibility check; copy review                          |
+| 15   | Run `npm run ci:push` locally — must pass before PR                                  |
 
 ---
 

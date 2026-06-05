@@ -16,8 +16,8 @@ updates:
           - patch
     ignore:
       # Major version bumps require a manual ADR + explicit approval
-      - dependency-name: '*'
-        update-types: ['version-update:semver-major']
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   # GitHub Actions — keep action versions current
   - package-ecosystem: github-actions

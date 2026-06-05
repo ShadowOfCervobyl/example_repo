@@ -22,15 +22,18 @@
     "validate-tokens": "node scripts/validate-tokens.js",
     "deadcode": "knip",
     "gitleaks": "node scripts/gitleaks-local.mjs",
+    "test:e2e:smoke:optional": "node scripts/run-smoke-e2e-if-present.mjs",
     "ci:commit": "npx lint-staged && npm run typecheck",
-    "ci:push": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run test:integration && npm run test:coverage && npm run deadcode && npm run validate-tokens && npm run test:a11y && npm run build",
-    "ci:pr": "npm run ci:push && npm run test:e2e:smoke && npm audit --audit-level=high",
+    "ci:template": "npm run ci:commit && npm run format:check && npm run validate-tokens && npm run ci:verify-template",
+    "ci:verify-template": "node scripts/verify-template.mjs",
+    "ci:push": "npm run gitleaks && npm audit --audit-level=high && npm run format:check && npm run lint && npm run typecheck && npm run validate-tokens && npm run test:coverage && npm run test:integration && npm run deadcode && npm run test:a11y && npm run build",
+    "ci:pr": "npm run ci:push && npm run test:e2e:smoke:optional",
     "prepare": "husky"
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx}": [
       "prettier --write",
-      "eslint --max-warnings 0"
+      "eslint --max-warnings 0 --no-warn-ignored"
     ],
     "*.{json,md,css,yaml,yml}": [
       "prettier --write"
@@ -42,6 +45,7 @@
     "react-dom": "19.x"
   },
   "devDependencies": {
+    "@eslint/js": "^9.x",
     "@playwright/test": "^1.x",
     "@testing-library/react": "^16.x",
     "@types/node": "^22.x",
@@ -49,11 +53,16 @@
     "@types/react-dom": "^19.x",
     "@vitest/coverage-v8": "^4.1.8",
     "eslint": "^9.x",
+    "eslint-plugin-jsx-a11y": "^6.x",
+    "eslint-plugin-react": "^7.x",
+    "eslint-plugin-react-hooks": "^5.x",
     "husky": "^9.1.7",
+    "jsdom": "^26.x",
     "knip": "^6.16.0",
     "lint-staged": "^17.0.7",
     "prettier": "^3.x",
     "typescript": "^5.x",
+    "typescript-eslint": "^8.x",
     "vitest": "^4.1.8"
   },
   "overrides": {

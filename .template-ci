@@ -1,0 +1,3 @@
+# Template-phase CI marker — delete this file at adopter milestone M4.
+# While present: pre-push runs `npm run ci:template`; GitHub Actions skips
+# coverage, build, E2E, a11y, and Lighthouse jobs. See docs/development-plan.md §9.

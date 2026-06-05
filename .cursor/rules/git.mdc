@@ -65,7 +65,9 @@ docs(api): document pagination parameters
 - ✅ Atomic — one logical change per commit
 - ✅ Imperative mood: "add feature" not "added feature"
 - ✅ Reference issue IDs in footer: `CLOSES #42`
-- ❌ **Never** `--no-verify` on commit or push — fix the failing hook
+- ✅ Pre-commit: lint-staged ESLint with `--max-warnings 0` on staged files
+- ❌ **Never** `--no-verify` on commit or push — **no exceptions**; fix the failing hook
+- ❌ **Never** `eslint-disable` without human approval — fix the code
 - ❌ No `WIP` commits on PRs going to `staging` or `main`
 - ❌ Never commit directly to `main` or `staging`
 - ❌ No `console.log`, `debugger`, or test-only code

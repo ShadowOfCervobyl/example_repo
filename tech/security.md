@@ -97,8 +97,8 @@ After any database or auth change, manually verify row-level security:
 - All secrets in `.env.local` (gitignored) — never hardcoded, never committed
 - Client-side variables must be prefixed `NEXT_PUBLIC_` — never put secrets here
 - Rotate secrets via the hosting provider's secrets manager, not by editing code
-- Gitleaks runs in CI on every push and PR; optional locally via
-  `npm run gitleaks` (requires Gitleaks CLI)
+- Gitleaks runs in `npm run ci:push` (pre-push hook) and in CI on every push and
+  PR; requires Gitleaks CLI locally (skips gracefully if not installed)
 - If a secret is committed accidentally: rotate immediately, then purge from Git
   history
 
@@ -190,7 +190,7 @@ human-review.
 
 | Tool                        | Purpose                                                             |
 | --------------------------- | ------------------------------------------------------------------- |
-| **Gitleaks**                | Secret scanning on every commit and push                            |
+| **Gitleaks**                | Secret scanning in `ci:push` and on every push/PR in CI             |
 | **npm audit**               | Known CVE scanning on every CI run                                  |
 | **Snyk**                    | Deep dependency vulnerability scanning (recommended for production) |
 | **SonarQube** or **CodeQL** | Static analysis for code injection and security anti-patterns       |
@@ -199,11 +199,11 @@ human-review.
 
 ## Secret scanning (Gitleaks)
 
-Gitleaks runs as the first CI job on every push and PR. Run `npm run gitleaks`
-locally when the Gitleaks CLI is installed.
+Gitleaks runs as the first step in `npm run ci:push` and as the first CI job on
+every push and PR.
 
 ```bash
-# Local (optional — requires Gitleaks CLI)
+# Local (part of ci:push — requires Gitleaks CLI, skips if not installed)
 npm run gitleaks
 
 # CI (every push and PR)
@@ -245,6 +245,9 @@ Before shipping any AI-generated code:
 
 ## Logging and observability
 
+Adopters wire SDKs at **M-OBS** — see `docs/template-customization.md`. **No
+outbound telemetry when observability env keys are empty.**
+
 - Never log: passwords, tokens, session IDs, PII, payment card data
 - Log at error level: auth failures, validation rejections, unexpected server
   errors
@@ -255,6 +258,8 @@ Before shipping any AI-generated code:
 ---
 
 ## Incident response
+
+Operational runbook: `docs/runbooks/incident-response.md`.
 
 1. Rotate all affected secrets immediately via the hosting provider
 2. Invalidate all active sessions if auth is involved
@@ -267,6 +272,7 @@ Before shipping any AI-generated code:
 
 ## Related
 
+- `docs/template-customization.md` § M-OBS — observability milestone
 - `docs/development-plan.md` § 6 — security in the per-implementation checklist
 - `tech/architecture.md` — trust boundaries and system design
 - `tech/api-spec.md` — API contracts and auth requirements

@@ -127,15 +127,16 @@ Client components only have access to `NEXT_PUBLIC_*` vars.
 
 ### ❌ Gotcha: Expecting pre-commit to run the full `ci:push` suite
 
-Pre-commit is **Tier 1 only**: `lint-staged` + `typecheck` (~5–15s). Format
-check, full lint, unit tests, coverage, build, and integration tests run on
-**pre-push** via `npm run ci:push`. Full E2E (non-smoke) runs in remote CI only.
-See `docs/development-plan.md` §9.
+Pre-commit is **Tier 1 only**: `lint-staged` + `typecheck` (~5–15s).
+**`npm run ci:push` mirrors GitHub Actions** (gitleaks, audit, format, lint,
+typecheck, tokens, coverage, integration, deadcode, a11y, build) and runs on
+pre-push. Only **full** E2E, docs-gate, and Lighthouse are remote-only. See
+`docs/development-plan.md` §9.
 
-### ❌ Gotcha: Running `ci:pr` expecting it to duplicate pre-commit
+### ❌ Gotcha: Assuming `ci:pr` adds checks beyond pre-push
 
-`ci:pr` starts from `ci:push` (not `ci:commit`). Run it manually before opening
-a PR for smoke E2E + `npm audit` on top of the push gate.
+`ci:pr` equals `ci:push` + smoke E2E — the same as the pre-push hook. Use it to
+verify before opening a PR without pushing.
 
 ---
 
@@ -163,3 +164,22 @@ appropriate sizes:
 ```tsx
 <Image sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" />
 ```
+
+---
+
+## AI agents
+
+### ❌ Gotcha: Loading the entire repo into context
+
+**Wrong:** Reading every file under `src/` or pasting full directories into
+chat.
+
+**Right:** `docs/development-plan.md` §11 — skills-first, then `grep` + targeted
+`read`. Progressive loading per `AGENTS.md` § Context Loading.
+
+---
+
+### ❌ Gotcha: Confusing token efficiency with design tokens
+
+**Token efficiency** = LLM context discipline. **Design tokens** = `--token-*`
+CSS variables from `design/tokens/tokens.json`.

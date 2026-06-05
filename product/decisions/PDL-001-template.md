@@ -1,10 +1,7 @@
 # PDL-001 — Product Decision Log Template
 
-**ID:** PDL-XXX
-**Title:** [Decision Title]
-**Date:** YYYY-MM-DD
-**Author:** [Name]
-**Status:** Proposed | Accepted | Deprecated | Superseded by PDL-XXX
+**ID:** PDL-XXX **Title:** [Decision Title] **Date:** YYYY-MM-DD **Author:**
+[Name] **Status:** Proposed | Accepted | Deprecated | Superseded by PDL-XXX
 
 ---
 
@@ -19,11 +16,11 @@ Include any data, user research, or constraints that informed the decision.]
 
 ## Alternatives Considered
 
-| Option | Pros | Cons |
-|--------|------|------|
+| Option              | Pros   | Cons   |
+| ------------------- | ------ | ------ |
 | [Option A — chosen] | [Pros] | [Cons] |
-| [Option B] | [Pros] | [Cons] |
-| [Option C] | [Pros] | [Cons] |
+| [Option B]          | [Pros] | [Cons] |
+| [Option C]          | [Pros] | [Cons] |
 
 ## Rationale
 
@@ -32,14 +29,18 @@ Include any data, user research, or constraints that informed the decision.]
 ## Consequences
 
 **Positive:**
+
 - [Expected positive outcome]
 
 **Negative / Trade-offs:**
+
 - [Known downside or limitation accepted]
 
 **Risks:**
+
 - [What could go wrong and how we'd detect it]
 
 ## Review Date
 
-[Date when this decision should be revisited — e.g., after beta launch, in 6 months]
+[Date when this decision should be revisited — e.g., after beta launch, in 6
+months]

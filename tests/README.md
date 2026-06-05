@@ -3,6 +3,10 @@
 > Philosophy, conventions, and tooling for the test suite. Read before writing
 > tests. AI agents: load this when tasked with writing or fixing tests.
 
+**Template status:** **Approved** — conventions and pyramid documented.
+**Installed** — Vitest/Playwright suites and ≥80% coverage at **M2–M3**. See
+`docs/template-customization.md`.
+
 ---
 
 ## Testing Philosophy
@@ -34,7 +38,7 @@ We follow the **Testing Pyramid**:
 
 | Tool                                | Version | Purpose                         |
 | ----------------------------------- | ------- | ------------------------------- |
-| **Vitest**                          | 3.x     | Unit + integration test runner  |
+| **Vitest**                          | 4.x     | Unit + integration test runner  |
 | **@testing-library/react**          | 16.x    | Component rendering and queries |
 | **@testing-library/user-event**     | 14.x    | Simulate real user interactions |
 | **Playwright**                      | 1.x     | E2E browser tests               |
@@ -45,17 +49,9 @@ We follow the **Testing Pyramid**:
 
 ## Local CI tiers
 
-Quality gates are tiered so commits stay fast and pushes catch CI failures
-early. Full reference: `docs/development-plan.md` §9.
-
-| Tier       | Command             | When                                                                                                            |
-| ---------- | ------------------- | --------------------------------------------------------------------------------------------------------------- |
-| 1 — Commit | `npm run ci:commit` | Husky pre-commit: lint-staged + typecheck                                                                       |
-| 2 — Push   | `npm run ci:push`   | Husky pre-push: format, lint, typecheck, unit + integration tests, coverage ≥80%, deadcode, tokens, a11y, build |
-| 3 — Pre-PR | `npm run ci:pr`     | Manual: `ci:push` + smoke E2E (`@smoke`) + `npm audit`                                                          |
-
-Smoke E2E runs locally on push; the full sharded E2E suite runs in GitHub
-Actions on PRs to `staging` and `main` only.
+See [`docs/development-plan.md`](../docs/development-plan.md) §9 for the full
+tier matrix. Template-phase forks use `npm run ci:template` while `.template-ci`
+is present (removed at **M4**).
 
 ---
 

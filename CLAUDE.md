@@ -4,6 +4,11 @@
 > project evolves. **Required before any implementation:**
 > `docs/development-plan.md`
 
+**Template status:** **Approved** — governance, agent rules, and design token
+_policy_ ship with this template. **Installed** — your app scaffold, tests, full
+CI profile, and observability SDKs are _your_ milestones (M0–M6). See
+`docs/template-customization.md`.
+
 ---
 
 ## Project Overview
@@ -22,8 +27,8 @@ any implementation**) → `product/PRD.md` → `tech/architecture.md`
 ## Architecture Map
 
 ```
-app/              # Next.js App Router pages and layouts (thin — no logic)
 src/
+  app/            # Next.js App Router pages and layouts (thin — no logic)
   components/     # UI components (atomic: primitives → composed → organisms)
   lib/            # Pure utilities; no side effects
   hooks/          # Custom React hooks
@@ -63,8 +68,8 @@ npm run test:a11y        # Accessibility tests
 npm run validate-tokens  # Validate design tokens against DTCG schema
 npm run deadcode         # Dead code and unused export check (run after dep/export changes)
 npm run ci:commit        # Tier 1: lint-staged + typecheck (Husky pre-commit)
-npm run ci:push          # Tier 2: full local gate — see docs/development-plan.md §9
-npm run ci:pr            # Tier 3: ci:push + smoke E2E + npm audit (before opening PR)
+npm run ci:push          # Tier 2: CI parity gate (Husky pre-push) — docs/development-plan.md §9
+npm run ci:pr            # Tier 3: ci:push + smoke E2E (manual, same as pre-push)
 ```
 
 ---
@@ -121,23 +126,25 @@ Key gotchas:
 
 ## Deeper Context (load on demand — not all at once)
 
-| Topic                        | File                              |
-| ---------------------------- | --------------------------------- |
-| Implementation checklist     | `docs/development-plan.md`        |
-| Full architecture            | `tech/architecture.md`            |
-| Tech stack rationale         | `tech/tech-stack.md`              |
-| API contracts                | `tech/api-spec.md`                |
-| Security program             | `tech/security.md`                |
-| Naming conventions           | `NAMING_CONVENTIONS.md`           |
-| Codebase navigation map      | `ai/context/codebase-map.md`      |
-| Known footguns               | `ai/context/gotchas.md`           |
-| Design system (all surfaces) | `design/design-system-central.md` |
-| Design tokens                | `design/tokens/tokens.json`       |
-| Component inventory          | `design/component-library.md`     |
-| SEO and AEO                  | `design/search-discovery.md`      |
-| Product context              | `product/PRD.md`                  |
-| User personas                | `product/user-personas.md`        |
-| Agent rules                  | `AGENTS.md`                       |
+| Topic                           | File                              |
+| ------------------------------- | --------------------------------- |
+| Implementation checklist        | `docs/development-plan.md`        |
+| Template customization          | `docs/template-customization.md`  |
+| Skills-first / token efficiency | `docs/development-plan.md` §11    |
+| Full architecture               | `tech/architecture.md`            |
+| Tech stack rationale            | `tech/tech-stack.md`              |
+| API contracts                   | `tech/api-spec.md`                |
+| Security program                | `tech/security.md`                |
+| Naming conventions              | `NAMING_CONVENTIONS.md`           |
+| Codebase navigation map         | `ai/context/codebase-map.md`      |
+| Known footguns                  | `ai/context/gotchas.md`           |
+| Design system (all surfaces)    | `design/design-system-central.md` |
+| Design tokens                   | `design/tokens/tokens.json`       |
+| Component inventory             | `design/component-library.md`     |
+| SEO and AEO                     | `design/search-discovery.md`      |
+| Product context                 | `product/PRD.md`                  |
+| User personas                   | `product/user-personas.md`        |
+| Agent rules                     | `AGENTS.md`                       |
 
 ---
 

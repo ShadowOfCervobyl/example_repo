@@ -2,6 +2,10 @@
 
 **Project:** [Project Name]
 
+**Template status:** **Approved** — stack _policy_ and dependency rules
+documented. **Installed** — pinned versions and SDK wiring are adopter
+milestones (M1, M-OBS). See `docs/template-customization.md`.
+
 > Every technology in this project is documented here with version, reasoning,
 > and relevant context for AI agents. When adding a technology: get human
 > approval, then add it here and to `docs/development-plan.md` in the same PR.
@@ -100,13 +104,13 @@ client state. Do not add both.
 
 ## Testing
 
-| Technology                    | Version | Purpose                                                   |
-| ----------------------------- | ------- | --------------------------------------------------------- |
-| **Vitest**                    | 3.x     | Unit and integration tests. Vite-native, fast.            |
-| **Testing Library**           | 16.x    | Component tests. Tests user behavior, not implementation. |
-| **Playwright**                | 1.x     | E2E tests. Cross-browser, reliable.                       |
-| **axe-core**                  | 4.x     | Automated accessibility tests. WCAG compliance.           |
-| **MSW (Mock Service Worker)** | 2.x     | API mocking in unit/integration tests.                    |
+| Technology                    | Version | Purpose                                                               |
+| ----------------------------- | ------- | --------------------------------------------------------------------- |
+| **Vitest**                    | 4.x     | Unit and integration tests. Vite-native, fast. Pin ≥4.1.0 (security). |
+| **Testing Library**           | 16.x    | Component tests. Tests user behavior, not implementation.             |
+| **Playwright**                | 1.x     | E2E tests. Cross-browser, reliable.                                   |
+| **axe-core**                  | 4.x     | Automated accessibility tests. WCAG compliance.                       |
+| **MSW (Mock Service Worker)** | 2.x     | API mocking in unit/integration tests.                                |
 
 **Coverage floor:** 80% lines, branches, and functions. Never lower.
 
@@ -129,7 +133,6 @@ client state. Do not add both.
 | ---------------- | ---------------------------------------------------------- | ------------------------ |
 | **Claude Code**  | Autonomous coding agent                                    | `CLAUDE.md`              |
 | **Cursor**       | AI-powered IDE                                             | `.cursor/rules/`         |
-| **Windsurf**     | AI multi-file editor                                       | `.windsurfrules`         |
 | **Context7 MCP** | Fetch current framework docs (prevents outdated API usage) | `ai/mcp/mcp-config.json` |
 | **MCP Servers**  | Extend agent capabilities                                  | `ai/mcp/mcp-config.json` |
 
@@ -161,13 +164,13 @@ version-specific APIs.
 
 ## Development Tools
 
-| Tool            | Config               | Purpose                                                                            |
-| --------------- | -------------------- | ---------------------------------------------------------------------------------- |
-| **ESLint 9**    | `eslint.config.js`   | Linting — strict TypeScript + React + accessibility                                |
-| **Prettier 3**  | `prettier.config.js` | Code formatting                                                                    |
-| **Husky**       | `.husky/`            | Tier 1 pre-commit: lint-staged + typecheck; Tier 2 pre-push: `ci:push` + smoke E2E |
-| **lint-staged** | `package.json`       | Prettier + ESLint on staged files only (fast pre-commit)                           |
-| **Knip**        | `knip.json`          | Dead code / unused export check (`npm run deadcode`)                               |
+| Tool            | Config               | Purpose                                                                                        |
+| --------------- | -------------------- | ---------------------------------------------------------------------------------------------- |
+| **ESLint 9**    | `eslint.config.js`   | Linting — strict TypeScript + React + accessibility                                            |
+| **Prettier 3**  | `prettier.config.js` | Code formatting                                                                                |
+| **Husky**       | `.husky/`            | Tier 1 pre-commit: lint-staged + typecheck; Tier 2 pre-push: `ci:push` (CI parity) + smoke E2E |
+| **lint-staged** | `package.json`       | Prettier + ESLint on staged files only (fast pre-commit)                                       |
+| **Knip**        | `knip.json`          | Dead code / unused export check (`npm run deadcode`)                                           |
 
 ---
 

@@ -3,10 +3,9 @@
 # Runs on staged files via lint-staged (Prettier + ESLint zero warnings),
 # then project-wide typecheck.
 #
-# Full quality gates run on pre-push (npm run ci:push). See docs/development-plan.md §9.
+# CI parity gates run on pre-push (npm run ci:push). See docs/development-plan.md §9.
 #
-# To bypass in an emergency: git commit --no-verify
-# Never bypass on the main or staging branch.
+# NON-NEGOTIABLE: Never git commit --no-verify. Fix the failing hook.
 
 npx lint-staged
 npm run typecheck

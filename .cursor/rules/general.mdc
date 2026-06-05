@@ -8,6 +8,8 @@ alwaysApply: true
 ## Project Identity
 
 - **Before coding:** read `docs/development-plan.md`, `CLAUDE.md`, `NAMING_CONVENTIONS.md`
+- **Skills-first:** load a domain skill when one might apply — see `docs/development-plan.md` §11
+- **Token efficiency:** progressive context loading; grep before broad reads — not design tokens
 - **Docs root:** `docs/` (index: `docs/README.md`) — policy lives in canonical files, never duplicated
 
 ## Code Quality

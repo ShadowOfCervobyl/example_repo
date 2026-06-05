@@ -3,6 +3,11 @@
 A structured, opinionated starter for software teams building with AI agents.
 Every file has a purpose. Every rule is enforced.
 
+**Template status:** **Approved** — governance, agent rules, and design token
+_policy_ ship with this template. **Installed** — your app scaffold, tests, full
+CI profile, and observability SDKs are _your_ milestones (M0–M6). See
+[`docs/template-customization.md`](docs/template-customization.md).
+
 ---
 
 ## What this is
@@ -21,8 +26,8 @@ points in an existing one.
 
 Teams and developers who:
 
-- Use AI coding agents (Claude Code, Cursor, Windsurf, or similar) as part of
-  their workflow
+- Use AI coding agents (Claude Code, Cursor, or similar) as part of their
+  workflow
 - Want automated quality gates, not just guidelines in a wiki
 - Need a structure that scales from prototype to production without a rewrite
 - Care about security, accessibility, and long-term maintainability alongside
@@ -36,8 +41,8 @@ Teams and developers who:
   implementation, human or AI
 - **Centralized design system** — design tokens, shadcn/UI primitives, and copy
   standards for all surfaces (web, admin, marketing, email, mobile)
-- **Security program** — OWASP Top 10, CWE taxonomy, Gitleaks on every commit,
-  RLS testing protocol
+- **Security program** — OWASP Top 10, CWE taxonomy, Gitleaks in `ci:push` and
+  CI, RLS testing protocol
 - **Quality gates** — 80% coverage floor, zero-warning lint, pre-commit and
   pre-push Husky hooks
 - **CI pipeline** — secrets scan, dependency audit, quality, sharded unit tests,
@@ -61,15 +66,21 @@ git clone <your-repo-url> my-project
 cd my-project
 npm install
 
-# Copy environment variables
+# Copy environment variables (after M1 — see .env.example)
 cp .env.example .env.local
 
-# Run all local quality checks
-npm run ci:pr
+# Fresh fork: fast gate until M4 (full ci:push)
+npm run ci:commit
 
-# Start development
+# After M4 — full local parity before PR
+npm run ci:push
+
+# Start development (after M1 scaffold)
 npm run dev
 ```
+
+See [`docs/template-customization.md`](docs/template-customization.md) for
+milestone checklists.
 
 ---
 
@@ -91,18 +102,21 @@ source.
 
 ### Quality gates
 
-| Tier       | Command             | Trigger                      | What runs                                                                                                                                      |
-| ---------- | ------------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1 — Commit | `npm run ci:commit` | Husky pre-commit             | lint-staged + typecheck                                                                                                                        |
-| 2 — Push   | `npm run ci:push`   | Husky pre-push (+ smoke E2E) | Full local gate: format, lint, typecheck, unit + integration tests, coverage ≥80%, deadcode, tokens, a11y, build; then `@smoke` E2E if present |
-| 3 — Pre-PR | `npm run ci:pr`     | Manual before opening a PR   | `ci:push` + smoke E2E + `npm audit`                                                                                                            |
-| Remote CI  | GitHub Actions      | Every push and PR            | Tier 2 plus Gitleaks, full sharded E2E (PRs to staging/main), docs gate, Lighthouse                                                            |
+Canonical CI tiers and the local vs remote parity matrix live in
+[`docs/development-plan.md`](docs/development-plan.md) §9.
 
-Full E2E runs in CI only; locally you get smoke tests on push. Details:
-`docs/development-plan.md` §9.
+| Phase                             | Local command               | When                                 |
+| --------------------------------- | --------------------------- | ------------------------------------ |
+| Template (`.template-ci` present) | `npm run ci:template`       | Pre-push until **M4**                |
+| Every commit                      | `npm run ci:commit`         | Husky pre-commit                     |
+| Full gate                         | `npm run ci:push` / `ci:pr` | After **M4** (delete `.template-ci`) |
 
-Coverage floor: 80% across all metrics. Never lower. Never bypass with
-`--no-verify`.
+Coverage floor: 80% across all metrics. Never lower.
+
+**Non-negotiable (every phase, including template):**
+
+- `npm run lint` — **zero errors and zero warnings** (`--max-warnings 0`)
+- **Never** `git commit --no-verify` or `git push --no-verify` — fix the hook
 
 ### Working with AI agents
 
@@ -112,7 +126,6 @@ Each AI tool picks up project context automatically:
 | ----------- | ---------------- |
 | Claude Code | `CLAUDE.md`      |
 | Cursor      | `.cursor/rules/` |
-| Windsurf    | `.windsurfrules` |
 
 Load `CLAUDE.md` and `docs/development-plan.md` at the start of every AI
 session.
@@ -128,6 +141,8 @@ session.
 ├── CONTRIBUTING.md                  # Contribution workflow
 ├── docs/
 │   ├── development-plan.md          # Master development plan — required reading
+│   ├── template-customization.md    # Adopter guide — M0–M6 milestones
+│   ├── compliance-checklist.md      # Maintainer/adopter doc audits
 │   ├── vibe-coding-guide.md         # AI-assisted development methodology
 │   ├── pre-launch-checklist.md      # Pre-release verification checklist
 │   └── README.md                    # Documentation index and canonical owners table
