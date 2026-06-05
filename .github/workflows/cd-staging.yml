@@ -1,43 +1,79 @@
 # CD — Deploy to Staging
-# Triggered automatically on push to the staging branch (integration).
-# Deploy to the staging environment for QA validation.
+# Runs after Quality Gates & Tests succeeds on the staging branch.
 
-name: CD Staging
+name: Deploy — Staging
+
+run-name: "Deploy Staging — ${{ github.event.workflow_run.head_sha || github.sha }}"
 
 on:
-  push:
-    branches:
-      - staging
+  workflow_run:
+    workflows: ["Quality Gates & Tests"]
+    types: [completed]
+    branches: [staging]
+
+permissions:
+  contents: read
 
 jobs:
-  deploy-staging:
-    name: Deploy to Staging
+  gate:
+    name: "0 · Gate — CI Must Pass"
     runs-on: ubuntu-latest
+    if: |
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push'
+    steps:
+      - name: Confirm CI passed
+        run: echo "CI passed for commit ${{ github.event.workflow_run.head_sha }}"
+
+  build-staging:
+    name: "1 · Build — Staging Artifact"
+    runs-on: ubuntu-latest
+    needs: [gate]
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Install dependencies (npm ci)
+        run: npm ci
+
+      - name: Production build
+        run: npm run build
+        env:
+          NODE_ENV: production
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          AUTH_SECRET: ${{ secrets.AUTH_SECRET }}
+
+      - name: Upload staging build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: staging-build
+          path: .next
+          retention-days: 1
+
+  deploy-staging:
+    name: "2 · Deploy — Staging Environment"
+    runs-on: ubuntu-latest
+    needs: [build-staging]
     timeout-minutes: 20
     environment:
       name: staging
       url: ${{ steps.deploy.outputs.url }}
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - name: Download staging build artifact
+        uses: actions/download-artifact@v4
         with:
-          node-version: "20"
-
-      - name: Install Dependencies
-        run: npm install
-
-      - name: Build
-        run: npm run build
-        env:
-          NODE_ENV: production
-          # Secrets are injected from GitHub environment "staging"
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
-          AUTH_SECRET: ${{ secrets.AUTH_SECRET }}
-          # Add other required env vars here
+          name: staging-build
+          path: .next
 
       # ── REPLACE BELOW WITH YOUR HOSTING PROVIDER ──────────────────────────
       # Example: Vercel
@@ -49,15 +85,10 @@ jobs:
       #     vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
       #     vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
 
-      # Example: Railway
-      # - name: Deploy to Railway (Staging)
-      #   run: railway up --environment staging
-      #   env:
-      #     RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
-      # ──────────────────────────────────────────────────────────────────────
+      - name: Deploy placeholder
+        id: deploy
+        run: echo "url=https://staging.example.com" >> "$GITHUB_OUTPUT"
 
-      - name: Notify on Failure
+      - name: Notify on failure
         if: failure()
-        run: |
-          echo "Staging deployment failed. Check the logs above."
-          # Add Slack/email notification here
+        run: echo "Staging deployment failed. Check the logs above."
