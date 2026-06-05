@@ -33,10 +33,10 @@ export default defineConfig({
       ],
     },
 
-    // Security: never bind the Vitest API server to a non-localhost address.
-    // CVE fix: path traversal + arbitrary file execution via the /__vitest__/ API when
-    // the server is network-exposed. api: false disables the API server entirely in CI.
-    // If you use `vitest --ui` locally, it binds to localhost only (the default).
+    // Security: GHSA-5xrq-8626-4rwp — path traversal + arbitrary file read/execution when
+    // the Vitest API server is bound to a non-localhost address. Fixed in vitest >=4.1.0.
+    // api:false disables the API server entirely in CI (safest option).
+    // For local --ui usage the server binds to localhost only (safe default).
     // Never run `vitest --ui --api.host=0.0.0.0` in shared or CI environments.
     api: false,
   },
