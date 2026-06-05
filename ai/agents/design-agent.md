@@ -15,7 +15,7 @@ Use when: "Design [screen/component] for [user story/feature]"
 ```bash
 # Files to load before designing
 cat design/design-brief.md          # Brand personality & visual direction
-cat design/design-system.md         # Component architecture rules
+cat design/design-system-central.md  # Component architecture rules
 cat design/tokens/tokens.json       # Color, spacing, typography tokens
 cat design/accessibility.md         # WCAG requirements
 cat design/component-library.md     # Existing components (don't duplicate)

@@ -1,73 +1,111 @@
 ---
-description: Design system and component rules for Cursor AI
-globs: ["**/*.tsx", "**/*.css", "src/components/**"]
+description: Design system and component rules. Apply when writing or modifying UI components, styles, or tokens.
+globs: ["**/*.tsx", "**/*.css", "src/components/**", "src/styles/**"]
 alwaysApply: false
 ---
 
-# Design Rules — UI & Components
+# Design Rules — UI and Components
 
-## Design System Principles
-1. **Token-first:** every visual value (color, spacing, radius, font size) comes from `design/tokens/tokens.json`
-2. **Accessible by default:** all interactive components need focus styles, ARIA labels, and keyboard support
-3. **Dark mode aware:** components must work in both light and dark themes — use semantic tokens, not primitive tokens
-4. **Motion respect:** check `prefers-reduced-motion` before any CSS animation or transition
+> **Reference:** `design/design-system-central.md` — read before generating any component or styling code.
 
-## Component Architecture (Atomic Design)
-- **Atoms:** primitives — `Button`, `Input`, `Badge`, `Icon`, `Avatar`
-- **Molecules:** composed atoms — `SearchBar`, `FormField`, `UserCard`
-- **Organisms:** complex sections — `NavigationBar`, `DataTable`, `HeroSection`
-- **Templates:** page layouts
-- **Pages:** full routes in `app/`
+## Single Source of Truth
 
-## Component Requirements
-Every new component must:
-1. Export as a **named export** (not default)
-2. Accept `className` prop for Tailwind composition
-3. Forward `ref` if it wraps a native element (use `React.forwardRef`)
-4. Include a `data-testid` attribute (kebab-case: `data-testid="user-card"`)
-5. Handle both `disabled` and `aria-disabled` states for interactive elements
+All visual values (color, spacing, radius, shadow, typography, motion) originate in `design/tokens/tokens.json`. No exceptions.
 
-## CSS / Tailwind Rules
-- Use Tailwind utility classes for layout (`flex`, `grid`, `p-4`)
-- Use CSS custom properties (design tokens) for colors and brand values
-- Use `clsx` or `cn()` helper for conditional classes
-- Never mix Tailwind arbitrary values (`bg-[#hex]`) — create a token instead
+Do not create surface-specific palettes or spacing scales. The same token system governs web app, admin, marketing, email, and mobile.
 
-## Accessibility Requirements (Non-Negotiable)
-- All `<img>` must have meaningful `alt` text (or `alt=""` for decorative)
-- All `<button>` must have accessible text (visible or via `aria-label`)
-- All form `<input>` must have associated `<label>`
-- Color contrast: minimum 4.5:1 for normal text, 3:1 for large text
-- All modals/dialogs must trap focus and be closeable with Escape
-- See `design/accessibility.md` for full checklist
+## Token Usage
 
-## Animation & Motion
 ```css
-/* Always wrap animations in this media query */
-@media (prefers-reduced-motion: no-preference) {
-  .animated-element {
-    animation: fadeIn 0.2s ease-out;
-  }
-}
+/* ✅ Correct — semantic token adapts per theme */
+color: var(--color-text-primary);
+padding: var(--space-md);
+
+/* ❌ Wrong — hard-coded value */
+color: #1a1a1a;
+padding: 16px;
+
+/* ❌ Wrong — Tailwind arbitrary value */
+className="bg-[#3b82f6] p-[13px]"
 ```
 
-## Component File Template
-```tsx
-// src/components/[feature]/ComponentName.tsx
-import type { ComponentProps } from "react";
-import { cn } from "@lib/utils";
+## Component Architecture (Atomic Design)
 
-type ComponentNameProps = ComponentProps<"div"> & {
-  // your props here
-};
+- **Primitives (Atoms):** `Button`, `Input`, `Badge`, `Icon`, `Avatar`, `Skeleton` — no logic, no side effects
+- **Composed UI (Molecules):** `SearchBar`, `FormField`, `UserCard` — may have local open/closed state
+- **Feature sections (Organisms):** `NavigationBar`, `DataTable`, `HeroSection` — may fetch data in RSC
+
+## Component Contract (every component)
+
+```tsx
+import type { ComponentProps } from 'react'
+import { cn } from '@/lib/utils'
+
+type ComponentNameProps = ComponentProps<'div'> & {
+  // typed props here
+}
 
 export function ComponentName({ className, ...props }: ComponentNameProps) {
   return (
     <div
-      className={cn("base-classes", className)}
+      className={cn('base-classes', className)}
       data-testid="component-name"
       {...props}
     />
-  );
+  )
 }
 ```
+
+Checklist:
+- [ ] Named export (no default exports)
+- [ ] Accepts `className` for composition
+- [ ] `data-testid` in kebab-case
+- [ ] Forwards `ref` if wrapping a native element
+- [ ] Co-located `Component.test.tsx`
+
+## Accessibility (non-negotiable)
+
+- All `<img>` must have meaningful `alt` (or `alt=""` for decorative)
+- All `<button>` must have visible text or `aria-label`
+- All `<input>` must have an associated `<label>` or `aria-labelledby`
+- Color contrast: ≥ 4.5:1 for normal text, ≥ 3:1 for large text (WCAG 2.2 AA)
+- Modals must trap focus and close on Escape
+- Full checklist: `design/accessibility.md`
+
+## Dark Mode
+
+Use semantic tokens — never primitives in components:
+
+```css
+/* ✅ Correct */
+color: var(--color-text-primary);   /* adapts per theme */
+
+/* ❌ Wrong */
+color: var(--color-gray-900);       /* fixed primitive — fails dark mode */
+```
+
+## Motion
+
+```css
+@media (prefers-reduced-motion: no-preference) {
+  .animated {
+    transition: opacity 0.15s ease-out;
+  }
+}
+```
+
+Always gate animations behind `prefers-reduced-motion: no-preference`. Use motion tokens for duration and easing.
+
+## Icon System
+
+```tsx
+import { ArrowRight } from 'lucide-react'
+
+// Decorative
+<ArrowRight size={16} aria-hidden="true" />
+
+// Semantic
+<ArrowRight size={16} aria-label="Go to next step" />
+```
+
+Sizes: 16px, 20px, 24px only. Brand logos use dedicated brand components — not Lucide.

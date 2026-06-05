@@ -64,7 +64,7 @@
 - ✅ Verbs for functions — `createUser`, `deleteRecord`, `formatDate`
 - ✅ Nouns for variables — `userId`, `currentUser`, `errorMessage`
 - ❌ No single-letter names except loop counters (`i`, `j`, `k`)
-- ❌ No abbreviations — `authentication` not `auth` in variable names (exception: widely known like `id`, `url`, `api`)
+- ❌ No opaque abbreviations — use well-known short forms (`auth`, `config`, `err`, `id`, `url`, `api`) but never invent obscure ones (`usr`, `psswd`, `val`)
 
 ---
 
@@ -134,6 +134,21 @@ PUT    /api/users/:id       → replace user
 PATCH  /api/users/:id       → update user fields
 DELETE /api/users/:id       → delete user
 ```
+
+---
+
+## CSS Design Tokens
+
+| Context | Convention | Example |
+|---------|-----------|---------|
+| CSS custom properties | `--token-[category]-[sub]-[name]` | `--token-color-brand-default` |
+| Color tokens | `--token-color-[role]-[variant]` | `--token-color-bg-subtle`, `--token-color-fg-muted` |
+| Spacing tokens | `--token-space-[context]-[size]` | `--token-space-component-md`, `--token-space-layout-lg` |
+| Radius tokens | `--token-radius-[size]` | `--token-radius-md`, `--token-radius-lg` |
+| Motion tokens | `--token-duration-[speed]` | `--token-duration-fast`, `--token-duration-base` |
+| Custom CSS classes | BEM: `block__element--modifier` | `.card__title--truncated` |
+
+Full token reference: `design/tokens/README.md` · Token values: `design/tokens/tokens.json`
 
 ---
 

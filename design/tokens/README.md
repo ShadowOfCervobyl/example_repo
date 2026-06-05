@@ -120,6 +120,29 @@ Then use in components: `className="bg-brand-subtle text-brand-default"`
 
 ---
 
+## Token Generation (Build Step)
+
+`tokens.json` is the source of truth. A build step transforms it into platform-specific outputs (CSS custom properties, Tailwind config, mobile constants, email theme).
+
+**When to run:** after any change to `tokens.json` and before committing.
+
+```bash
+npm run validate-tokens   # Validate schema (required before commit)
+# npm run build:tokens    # Add when you wire up a generation tool (see below)
+```
+
+**Choosing a generation tool (setup task for project start):**
+
+| Tool | Best for | Notes |
+| ---- | -------- | ----- |
+| [Style Dictionary](https://styledictionary.com/) | Multi-platform (web + mobile + email) | Most widely used; outputs CSS, JS, iOS, Android |
+| [Token Transformer](https://github.com/tokens-studio/tokens-transformer) | Token Studio users | Converts Token Studio format to W3C DTCG before Style Dictionary |
+| Manual | Web-only projects | Hand-write CSS custom properties in `src/styles/globals.css` |
+
+The manual approach is used until a generator is configured. When output grows large or multi-platform targets are needed, wire up Style Dictionary and point it at `design/tokens/tokens.json`.
+
+---
+
 ## AI Prompting with Tokens
 
 When asking AI to generate UI components, include token constraints:

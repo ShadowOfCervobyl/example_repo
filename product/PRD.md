@@ -111,7 +111,7 @@ See `design/ux-flows/` for detailed flow diagrams.
 - **Accessibility:** WCAG 2.2 AA minimum — no exceptions
 - **Dark mode:** Required
 - **Responsive:** Mobile-first, breakpoints: 375px / 768px / 1024px / 1440px
-- **Design system:** Follow `design/design-system.md`
+- **Design system:** Follow `design/design-system-central.md`
 - **Brand:** Follow `design/design-brief.md`
 
 ---

@@ -26,7 +26,7 @@ AI agents working in this repository must actively maintain project context rath
 ## During Implementation
 
 - Note any architectural decision that is not yet documented in `tech/architecture.md`
-- Note any new pattern that diverges from `ai/context/conventions.md`
+- Note any new pattern that diverges from `NAMING_CONVENTIONS.md`
 - Note any footgun discovered — write it down immediately rather than at session end
 - Do not update docs for behavior that has not yet shipped and passed CI
 
@@ -41,7 +41,7 @@ After any implementation task:
 | Directory structure changed | Update `ai/context/codebase-map.md` |
 | New footgun discovered | Add to `ai/context/gotchas.md` |
 | New architectural pattern established | Update `tech/architecture.md` |
-| New naming convention or deviation | Update `ai/context/conventions.md` |
+| New naming convention or deviation | Update `NAMING_CONVENTIONS.md` |
 | New dependency added (approved) | Update `tech/tech-stack.md` |
 
 Never update docs for shipped behavior until CI is green.
@@ -98,5 +98,5 @@ This keeps domain guidance current without year-locking the docs.
 
 - `ai/context/codebase-map.md` — directory navigation
 - `ai/context/gotchas.md` — known footguns
-- `ai/context/conventions.md` — naming and pattern conventions
+- `NAMING_CONVENTIONS.md` — naming and pattern conventions
 - `AGENTS.md` — full agent rules including context loading, skill routing, and escalation

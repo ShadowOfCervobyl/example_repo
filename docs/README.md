@@ -35,12 +35,15 @@ One file owns each topic. Link to it; never repeat its content elsewhere.
 | Naming | `NAMING_CONVENTIONS.md` |
 | **Design system (all surfaces)** | `design/design-system-central.md` |
 | Design tokens | `design/tokens/tokens.json` |
+| Token naming and usage | `design/tokens/README.md` |
 | Component inventory | `design/component-library.md` |
 | Accessibility | `design/accessibility.md` |
 | **SEO and AEO** | `design/search-discovery.md` |
 | Typography | `design/typography.md` |
 | Color system | `design/color-palette.md` |
 | UX flows | `design/ux-flows/` |
+| AI design workflow | `design/ai-design-workflow.md` |
+| Pencil design guide | `design/pencil-guide.md` |
 | Product requirements | `product/PRD.md` |
 | Roadmap | `product/roadmap.md` |
 | User personas | `product/user-personas.md` |
@@ -53,6 +56,8 @@ One file owns each topic. Link to it; never repeat its content elsewhere.
 | Known footguns | `ai/context/gotchas.md` |
 | Directory map | `ai/context/codebase-map.md` |
 | Continual learning | `ai/context/continual-learning.md` |
+| Agent workflow definitions | `ai/agents/` |
+| AI prompt templates | `ai/prompts/` |
 | AI-assisted dev methodology | `docs/vibe-coding-guide.md` |
 | Pre-launch checklist | `docs/pre-launch-checklist.md` |
 | MCP connector cards | `ai/mcp/connector-card-template.md` |

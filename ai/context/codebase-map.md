@@ -1,100 +1,120 @@
-# Codebase Map — AI Navigation Reference
+# Codebase Map — Agent Navigation Reference
 
-> This file gives AI agents a compact navigation map of the project.
-> Keep this in sync with the actual directory structure.
-> AI agents should load this file at the start of every session.
+> Compact navigation map for AI agents.
+> Load at the start of every session alongside `CLAUDE.md`.
+> Update this file when the directory structure changes.
 
 ---
 
 ## Directory Overview
 
 ```
-example_repo/
+project-root/
 │
-├── CLAUDE.md               ← AI session memory (start here)
-├── AGENTS.md               ← Rules for AI agents
-├── .cursor/rules/          ← Cursor IDE rules (auto-loaded)
-│   ├── project.mdc         ← Tech stack + coding conventions
-│   └── design.mdc          ← UI + design system rules
-├── .windsurfrules          ← Windsurf IDE rules
+├── CLAUDE.md                     ← Session memory (load first)
+├── AGENTS.md                     ← Agent rules and escalation triggers
+├── NAMING_CONVENTIONS.md         ← Single source of truth for all naming
+├── CONTRIBUTING.md               ← Contributor workflow
 │
-├── docs/                   ← Meta documentation (for humans)
-│   ├── vibe-coding-guide.md
-│   ├── anthropic-resources.md
-│   ├── ai-tools-comparison.md
-│   └── glossary.md
+├── docs/
+│   ├── development-plan.md       ← REQUIRED before any implementation
+│   ├── vibe-coding-guide.md      ← AI-assisted development methodology
+│   ├── glossary.md               ← Product and technical terminology
+│   └── 00-context/               ← Vision, assumptions, open questions
 │
-├── product/                ← WHAT we build and WHY
-│   ├── PRD.md              ← Product requirements (read before building features)
-│   ├── roadmap.md          ← Now/Next/Later priorities
-│   ├── user-personas.md    ← Who we build for (reference for UX decisions)
-│   ├── user-stories.md     ← Feature backlog with acceptance criteria
-│   ├── competitive-analysis.md
-│   ├── metrics.md          ← KPIs and analytics events
-│   └── decisions/          ← Product Decision Logs (PDL-XXX)
+├── product/                      ← WHAT and WHY
+│   ├── PRD.md                    ← Product requirements
+│   ├── roadmap.md                ← Now/Next/Later priorities
+│   ├── user-personas.md          ← Who we build for
+│   ├── user-stories.md           ← Feature backlog with acceptance criteria
+│   └── decisions/                ← Product Decision Logs (PDL-XXX)
 │
-├── design/                 ← HOW it looks and feels
-│   ├── design-brief.md     ← Brand personality & visual direction
-│   ├── design-system.md    ← Component taxonomy & accessibility
+├── design/
+│   ├── design-system-central.md  ← Centralized design system (all surfaces)
+│   ├── search-discovery.md       ← SEO and AEO reference
 │   ├── tokens/
-│   │   ├── tokens.json     ← Design tokens (W3C DTCG format) ← AI: read this for UI work
-│   │   └── README.md       ← How to use tokens in code
-│   ├── color-palette.md    ← Light + dark color system
-│   ├── typography.md       ← Font system
-│   ├── component-library.md ← Component inventory & status
-│   ├── figma-guide.md      ← Figma workflow
-│   ├── ux-flows/           ← User flow diagrams
-│   ├── accessibility.md    ← WCAG 2.2 AA requirements ← read before shipping UI
-│   └── ai-design-workflow.md ← Vibe design process
+│   │   └── tokens.json           ← Design tokens (W3C DTCG) — AI: read for UI work
+│   ├── accessibility.md          ← WCAG 2.2 AA requirements
+│   ├── component-library.md      ← Component inventory and status
+│   ├── typography.md             ← Type scale
+│   ├── color-palette.md          ← Color system
+│   └── ux-flows/                 ← User flow diagrams
 │
-├── src/                    ← Source code
-│   ├── app/                ← Next.js App Router (pages, layouts, loading, error states)
-│   ├── components/         ← UI components (atomic design)
-│   │   └── [feature]/      ← Feature-grouped components
-│   ├── lib/                ← Pure utilities (no side effects)
-│   ├── hooks/              ← Custom React hooks
-│   ├── styles/             ← globals.css + token CSS custom properties
-│   ├── types/              ← Shared TypeScript types
-│   └── config/             ← Feature flags, app constants
+├── src/
+│   ├── app/                      ← Next.js routes (thin — no logic)
+│   ├── components/[feature]/     ← UI components (atomic design, feature-grouped)
+│   ├── lib/
+│   │   └── api.ts                ← Typed apiFetch<T> wrapper (uses ApiResponse<T> from types)
+│   ├── hooks/                    ← Custom React hooks
+│   ├── styles/                   ← globals.css + token CSS custom properties
+│   ├── types/                    ← Shared TypeScript types (no imports)
+│   └── config/                   ← Feature flags, app constants
 │
-├── tech/                   ← Technical architecture
-│   ├── tech-stack.md       ← Every technology, versioned & reasoned ← AI: read for context
-│   ├── architecture.md     ← System design & diagrams
-│   ├── api-spec.md         ← API contracts
-│   ├── data-model.md       ← Entity relationships
-│   ├── security.md         ← Security rules ← AI: read before writing auth/API code
-│   ├── performance.md      ← Performance budgets
-│   └── decisions/          ← Architecture Decision Records (ADR-XXX)
+├── tech/
+│   ├── architecture.md           ← System design — AI: read for cross-cutting changes
+│   ├── security.md               ← Security program — AI: read before auth/API code
+│   ├── api-spec.md               ← API contracts
+│   ├── data-model.md             ← Entity relationships
+│   ├── tech-stack.md             ← Every dependency, versioned and justified
+│   ├── performance.md            ← Performance budgets and Core Web Vitals targets
+│   └── decisions/                ← Architecture Decision Records (ADR-XXX)
 │
-├── ai/                     ← AI tooling layer
-│   ├── prompts/            ← Reusable prompt templates
-│   ├── context/            ← Additional context for agents (this file)
-│   ├── agents/             ← Step-by-step agent workflows
-│   └── mcp/                ← MCP server configuration
+├── ai/
+│   ├── context/
+│   │   ├── codebase-map.md       ← This file
+│   │   ├── gotchas.md            ← Known footguns — read before modifying complex areas
+│   │   └── continual-learning.md ← How agents build and maintain understanding
+│   ├── agents/                   ← Step-by-step agent workflow definitions
+│   ├── prompts/                  ← Reusable prompt templates
+│   └── mcp/                      ← Model Context Protocol config
 │
-├── tests/                  ← Test suite
-│   ├── unit/               ← Vitest unit tests
-│   ├── integration/        ← API & DB tests
-│   ├── e2e/                ← Playwright end-to-end tests
-│   └── accessibility/      ← axe-core a11y tests
+├── tests/
+│   ├── unit/                     ← Vitest unit tests (prefer co-location with source)
+│   ├── integration/              ← API and DB integration tests
+│   ├── e2e/                      ← Playwright E2E tests (*.spec.ts)
+│   └── accessibility/            ← axe-core a11y tests
 │
 ├── .github/
-│   ├── workflows/          ← GitHub Actions CI/CD
+│   ├── workflows/
+│   │   ├── ci.yml                ← CI: secrets scan + audit + quality + test + build + E2E
+│   │   ├── cd-staging.yml        ← CD to staging
+│   │   ├── cd-production.yml     ← CD to production
+│   │   └── release.yml           ← Release tagging
 │   └── pull_request_template.md
 │
-└── scripts/                ← Developer utility scripts
+├── .cursor/rules/                ← Cursor IDE rules (auto-loaded by Cursor)
+├── .windsurfrules                ← Windsurf IDE rules
+└── scripts/                      ← Developer utility scripts
 ```
 
 ---
 
-## Key Files for Common Tasks
+## Key Files by Task
 
 | Task | Files to load |
-|------|--------------|
-| Writing a new component | `CLAUDE.md`, `design/tokens/tokens.json`, `.cursor/rules/design.mdc` |
-| Building a new API route | `CLAUDE.md`, `tech/api-spec.md`, `tech/security.md` |
-| Writing tests | `CLAUDE.md`, `tests/README.md` |
-| UI accessibility review | `design/accessibility.md`, `design/tokens/tokens.json` |
-| Understanding the product | `product/PRD.md`, `product/user-personas.md` |
+| ---- | ------------- |
+| Any implementation | `CLAUDE.md`, `docs/development-plan.md`, `ai/context/codebase-map.md` |
+| Writing a component | `design/design-system-central.md`, `design/tokens/tokens.json`, `design/tokens/README.md`, `.cursor/rules/design.mdc` |
+| Building an API route | `tech/api-spec.md`, `tech/security.md`, `tech/architecture.md` |
+| Auth or session changes | `tech/security.md`, `tech/architecture.md` — get human approval first |
+| Writing tests | `tests/README.md`, `docs/development-plan.md` § 9 |
+| Accessibility review | `design/accessibility.md`, `design/tokens/tokens.json` |
+| Publish-facing changes | `design/search-discovery.md` |
 | Architecture decisions | `tech/architecture.md`, `tech/decisions/` |
 | Debugging | `ai/context/gotchas.md`, relevant source file |
+| Understanding the product | `product/PRD.md`, `product/user-personas.md` |
+| New dependency | Stop — see `docs/development-plan.md` § 2 (get approval first) |
+
+---
+
+## Module Boundary Quick Reference
+
+```
+app/          ← imports everything
+src/components ← imports lib, hooks, types
+src/hooks     ← imports lib, types
+src/lib       ← imports types only
+src/types     ← no imports
+```
+
+Lower layers cannot import higher layers.

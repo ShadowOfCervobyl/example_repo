@@ -180,7 +180,7 @@ Use `/compact` (Claude Code) to compress prior context before it degrades qualit
 Load files progressively — do not load all at once.
 
 | Load always | `CLAUDE.md`, `ai/context/codebase-map.md`, `docs/development-plan.md` |
-| Load when writing code | `ai/context/conventions.md`, `ai/context/gotchas.md` |
+| Load when writing code | `NAMING_CONVENTIONS.md`, `ai/context/gotchas.md` |
 | Load when modifying UI | `design/design-system-central.md`, `design/tokens/tokens.json`, `design/accessibility.md` |
 | Load when touching auth or security | `tech/security.md` |
 | Load when adding APIs | `tech/api-spec.md`, `tech/architecture.md` |
