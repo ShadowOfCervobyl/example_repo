@@ -1,8 +1,8 @@
 # Feature Agent Workflow
 
-> Step-by-step process for building a new feature.
-> Use when prompted: "Build [feature] as described in US-XXX"
-> Reference `docs/development-plan.md` for the complete implementation contract.
+> Step-by-step process for building a new feature. Use when prompted: "Build
+> [feature] as described in US-XXX" Reference `docs/development-plan.md` for the
+> complete implementation contract.
 
 ---
 
@@ -12,8 +12,8 @@
 # 1. Create a git checkpoint FIRST
 git add -A && git commit -m "checkpoint: before [feature-name]"
 
-# 2. Load context
-# CLAUDE.md + docs/development-plan.md + ai/context/codebase-map.md + ai/context/gotchas.md
+# 2. Load context (skills-first — docs/development-plan.md §11)
+# Domain skill if applicable → CLAUDE.md + development-plan + codebase-map + gotchas
 
 # 3. Read the user story
 grep -A 30 "US-XXX" product/user-stories.md
@@ -26,11 +26,13 @@ grep -A 30 "US-XXX" product/user-stories.md
 ```
 
 **Output of Phase 0:** Confirm understanding by restating:
+
 - What the user wants
 - The acceptance criteria
 - Any ambiguities that need clarification
 
 **Stop and ask** if:
+
 - The user story is missing acceptance criteria
 - Requirements are contradictory
 - Scope is larger than described
@@ -48,13 +50,14 @@ If the feature involves new data, define the entity before any UI:
 ```ts
 // src/types/[domain].types.ts — present for approval
 export type FeatureName = {
-  id: string
-  createdAt: Date
+  id: string;
+  createdAt: Date;
   // all fields defined
-}
+};
 ```
 
-If a schema change is needed: stop and get human approval — schema changes are human-owned.
+If a schema change is needed: stop and get human approval — schema changes are
+human-owned.
 
 ### 1b. Define all TypeScript interfaces
 
@@ -63,11 +66,11 @@ Define props, function signatures, and return types in isolation:
 ```ts
 // Define the complete API surface — no implementation yet
 export type FeatureNameProps = {
-  data: FeatureName
-  onAction: (id: string) => void
-}
+  data: FeatureName;
+  onAction: (id: string) => void;
+};
 
-export function FeatureNameComponent(props: FeatureNameProps): JSX.Element
+export function FeatureNameComponent(props: FeatureNameProps): JSX.Element;
 ```
 
 ### 1c. Present for approval
@@ -101,30 +104,36 @@ After interface approval, plan the full implementation:
 ## Plan: [Feature Name]
 
 ### Git checkpoint (done in Phase 0)
+
 ✓ checkpoint: before [feature-name]
 
 ### Files to CREATE
+
 - `src/components/[feature]/FeatureNameComponent.tsx`
 - `src/components/[feature]/FeatureNameComponent.test.tsx`
 - `src/lib/actions/feature-name-actions.ts`
 - `src/lib/validation/feature-name-schema.ts`
 
 ### Files to MODIFY
+
 - `src/types/feature-name.types.ts` — types defined in Phase 1
-- `app/[route]/page.tsx` — add component
+- `src/app/[route]/page.tsx` — add component
 
 ### Security considerations
+
 - [ ] Auth check in server action
 - [ ] Zod validation on all inputs
 - [ ] Error messages don't leak internal state
 
 ### Test plan
+
 - Happy path: [describe]
 - Edge case 1: [empty state]
 - Edge case 2: [error state]
 - Edge case 3: [validation failure]
 
 ### Steps
+
 1. Write failing tests (red)
 2. Implement server action with Zod validation
 3. Implement Server Component
@@ -142,12 +151,20 @@ Proceed? [yes to execute]
 
 ```tsx
 // src/components/[feature]/FeatureNameComponent.test.tsx
-describe('FeatureNameComponent', () => {
-  it('renders with required props', () => { /* ... */ })
-  it('handles empty state', () => { /* ... */ })
-  it('shows error on failure', async () => { /* ... */ })
-  it('calls onAction with correct ID on click', async () => { /* ... */ })
-})
+describe("FeatureNameComponent", () => {
+  it("renders with required props", () => {
+    /* ... */
+  });
+  it("handles empty state", () => {
+    /* ... */
+  });
+  it("shows error on failure", async () => {
+    /* ... */
+  });
+  it("calls onAction with correct ID on click", async () => {
+    /* ... */
+  });
+});
 ```
 
 Run `npm run test` — confirm tests fail.
@@ -156,33 +173,37 @@ Run `npm run test` — confirm tests fail.
 
 ```tsx
 // src/lib/actions/feature-name-actions.ts
-'use server'
+"use server";
 
-import { z } from 'zod'
-import { getSession } from '@/lib/auth'
+import { z } from "zod";
+import { getSession } from "@/lib/auth";
 
-const InputSchema = z.object({ id: z.string().uuid() })
+const InputSchema = z.object({ id: z.string().uuid() });
 
 export async function featureAction(input: unknown) {
-  const session = await getSession()
-  if (!session?.user) throw new Error('Unauthorised')
+  const session = await getSession();
+  if (!session?.user) throw new Error("Unauthorised");
 
-  const { id } = InputSchema.parse(input)
+  const { id } = InputSchema.parse(input);
   // ... implementation
 }
 ```
 
 ```tsx
 // src/components/[feature]/FeatureNameComponent.tsx
-import type { FeatureNameProps } from '@/types/feature-name.types'
-import { cn } from '@/lib/utils'
+import type { FeatureNameProps } from "@/types/feature-name.types";
+import { cn } from "@/lib/utils";
 
-export function FeatureNameComponent({ data, onAction, className }: FeatureNameProps) {
+export function FeatureNameComponent({
+  data,
+  onAction,
+  className,
+}: FeatureNameProps) {
   return (
-    <div className={cn('base-classes', className)} data-testid="feature-name">
+    <div className={cn("base-classes", className)} data-testid="feature-name">
       {/* implementation */}
     </div>
-  )
+  );
 }
 ```
 
@@ -224,27 +245,33 @@ Before opening the PR:
 ## Completed: [Feature Name]
 
 ### Created
+
 - `src/components/[feature]/FeatureNameComponent.tsx`
 - `src/components/[feature]/FeatureNameComponent.test.tsx` — N tests
 - `src/lib/actions/feature-name-actions.ts`
 
 ### Modified
+
 - `src/types/feature-name.types.ts` — added FeatureName type
-- `app/[route]/page.tsx` — wired component
+- `src/app/[route]/page.tsx` — wired component
 
 ### Security Review
+
 - Auth check: ✓ session verified in server action
 - Input validation: ✓ Zod schema on all inputs
 - Error handling: ✓ user-friendly messages, no stack traces to client
 
 ### Assumptions Made
+
 - [any]
 
 ### Tests
+
 - N unit tests; N integration tests
 - Coverage: X% (was Y% before)
 
 ### Suggested Next Steps
+
 - [ ] E2E test for the critical flow
 - [ ] Accessibility audit
 ```

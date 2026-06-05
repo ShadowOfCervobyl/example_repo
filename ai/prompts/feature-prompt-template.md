@@ -1,16 +1,15 @@
 # Feature Prompt Template
 
-> Copy this template when requesting a new feature from an AI agent.
-> Fill in all sections. The more complete the input, the better the output.
-> The agent MUST follow `docs/development-plan.md` — no exceptions.
+> Copy this template when requesting a new feature from an AI agent. Fill in all
+> sections. The more complete the input, the better the output. The agent MUST
+> follow `docs/development-plan.md` — no exceptions.
 
 ---
 
 ## Feature Request
 
-**Feature Name:** [Name of the feature]
-**Related User Story:** [US-XXX from product/user-stories.md]
-**Related Personas:** [Which personas does this serve?]
+**Feature Name:** [Name of the feature] **Related User Story:** [US-XXX from
+product/user-stories.md] **Related Personas:** [Which personas does this serve?]
 **Scope:** [What IS included] / [What is NOT included — be explicit]
 
 ---
@@ -45,7 +44,8 @@
 
 ## Interface First (types for approval)
 
-Define the TypeScript interface before requesting implementation. The agent will present this for approval before writing any implementation code.
+Define the TypeScript interface before requesting implementation. The agent will
+present this for approval before writing any implementation code.
 
 ```ts
 // Expected types — agent will refine if needed
@@ -121,7 +121,8 @@ export type [FeatureNameProps] = {
 - Accessibility: `design/accessibility.md`
 - Copy guidelines: `design/design-system-central.md` § Copy guidelines
 
-**Visual notes:** [Any specific UI direction — reference a wireframe file or describe]
+**Visual notes:** [Any specific UI direction — reference a wireframe file or
+describe]
 
 ---
 
@@ -182,4 +183,5 @@ export type [FeatureNameProps] = {
 
 ---
 
-*Remove these instructions when using — only send filled-in content to the AI agent.*
+_Remove these instructions when using — only send filled-in content to the AI
+agent._

@@ -1,12 +1,14 @@
 # Debug Prompt Template
 
-> Copy this template when asking AI to help debug a bug, unexpected behavior, or test failure.
+> Copy this template when asking AI to help debug a bug, unexpected behavior, or
+> test failure.
 
 ---
 
 ## Bug Report
 
 **Context:**
+
 ```xml
 <context>
   <project>Next.js 15 App Router, TypeScript strict, Drizzle ORM, Auth.js</project>

@@ -1,0 +1,23 @@
+# pre-push — Tier 2 local CI gate (~2–5min)
+#
+# Template phase (.template-ci): ci:template only.
+# Full phase (M4+): ci:push + smoke E2E.
+#
+# See docs/development-plan.md §9 for the CI parity matrix.
+#
+# NON-NEGOTIABLE: Never git push --no-verify. Fix the failing hook.
+
+set -e
+
+if [ -f .template-ci ]; then
+  echo "[pre-push] Template mode (.template-ci) — running ci:template..."
+  npm run ci:template
+else
+  echo "[pre-push] Running local CI parity gate (ci:push)..."
+  npm run ci:push
+
+  echo "[pre-push] Running smoke E2E tests (@smoke tag)..."
+  npm run test:e2e:smoke:optional
+fi
+
+echo "[pre-push] All local checks passed."

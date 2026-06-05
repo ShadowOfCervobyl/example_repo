@@ -1,8 +1,8 @@
 # Pre-Launch Checklist
 
-> Run this checklist before every production release.
-> Every item must be explicitly verified — not assumed.
-> "I think it's fine" is not a valid response to any item on this list.
+> Run this checklist before every production release. Every item must be
+> explicitly verified — not assumed. "I think it's fine" is not a valid response
+> to any item on this list.
 
 ---
 
@@ -11,28 +11,38 @@
 - [ ] Correct data is being saved and retrieved — spot-check with real test data
 - [ ] No test data, placeholder content, or `lorem ipsum` in production build
 - [ ] All entities have correct relationships and constraints in the schema
-- [ ] Migrations run successfully on a staging environment that mirrors production
-- [ ] `npm run db:migrate` documented and tested — no manual SQL needed for deploy
+- [ ] Migrations run successfully on a staging environment that mirrors
+      production
+- [ ] `npm run db:migrate` documented and tested — no manual SQL needed for
+      deploy
 - [ ] Sensitive fields (PII, tokens) are encrypted at rest
 
 ## Security
 
-- [ ] `.env` and all secret files are in `.gitignore` — verified with `git status`
-- [ ] No hardcoded secrets, tokens, or API keys anywhere in the codebase — run `npm run gitleaks` or Gitleaks CI job passes
+- [ ] `.env` and all secret files are in `.gitignore` — verified with
+      `git status`
+- [ ] No hardcoded secrets, tokens, or API keys anywhere in the codebase — run
+      `npm run gitleaks` or Gitleaks CI job passes
 - [ ] `npm audit` passes with no high or critical CVEs
-- [ ] Row-Level Security (RLS) manually tested with two separate user accounts in incognito windows
+- [ ] Row-Level Security (RLS) manually tested with two separate user accounts
+      in incognito windows
 - [ ] Auth checks present on every protected route and server action
-- [ ] All protected routes return 401 / 403 (not 200 or redirect to data) for unauthenticated requests
-- [ ] Error messages in the UI do not expose stack traces, DB errors, or internal IDs
+- [ ] All protected routes return 401 / 403 (not 200 or redirect to data) for
+      unauthenticated requests
+- [ ] Error messages in the UI do not expose stack traces, DB errors, or
+      internal IDs
 - [ ] Rate limiting active on all user-facing API endpoints
-- [ ] HTTP security headers configured: CSP, HSTS, X-Frame-Options, X-Content-Type-Options
+- [ ] HTTP security headers configured: CSP, HSTS, X-Frame-Options,
+      X-Content-Type-Options
 - [ ] CORS explicitly configured — no wildcard `*` for credentialed requests
-- [ ] SAST scan passed (Gitleaks + npm audit minimum; Snyk/CodeQL for production)
+- [ ] SAST scan passed (Gitleaks + npm audit minimum; Snyk/CodeQL for
+      production)
 
 ## Authentication
 
 - [ ] OAuth flows tested end-to-end (login, logout, session expiry)
-- [ ] Session invalidation works — logging out one session does not affect others
+- [ ] Session invalidation works — logging out one session does not affect
+      others
 - [ ] Account recovery (password reset, magic link) tested end-to-end
 - [ ] Admin routes inaccessible to non-admin users
 - [ ] No information leakage on "account exists" flows
@@ -40,7 +50,8 @@
 ## Payments and Webhooks (if applicable)
 
 - [ ] Webhook signatures verified before processing any payload
-- [ ] Every webhook handler has structured logging with: event type, idempotency key, outcome
+- [ ] Every webhook handler has structured logging with: event type, idempotency
+      key, outcome
 - [ ] Idempotent handling of duplicate webhook delivery tested
 - [ ] Payment test checklist completed:
   - [ ] Payment created (success)
@@ -48,7 +59,8 @@
   - [ ] Payment cancelled
   - [ ] Refund issued
 - [ ] Production webhook endpoint configured (not test/staging)
-- [ ] Financial calculations tested with edge cases (zero, fractional, max values)
+- [ ] Financial calculations tested with edge cases (zero, fractional, max
+      values)
 
 ## Performance
 
@@ -66,7 +78,8 @@
 - [ ] Every public page has a unique `<title>` (50–60 chars)
 - [ ] Every public page has a unique `<meta name="description">` (120–160 chars)
 - [ ] `<link rel="canonical">` present on all pages
-- [ ] Open Graph tags on all public pages: `og:title`, `og:description`, `og:image`, `og:url`
+- [ ] Open Graph tags on all public pages: `og:title`, `og:description`,
+      `og:image`, `og:url`
 - [ ] Twitter Card meta present
 - [ ] JSON-LD structured data validated with Google Rich Results Test
 - [ ] `sitemap.xml` up-to-date and submitted to search consoles
@@ -84,7 +97,8 @@
 
 ## Tests and Quality
 
-- [ ] All CI checks green: secrets scan, audit, lint, typecheck, unit tests, integration tests, E2E
+- [ ] All CI checks green: secrets scan, audit, lint, typecheck, unit tests,
+      integration tests, E2E
 - [ ] Test coverage ≥ 80% (all metrics: lines, branches, functions)
 - [ ] No `test.only`, `describe.only`, or `test.skip` in committed code
 - [ ] E2E tests cover all critical user flows
@@ -121,15 +135,17 @@
 
 ## Sign-Off
 
-| Area | Verified by | Date |
-| ---- | ----------- | ---- |
-| Security | | |
-| Data / DB | | |
-| QA / Tests | | |
-| SEO / Content | | |
-| Infrastructure | | |
-| Final approval | | |
+| Area                | Verified by | Date |
+| ------------------- | ----------- | ---- |
+| Security            |             |      |
+| Data / DB           |             |      |
+| QA / Tests          |             |      |
+| Product / Analytics |             |      |
+| SEO / Content       |             |      |
+| Infrastructure      |             |      |
+| Final approval      |             |      |
 
 ---
 
-*This checklist is a floor, not a ceiling. Add project-specific items as the product evolves.*
+_This checklist is a floor, not a ceiling. Add project-specific items as the
+product evolves._

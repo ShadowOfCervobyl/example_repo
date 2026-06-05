@@ -1,5 +1,5 @@
 # CD — Deploy to Staging
-# Triggered automatically when a PR is merged into main.
+# Triggered automatically on push to the staging branch (integration).
 # Deploy to the staging environment for QA validation.
 
 name: CD Staging
@@ -7,7 +7,7 @@ name: CD Staging
 on:
   push:
     branches:
-      - main
+      - staging
 
 jobs:
   deploy-staging:
@@ -25,7 +25,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: "20"
 
       - name: Install Dependencies
         run: npm install

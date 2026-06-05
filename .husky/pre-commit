@@ -1,0 +1,11 @@
+# pre-commit — Tier 1 local CI gate (~5–15s)
+#
+# Runs on staged files via lint-staged (Prettier + ESLint zero warnings),
+# then project-wide typecheck.
+#
+# CI parity gates run on pre-push (npm run ci:push). See docs/development-plan.md §9.
+#
+# NON-NEGOTIABLE: Never git commit --no-verify. Fix the failing hook.
+
+npx lint-staged
+npm run typecheck

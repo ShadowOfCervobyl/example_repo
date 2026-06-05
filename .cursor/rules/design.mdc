@@ -17,9 +17,9 @@ Do not create surface-specific palettes or spacing scales. The same token system
 ## Token Usage
 
 ```css
-/* ✅ Correct — semantic token adapts per theme */
-color: var(--color-text-primary);
-padding: var(--space-md);
+/* ✅ Correct — semantic token from globals.css (--token-* naming) */
+color: var(--token-color-fg-default);
+padding: var(--token-space-md);
 
 /* ❌ Wrong — hard-coded value */
 color: #1a1a1a;
@@ -78,10 +78,10 @@ Use semantic tokens — never primitives in components:
 
 ```css
 /* ✅ Correct */
-color: var(--color-text-primary);   /* adapts per theme */
+color: var(--token-color-fg-default);   /* adapts per theme */
 
 /* ❌ Wrong */
-color: var(--color-gray-900);       /* fixed primitive — fails dark mode */
+color: #0f172a;                         /* hard-coded — fails dark mode */
 ```
 
 ## Motion
