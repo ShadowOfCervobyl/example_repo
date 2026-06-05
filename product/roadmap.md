@@ -1,6 +1,5 @@
 # Product Roadmap — Now / Next / Later
 
-**Updated:** 2026-03-15
 **Format:** [Now/Next/Later](https://www.prodpad.com/blog/invented-now-next-later-roadmap/)
 **Timeframe:** Now = this sprint/month | Next = next 1–3 months | Later = 3–12 months
 

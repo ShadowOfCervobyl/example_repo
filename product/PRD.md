@@ -5,7 +5,7 @@
 **Version:** v0.1
 **Author:** [Your Name]
 **Status:** Draft | In Review | Approved
-**Last Updated:** 2026-03-15
+**Last Updated:** [YYYY-MM-DD]
 
 ---
 
@@ -161,4 +161,4 @@ See `design/ux-flows/` for detailed flow diagrams.
 
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
-| 0.1 | 2026-03-15 | [Author] | Initial draft |
+| 0.1 | [YYYY-MM-DD] | [Author] | Initial draft |

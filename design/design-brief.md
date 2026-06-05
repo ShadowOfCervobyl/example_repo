@@ -2,7 +2,7 @@
 
 **Product:** [Product Name]
 **Version:** v1.0
-**Date:** 2026-03-15
+**Date:** [YYYY-MM-DD]
 
 > This brief is the authoritative reference for visual direction and brand personality.
 > AI assistants (v0, Figma AI, Cursor) should be pointed at this document for any design work.

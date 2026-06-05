@@ -147,7 +147,7 @@ DELETE /api/users/:id       → delete user
 | Foreign keys | `[table_singular]_id` | `user_id`, `order_id` |
 | Junction tables | `[table1]_[table2]` | `users_roles` |
 | Indexes | `idx_[table]_[column]` | `idx_users_email` |
-| Migrations | `YYYY-MM-DD-NNN-description` | `2026-03-08-001-add-users-table` |
+| Migrations | `YYYY-MM-DD-NNN-description` | `YYYY-MM-DD-001-add-users-table` |
 
 ---
 
@@ -212,4 +212,4 @@ chore(deps): upgrade to Next.js 15.2
 
 ---
 
-*Last updated: 2026-03-08 | See CONTRIBUTING.md for enforcement policy*
+*See CONTRIBUTING.md for enforcement policy*

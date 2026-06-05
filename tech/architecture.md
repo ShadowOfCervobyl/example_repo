@@ -1,6 +1,5 @@
 # System Architecture
 
-**Updated:** 2026-03-15
 **Status:** Current
 
 > Describes the high-level architecture of the system. Update this when architecture changes.
