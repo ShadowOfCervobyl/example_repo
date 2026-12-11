@@ -413,6 +413,12 @@ result.
 - 2026-12-11 | W1 | Privacy and secret checks | both privacy `git grep` commands
   of wave-rules (with `--untracked`) -> no output; `gitleaks dir scripts` -> no
   leaks found
+- 2026-12-11 | W2 | lint-staged runs Prettier and ESLint on
+  `*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}` and Prettier on
+  `*.{json,jsonc,json5,md,mdx,css,scss,less,html,yaml,yml}` | script matching
+  every tracked and untracked file with lint-staged's picomatch options against
+  `prettier.getFileInfo` and `ESLint.calculateConfigForFile` -> 0 gaps in 158
+  files
 
 ## Decision log
 

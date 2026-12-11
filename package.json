@@ -30,11 +30,11 @@
     "prepare": "husky"
   },
   "lint-staged": {
-    "*.{ts,tsx,js,jsx}": [
+    "*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}": [
       "prettier --write",
       "eslint --max-warnings 0 --no-warn-ignored"
     ],
-    "*.{json,md,css,yaml,yml}": [
+    "*.{json,jsonc,json5,md,mdx,css,scss,less,html,yaml,yml}": [
       "prettier --write"
     ]
   },
