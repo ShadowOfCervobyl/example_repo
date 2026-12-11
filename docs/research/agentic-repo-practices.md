@@ -32,7 +32,7 @@ These sources back the rule that `AGENTS.md` is the only entry file, and that
   [Cursor: rules](https://cursor.com/docs/context/rules), undated.
 - Cursor became the Grok Build desktop app on 2026-11-30; `cursor.com/docs`
   pages now redirect to docs.grok.com, which still documents `.cursor/rules` and
-  `.cursor/skills`.
+  .cursor/skills.
   [Grok: Cursor is now Grok Build](https://grok.com/news/cursor-is-now-grok-build),
   2026-11-30.
 - Gemini CLI loads `GEMINI.md` from the `.gemini` folder in the user's home
@@ -76,12 +76,11 @@ skills in `.agents/skills` with a `.claude/skills` link for Claude Code.
   first list holds each skill's name, description and path, within 2% of the
   context, or 8,000 characters if the window size is unknown.
   [Codex: skills](https://learn.chatgpt.com/docs/build-skills), undated.
-- Copilot finds skills in `.github/skills`, `.claude/skills` and
-  `.agents/skills`.
+- Copilot finds skills in .github/skills, `.claude/skills` and `.agents/skills`.
   [GitHub Docs: agent skills](https://docs.github.com/en/copilot/concepts/agents/about-agent-skills),
   undated.
-- Cursor loads skills from `.agents/skills` and `.cursor/skills`, and also from
-  `.claude/skills` and `.codex/skills`.
+- Cursor loads skills from `.agents/skills` and .cursor/skills, and also from
+  `.claude/skills` and .codex/skills.
   [Cursor: skills](https://cursor.com/docs/skills), undated.
 - OpenAI keeps `AGENTS.md` to about 100 lines, as a map, and makes `docs/` the
   system of record for designs, specs, plans and tech debt.
