@@ -419,6 +419,14 @@ result.
   every tracked and untracked file with lint-staged's picomatch options against
   `prettier.getFileInfo` and `ESLint.calculateConfigForFile` -> 0 gaps in 158
   files
+- 2026-12-11 | W2 | Red: shared helpers `scripts/lib/{cli,files,git}.mjs` and
+  edge cases of check-commit-msg (scissors line, CRLF, leading blank lines) |
+  `npx vitest run scripts/lib scripts/check-commit-msg.edge.test.mjs` -> exit 1,
+  each file fails at load with `Cannot find module`
+- 2026-12-11 | W2 | Green: `scripts/check-commit-msg.mjs` and the three helpers
+  | `npx vitest run scripts/check-commit-msg scripts/lib` -> 5 files, 84 tests
+  pass; `node scripts/check-commit-msg.mjs --range origin/main..HEAD` ->
+  `check-commit-msg: ok`
 
 ## Decision log
 
@@ -573,3 +581,13 @@ reason.
   subject-format; git's `Merge ...` and `Revert "..."` subjects skip the format
   and length checks; trailers need no rule beyond the blank line after the
   subject | git writes Revert subjects longer than 72 characters
+- 2026-12-11 | W2 | Scripts share `scripts/lib/cli.mjs` (finding line, summary,
+  usage error, `runIfEntry`), `files.mjs` (walk without following symlinks, line
+  count) and `git.mjs`; each script ends with
+  `await runIfEntry(import.meta.url, main)`, so the entry branch is tested once
+  in `cli.test.mjs` | keeps each script's CLI path covered in-process
+- 2026-12-11 | W2 | check-commit-msg drops everything below git's scissors line
+  (`git commit -v`), reads CRLF, skips blank lines before the subject; a subject
+  that fails the pattern gets one subject-format finding, a trailing period only
+  when the pattern matches | git's own cleanup does the same; one finding per
+  problem
