@@ -55,9 +55,10 @@ consent are in `docs/analytics.md`.
 
 TODO(phase-0): one row per event; every metric above appears at least once.
 
-| Metric     | Event             | Fires when              | Properties          |
-| ---------- | ----------------- | ----------------------- | ------------------- |
-| `<metric>` | `<object_action>` | `<the moment it fires>` | `<name: type, ...>` |
+| Metric                               | Event             | Fires when                                                | Properties            |
+| ------------------------------------ | ----------------- | --------------------------------------------------------- | --------------------- |
+| `<metric>`                           | `<object_action>` | `<the moment it fires>`                                   | `<name: type, ...>`   |
+| demo only; delete with the demo page | `feedback_sent`   | the user answers "Was this page useful?" on the home page | `is_helpful: boolean` |
 
 ## Review
 

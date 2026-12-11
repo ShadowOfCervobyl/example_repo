@@ -37,6 +37,7 @@ the server (`tech/security.md`).
 | `src/lib/`               | shared code with no feature logic: `analytics`, helpers              |
 | `src/emails/`            | email templates, styled from `src/styles/tokens.ts`                  |
 | `src/styles/`            | `globals.css` and the generated `tokens.css` and `tokens.ts`         |
+| `src/types/`             | types that several folders share, such as the API envelope           |
 
 Dependencies point one way: `src/app/` uses modules and shared folders; a module
 uses other modules' public APIs and shared folders; shared folders (everything
@@ -68,9 +69,10 @@ component that a second module needs moves to the shared components folder.
 One row per module. Phase 1 writes the first rows from the core entities in
 `product/prd.md`.
 
-| Module   | Purpose      | Owns            | Public API       | Uses        |
-| -------- | ------------ | --------------- | ---------------- | ----------- |
-| `<name>` | `<one line>` | `<tables, ...>` | `<exports, ...>` | `<modules>` |
+| Module     | Purpose                                                            | Owns            | Public API       | Uses        |
+| ---------- | ------------------------------------------------------------------ | --------------- | ---------------- | ----------- |
+| `feedback` | demo: asks whether a page was useful; delete it with the demo page | no data         | `FeedbackPrompt` | none        |
+| `<name>`   | `<one line>`                                                       | `<tables, ...>` | `<exports, ...>` | `<modules>` |
 
 ## Boundaries and their checks
 

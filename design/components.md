@@ -78,10 +78,11 @@ that adds, changes or retires the component.
 | Stable     | in use; change the API only by deprecating the old |
 | Deprecated | replaced; not for new code                         |
 
-| Component | Layer     | Status | Notes                                         |
-| --------- | --------- | ------ | --------------------------------------------- |
-| `Icon`    | primitive | Beta   | renders an icon from the registry             |
-| `<Name>`  | `<layer>` | Draft  | `<what it is for; variants; the replacement>` |
+| Component | Layer     | Status | Notes                                                                                    |
+| --------- | --------- | ------ | ---------------------------------------------------------------------------------------- |
+| `Icon`    | primitive | Beta   | renders an icon from the registry                                                        |
+| `Button`  | primitive | Beta   | native button; `primary` and `secondary` variants; `aria-pressed` shows a pressed toggle |
+| `<Name>`  | `<layer>` | Draft  | `<what it is for; variants; the replacement>`                                            |
 
 ## Add a component
 
