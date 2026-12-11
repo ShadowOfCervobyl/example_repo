@@ -1,46 +1,32 @@
-# PDL-001 — Product Decision Log Template
+# PDL-000: Product decision template
 
-**ID:** PDL-XXX **Title:** [Decision Title] **Date:** YYYY-MM-DD **Author:**
-[Name] **Status:** Proposed | Accepted | Deprecated | Superseded by PDL-XXX
+Copy this file to `pdl-<nnn>-<slug>.md` in this folder (the next free number, a
+kebab-case slug) for each product decision: scope, priority, pricing,
+positioning, a dropped feature, a changed assumption. Its heading becomes
+`PDL-<nnn>: <title>`. Technical decisions are ADRs in `tech/decisions/`. Keep a
+record short; when a decision changes, write a new record and mark the old one
+superseded instead of editing it.
 
----
+Status: proposed, accepted, or superseded by `PDL-<nnn>`. Date: `<yyyy-mm-dd>`.
+Decided by: `<name>`.
 
 ## Context
 
-[What situation led to this decision? What problem were we trying to solve?
-Include any data, user research, or constraints that informed the decision.]
+The situation and the forces at play: data, user feedback, constraints. Link the
+assumption, open question or metric that prompted the decision.
 
 ## Decision
 
-[What did we decide?]
+What was decided, in one or two sentences.
 
-## Alternatives Considered
+## Options considered
 
-| Option              | Pros   | Cons   |
-| ------------------- | ------ | ------ |
-| [Option A — chosen] | [Pros] | [Cons] |
-| [Option B]          | [Pros] | [Cons] |
-| [Option C]          | [Pros] | [Cons] |
-
-## Rationale
-
-[Why did we choose this option over the others? What trade-offs did we accept?]
+| Option            | For     | Against     |
+| ----------------- | ------- | ----------- |
+| `<chosen option>` | `<for>` | `<against>` |
+| `<other option>`  | `<for>` | `<against>` |
 
 ## Consequences
 
-**Positive:**
-
-- [Expected positive outcome]
-
-**Negative / Trade-offs:**
-
-- [Known downside or limitation accepted]
-
-**Risks:**
-
-- [What could go wrong and how we'd detect it]
-
-## Review Date
-
-[Date when this decision should be revisited — e.g., after beta launch, in 6
-months]
+What gets easier, what gets harder, what to watch, and when to look at this
+decision again.

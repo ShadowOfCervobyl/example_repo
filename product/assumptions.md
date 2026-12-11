@@ -1,93 +1,26 @@
 # Assumptions
 
-<!--
-  Purpose: Make implicit bets explicit so they can be tracked, validated, and revisited.
-  Create: During discovery/planning, before significant build work starts.
-  Update: When assumptions are validated, invalidated, or new ones emerge.
-  Owner: PM + Tech Lead
--->
+The bets the plan rests on, written down so they can be tested. Every bet named
+in the strategy of [vision-and-strategy.md](vision-and-strategy.md) appears
+here, and so does every guess in [personas.md](personas.md). Test the riskiest
+first: high impact if wrong, low confidence.
 
-> **Every project is built on bets. This doc makes those bets visible.** An
-> unexamined assumption is a hidden risk. A logged assumption is a managed risk.
+## Assumptions
 
----
+Kind: user (needs, behaviour), market (demand, price, channel) or technical
+(feasibility, cost, speed). Status: open, testing, confirmed or disproved.
 
-## How to Use This Document
+TODO(phase-0): at least the three riskiest assumptions, each with its test.
 
-1. Log every significant assumption you're making
-2. Assign a **risk level** (how bad it is if wrong) and **confidence** (how sure
-   you are it's true)
-3. Define a **validation method** — how will you know if this is true or false?
-4. Update the **status** as you learn more
+| ID      | We believe | Kind     | Impact if wrong | Confidence | Test and deadline | Status |
+| ------- | ---------- | -------- | --------------- | ---------- | ----------------- | ------ |
+| `A-001` | `<belief>` | `<kind>` | `<high>`        | `<low>`    | `<test, date>`    | `open` |
 
-**Risk Levels:** 🔴 High (invalidation breaks the product) | 🟠 Medium | 🟢 Low
-**Confidence:** ⬆️ High | ➡️ Medium | ⬇️ Low
+## Changes
 
----
+When a status changes, add a row. A disproved assumption usually needs a product
+decision in [decisions/](decisions/).
 
-## Product Assumptions
-
-_Beliefs about users, their behavior, and their needs._
-
-| ID     | Assumption                                           | Risk      | Confidence | Validation Method                   | Status         |
-| ------ | ---------------------------------------------------- | --------- | ---------- | ----------------------------------- | -------------- |
-| PA-001 | [e.g. Users will return to the app at least 3x/week] | 🔴 High   | ⬇️ Low     | Track D7/D30 retention after launch | 🔵 Unvalidated |
-| PA-002 | [e.g. Users prefer simplicity over feature richness] | 🟠 Medium | ➡️ Medium  | User interviews pre-launch          | 🔵 Unvalidated |
-| PA-003 | [PLACEHOLDER]                                        |           |            |                                     |                |
-
-### Notes
-
-<!-- Any context or nuance behind these assumptions -->
-
----
-
-## Technical Assumptions
-
-_Beliefs about technology, performance, and technical feasibility._
-
-| ID     | Assumption                                                        | Risk      | Confidence | Validation Method                 | Status         |
-| ------ | ----------------------------------------------------------------- | --------- | ---------- | --------------------------------- | -------------- |
-| TA-001 | [e.g. [Framework] can handle our rendering requirements at scale] | 🟠 Medium | ➡️ Medium  | Load test at 10k concurrent users | 🔵 Unvalidated |
-| TA-002 | [e.g. [Database] is sufficient for our data volume at MVP]        | 🟢 Low    | ⬆️ High    | Monitor query times in production | 🔵 Unvalidated |
-| TA-003 | [PLACEHOLDER]                                                     |           |            |                                   |                |
-
-### Notes
-
----
-
-## Business Assumptions
-
-_Beliefs about the market, competition, pricing, and growth._
-
-| ID     | Assumption                                | Risk      | Confidence | Validation Method             | Status         |
-| ------ | ----------------------------------------- | --------- | ---------- | ----------------------------- | -------------- |
-| BA-001 | [e.g. Users will pay $X/month for this]   | 🔴 High   | ⬇️ Low     | Pricing page experiments      | 🔵 Unvalidated |
-| BA-002 | [e.g. We can acquire users via [channel]] | 🟠 Medium | ➡️ Medium  | Paid ad test with $500 budget | 🔵 Unvalidated |
-| BA-003 | [PLACEHOLDER]                             |           |            |                               |                |
-
-### Notes
-
----
-
-## Assumption Log
-
-_Update this when assumptions change status._
-
-| Date       | ID     | Status Change                   | What We Learned                      |
-| ---------- | ------ | ------------------------------- | ------------------------------------ |
-| YYYY-MM-DD | PA-001 | 🔵 Unvalidated → ✅ Validated   | [What data/feedback confirmed this]  |
-| YYYY-MM-DD | TA-002 | 🔵 Unvalidated → ❌ Invalidated | [What we learned and how we pivoted] |
-
-**Status key:** 🔵 Unvalidated | ✅ Validated | ❌ Invalidated | ⏸️ Deferred
-
----
-
-## Related Documents
-
-- Vision: [`vision-and-strategy.md`](vision-and-strategy.md)
-- Open Questions: [`open-questions.md`](open-questions.md)
-- PRD: [`prd.md`](prd.md)
-
----
-
-_Last updated: YYYY-MM-DD | Owner: [PM NAME] + [TECH LEAD NAME]_
+| Date     | ID      | New status | What we learned |
+| -------- | ------- | ---------- | --------------- |
+| `<date>` | `A-001` | `<status>` | `<learning>`    |

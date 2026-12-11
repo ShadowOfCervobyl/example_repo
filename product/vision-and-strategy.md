@@ -1,145 +1,79 @@
-# Vision
+# Vision and strategy
 
-<!--
-  Purpose: Define WHY this project exists and what success looks like.
-  Create: Day 1, before any design or code.
-  Update: When the product direction changes fundamentally.
-  Read by: Everyone — PM, Design, Engineering, Stakeholders, AI tools.
--->
+Why the product exists, what the first release must achieve, and how the product
+wins. This is the first phase-0 doc; [README.md](README.md) says how to fill all
+of them. Phase 1 (Architect) starts only after the user signs off and
+`npm run check:docs -- --gate=product` reports no open marker.
 
-> **The north star for every decision made on this project.** When you're unsure
-> about a feature, design choice, or technical trade-off — come back here.
+## Problem
 
----
+Who has the problem, when it hits them, what it costs today (time, money, risk),
+and how you know: interviews, data or support tickets, not opinion. Specific
+beats broad: "freelance designers lose about three hours a week chasing late
+invoices", not "people struggle with admin".
 
-## Problem Statement
+TODO(phase-0): the problem in two or three sentences, then the evidence.
 
-<!--
-  Describe the pain we're solving.
-  Be specific: WHO experiences this pain, WHEN, and WHAT it costs them.
--->
+## Today's workaround
 
-**Who:** [Specific persona — e.g. "Freelance designers working with 3-5 clients]
+What people do instead today (a competitor, a spreadsheet, a person, or nothing)
+and why it falls short. The full comparison goes in
+[competitive-analysis.md](competitive-analysis.md).
 
-**Pain:** [The concrete problem they experience — be specific, not vague]
+TODO(phase-0): the main workaround and its biggest gap.
 
-**Current solution:** [How they solve it today and why that's inadequate]
+## Vision
 
-**Cost of the problem:** [Time, money, frustration — quantify if possible]
+The change the product makes for its users in two to five years, in one or two
+sentences they would recognise. No features.
 
-### The Problem in One Sentence
+TODO(phase-0): the vision.
 
-> PLACEHOLDER: Describe the core user problem in one sentence.
+## Goal of the first release
 
----
+One outcome with a number and a date, measured by the North Star in
+[metrics.md](metrics.md): "200 freelancers send their first invoice within 30
+days of launch", not "launch the MVP".
 
-## Our Solution
+TODO(phase-0): the goal, its number and its date.
 
-<!--
-  Describe WHAT we're building and HOW it solves the problem.
-  Do not list every feature — describe the core value in plain language.
--->
+## Strategy
 
-**What we build:** [One paragraph — the product and its core mechanism]
+Where the product plays and how it wins: the first segment (small enough to
+win), why now, and the two or three bets the plan depends on, each logged in
+[assumptions.md](assumptions.md). Say which advantage grows with use (data,
+network, brand, switching cost) or that there is none yet. Landing page: three
+lines are enough.
 
-**Why it's better than alternatives:** [What makes this meaningfully different]
+TODO(phase-0): segment, why now, bets, and the advantage.
 
-### The Solution in One Sentence
+## Business model
 
-> PLACEHOLDER: Describe the product and core value in one sentence.
+Who pays, for what, roughly how much, and what it costs to serve one customer.
+"Free, funded by `<source>`" is a model too. Plans and prices go in
+[go-to-market.md](go-to-market.md).
 
----
+TODO(phase-0): who pays, for what, and the rough unit economics.
 
-## Target Users
+## Principles
 
-### Primary Persona
+Three to five rules for trade-offs, each one a reasonable team could choose the
+other way. "Fast over complete: fewer features, each loading in under a second"
+settles arguments; "quality matters" does not.
 
-**Name:** [Persona name — e.g. "Freelance Fatima"]
+TODO(phase-0): the principles, one line each.
 
-**Role:** [Job title / context]
+## Non-goals
 
-**Age range:** [Optional]
+What the product will not do, now or ever, with the reason. Each line saves a
+later debate. Exclusions for the first release only go in [prd.md](prd.md).
 
-**Tech savviness:** [Low / Medium / High]
-
-**Primary goal:** [What they want to achieve]
-
-**Primary frustration:** [What slows them down]
-
-**Quote:** _"[A quote that captures their mindset]"_
-
-### Secondary Persona (if applicable)
-
-**Name:** [Persona name]
-
-**Role:** [Job title / context]
-
-**Key difference from primary:** [Why they matter differently]
-
----
-
-## Core Principles
-
-<!--
-  3-5 principles that guide every product and engineering decision.
-  These should be opinionated — not generic platitudes.
--->
-
-1. **[Principle Name]** — [One sentence explaining what this means in practice]
-2. **[Principle Name]** — [One sentence explanation]
-3. **[Principle Name]** — [One sentence explanation]
-4. **[Principle Name]** — [One sentence explanation]
-
-_Example: "Speed over Features — we ship a fast, minimal product over a slow,
-bloated one."_
-
----
-
-## What We Are NOT Building
-
-<!--
-  Explicitly state out-of-scope items to prevent scope creep.
-  This is as important as defining what you ARE building.
--->
-
-- ❌ [Feature/area explicitly excluded] — because [reason]
-- ❌ [Feature/area explicitly excluded] — because [reason]
-- ❌ [Feature/area explicitly excluded] — because [reason]
-
----
-
-## Success Metrics
-
-<!--
-  How do we know we've succeeded? Measurable outcomes, not outputs.
--->
-
-| Metric                      | Target       | Timeframe                   |
-| --------------------------- | ------------ | --------------------------- |
-| [e.g. Monthly Active Users] | [e.g. 500]   | [e.g. 6 months post-launch] |
-| [e.g. User retention D30]   | [e.g. > 40%] | [e.g. 3 months post-launch] |
-| [e.g. NPS score]            | [e.g. > 50]  | [e.g. ongoing]              |
-
----
+TODO(phase-0): at least three non-goals with reasons.
 
 ## Constraints
 
-| Constraint            | Detail                             |
-| --------------------- | ---------------------------------- |
-| Timeline              | [Launch target date or milestone]  |
-| Team size             | [Number of people working on this] |
-| Budget                | [If applicable]                    |
-| Technical constraints | [Any hard technical limits]        |
-| Regulatory / legal    | [Any compliance requirements]      |
+Hard limits: launch date, budget, team, platforms, and regulation (privacy,
+payments, health, children's data). Also anything the user has already decided,
+such as a required vendor or stack.
 
----
-
-## Related Documents
-
-- PRD: [`prd.md`](prd.md)
-- Assumptions: [`assumptions.md`](assumptions.md)
-- Open Questions: [`open-questions.md`](open-questions.md)
-
----
-
-_Last updated: YYYY-MM-DD | Owner: [PM NAME]_
+TODO(phase-0): each constraint that applies.

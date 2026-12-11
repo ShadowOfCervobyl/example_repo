@@ -1,104 +1,46 @@
-# Product Roadmap — Now / Next / Later
+# Roadmap
 
-> **Layer B — Placeholder.** Replace NOW items at **M-P0**; link to `US-XXX`
-> IDs.
+Direction, not a promise: what the team builds now, next and later. Items point
+to stories in [user-stories.md](user-stories.md) or to product decisions in
+[decisions/](decisions/). Update it when priorities change and at each phase
+boundary. Landing page: may skip.
 
-**Format:**
-[Now/Next/Later](https://www.prodpad.com/blog/invented-now-next-later-roadmap/)
-**Timeframe:** Now = this sprint/month | Next = next 1–3 months | Later = 3–12
-months
+## Now
 
----
+The first release: the P0 scope of [prd.md](prd.md), grouped into themes, with
+the reason each comes first.
 
-> ⚠️ **This is a direction, not a commitment.** Priorities shift as we learn.
-> Link items to user stories in `product/user-stories.md` and ADRs in
-> `product/decisions/`.
+TODO(phase-0): the themes of the first release with their stories.
 
----
+| Theme     | Stories    | Why now    |
+| --------- | ---------- | ---------- |
+| `<theme>` | `<US-001>` | `<reason>` |
 
-## 🟢 NOW — Currently Building
+## Next
 
-### [Theme/Epic 1 Name]
+What follows the first release, and the signal that moves each theme to Now: a
+metric, demand from enough users, a date.
 
-> **Why now:** [Reason this is the top priority]
+TODO(phase-0): the next themes and the signal for each.
 
-| Feature   | Status         | Notes            |
-| --------- | -------------- | ---------------- |
-| [Feature] | 🔨 In progress | [Link to US-XXX] |
-| [Feature] | ✅ Done        |                  |
-| [Feature] | 👀 In review   |                  |
+| Theme     | Signal     |
+| --------- | ---------- |
+| `<theme>` | `<signal>` |
 
-### [Theme/Epic 2 Name]
+## Later
 
-> **Why now:** [Reason]
+Bigger bets, each as a hypothesis: if we build X, then Y happens, shown by Z in
+[metrics.md](metrics.md).
 
-| Feature   | Status     | Notes |
-| --------- | ---------- | ----- |
-| [Feature] | 📋 Planned |       |
-
----
-
-## 🔵 NEXT — Coming Up
-
-### [Theme Name]
-
-> **Why next:** [What signal/data/milestone triggers this becoming NOW?]
-
-- [ ] [Feature / capability]
-- [ ] [Feature / capability]
-- [ ] [Feature / capability]
-
-### [Theme Name]
-
-> **Why next:** [Reason]
-
-- [ ] [Feature]
-- [ ] [Feature]
-
----
-
-## 🔮 LATER — On the Horizon
-
-### [Theme Name]
-
-> **Hypothesis:** [If we build X, then users will Y, resulting in Z]
-
-- [ ] [Feature / big bet]
-- [ ] [Feature / big bet]
-
-### [Theme Name]
-
-> **Signal to watch:** [What market/data signal would accelerate this?]
-
-- [ ] [Feature]
-
----
-
-## ❌ NOT DOING (and Why)
-
-Documenting what we're explicitly NOT doing prevents repeated debates.
-
-| Not Doing           | Reason                                            |
-| ------------------- | ------------------------------------------------- |
-| [Feature/direction] | [Brief reason — out of scope, wrong market, etc.] |
-| [Feature/direction] | [Reason]                                          |
-
----
+TODO(phase-0): the later bets, or "none yet".
 
 ## Milestones
 
-| Milestone            | Target Date | Success Criteria           |
-| -------------------- | ----------- | -------------------------- |
-| **Alpha** — Internal | [Date]      | [Criteria]                 |
-| **Private Beta**     | [Date]      | [N users, N sessions, etc] |
-| **Public Launch**    | [Date]      | [Criteria]                 |
-| **v1.1**             | [Date]      | [Criteria]                 |
+Releases with a target date and a success criterion from
+[metrics.md](metrics.md), for example a private beta and the public launch.
 
----
+TODO(phase-0): the milestones.
 
-## Dependencies & Risks
-
-| Risk   | Impact           | Mitigation            |
-| ------ | ---------------- | --------------------- |
-| [Risk] | High / Med / Low | [Mitigation strategy] |
-| [Risk] |                  |                       |
+| Milestone | Target date | Success criterion |
+| --------- | ----------- | ----------------- |
+| `<name>`  | `<date>`    | `<criterion>`     |

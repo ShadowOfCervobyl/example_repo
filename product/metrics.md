@@ -1,110 +1,68 @@
-# Metrics, KPIs & Analytics Plan
+# Metrics
 
-**Purpose:** Define what we measure, why, and how to track it.
+How the project knows the product works: one North Star, the input metrics that
+move it, the guardrails that must not get worse, and the events behind each
+number. In phase 1 the event map becomes typed events in `src/lib/analytics`, as
+`docs/analytics.md` describes; DoD item 8 (Events and budgets hold) requires the
+planned events to fire. Landing page: the North Star is usually the conversion
+the page exists for.
 
-> **Layer B — Placeholder.** Event names and NSM at **M-P0**; SDK wiring at
-> **M-OBS** (`docs/template-customization.md`). **Coverage** (Vitest %) ≠
-> product KPIs.
+## North Star
 
----
+The one number that best captures the value users get: not revenue alone, and
+not a vanity count such as page views. Define it exactly (who counts, which
+action, which time window): "weekly active projects: projects with at least one
+invoice sent in the last 7 days".
 
-## North Star Metric
+TODO(phase-0): name, definition, why it reflects user value, baseline, target
+and date.
 
-**[Metric Name]** — [Definition]
+| Name     | Definition     | Baseline          | Target     | By       |
+| -------- | -------------- | ----------------- | ---------- | -------- |
+| `<name>` | `<definition>` | `<value or none>` | `<target>` | `<date>` |
 
-> Example: _"Weekly Active Projects" — the number of projects with at least one
-> meaningful user action in the last 7 days._
+## Input metrics
 
-**Why this metric:** [It best represents value delivered to users because...]
+Three to five numbers the team can move within weeks, each a lever on the North
+Star. Cover the stages that matter for this product: acquisition, activation,
+engagement, retention, revenue, referral. If the product has AI features, add
+their acceptance or fallback rate.
 
----
+TODO(phase-0): the input metrics.
 
-## OKRs (Quarterly)
+| Metric     | Stage     | Definition     | Target     |
+| ---------- | --------- | -------------- | ---------- |
+| `<metric>` | `<stage>` | `<definition>` | `<target>` |
 
-### Q[X] [Year] Objectives
+## Guardrail metrics
 
-**Objective 1:** [Ambitious goal] | Key Result | Current | Target | By |
-|-----------|---------|--------|-----| | [KR 1] | [Baseline] | [Target] | [Date]
-| | [KR 2] | | | |
+What must not get worse while the North Star grows: error rate, performance
+budgets (`tech/performance.md`), accessibility, support requests, unsubscribes,
+refunds, churn. Each has a threshold that stops a release or an experiment.
 
-**Objective 2:** [Goal] | Key Result | Current | Target | By |
-|-----------|---------|--------|-----| | [KR] | | | |
+TODO(phase-0): the guardrails and their thresholds.
 
----
+| Metric     | Threshold     | Source     |
+| ---------- | ------------- | ---------- |
+| `<metric>` | `<threshold>` | `<source>` |
 
-## Core KPIs Dashboard
+## Metric-to-event map
 
-### Acquisition
+Every metric above comes from one or more events. Event names are
+`object_action` in snake_case, with the action in the past tense:
+`account_created`, `invoice_sent`, `checkout_completed`. Typing, properties and
+consent are in `docs/analytics.md`.
 
-| Metric            | Definition                        | Target | Frequency |
-| ----------------- | --------------------------------- | ------ | --------- |
-| Monthly Visitors  | Unique sessions to marketing site | [#]    | Weekly    |
-| Signup Conversion | Visitors → Account created        | > [X]% | Weekly    |
-| CAC               | Cost per acquired user            | < $[X] | Monthly   |
+TODO(phase-0): one row per event; every metric above appears at least once.
 
-### Activation
+| Metric     | Event             | Fires when              | Properties          |
+| ---------- | ----------------- | ----------------------- | ------------------- |
+| `<metric>` | `<object_action>` | `<the moment it fires>` | `<name: type, ...>` |
 
-| Metric                | Definition                               | Target    | Frequency |
-| --------------------- | ---------------------------------------- | --------- | --------- |
-| Time to First Value   | Time from signup to first success moment | < [X] min | Weekly    |
-| Onboarding Completion | % completing all onboarding steps        | > [X]%    | Weekly    |
+## Review
 
-### Retention
+Who reads these numbers, how often, and which decision each review feeds. Phase
+5 (Launch and learn) passes its gate with this review. The analytics and
+error-tracking tools are chosen in phase 1 (`tech/tech-stack.md`).
 
-| Metric          | Definition                          | Target | Frequency |
-| --------------- | ----------------------------------- | ------ | --------- |
-| Day 1 Retention | Users returning after first session | > [X]% | Weekly    |
-| Day 7 Retention | Users returning in week 1           | > [X]% | Weekly    |
-| MRR Churn       | Monthly churn on paid plans         | < [X]% | Monthly   |
-
-### Revenue
-
-| Metric  | Definition                | Target   | Frequency |
-| ------- | ------------------------- | -------- | --------- |
-| MRR     | Monthly Recurring Revenue | [Target] | Weekly    |
-| ARPU    | Average Revenue Per User  | $[X]     | Monthly   |
-| LTV     | Customer Lifetime Value   | $[X]     | Quarterly |
-| LTV:CAC | Unit economics health     | > 3:1    | Quarterly |
-
----
-
-## Analytics Events Plan
-
-> Track events at key moments. Every event has a name, properties, and a
-> trigger.
-
-### Event Naming Convention
-
-`[category]_[action]_[object]` Examples: `user_signed_up`, `project_created`,
-`payment_completed`
-
-### Core Events to Track
-
-| Event Name                  | Trigger              | Properties                                                 |
-| --------------------------- | -------------------- | ---------------------------------------------------------- | ------------------------------------ |
-| `user_signed_up`            | Account created      | `{ method: 'email'                                         | 'oauth', source: 'marketing_page' }` |
-| `onboarding_step_completed` | Each onboarding step | `{ step: number, step_name: string, duration_ms: number }` |
-| `[feature]_used`            | Core action taken    | `{ feature, context }`                                     |
-| `subscription_started`      | Paid plan activated  | `{ plan, price, trial: boolean }`                          |
-| `subscription_cancelled`    | Plan cancelled       | `{ plan, reason, tenure_days }`                            |
-| `error_encountered`         | Any app error        | `{ error_type, page, component }`                          |
-
-### Analytics Tools
-
-- **Product analytics:** [PostHog / Mixpanel / Amplitude]
-- **Error tracking:** [Sentry]
-- **Session replay:** [PostHog / Hotjar] — for UX debugging
-- **Web analytics:** [Plausible / Google Analytics 4] — privacy-respecting
-
----
-
-## AI Feature Metrics
-
-Since this is a vibe-coded product, consider tracking:
-
-| Metric                           | Why                              |
-| -------------------------------- | -------------------------------- |
-| AI feature adoption rate         | Are users using AI suggestions?  |
-| AI suggestion acceptance rate    | Quality signal for AI output     |
-| Time-to-complete with/without AI | Measure AI's actual time savings |
-| AI error rate                    | Track AI failures and fallbacks  |
+TODO(phase-0): owner, cadence, and what each review decides.

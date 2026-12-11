@@ -1,188 +1,98 @@
-# Product Requirements Document (PRD)
+# Product requirements: first release
 
-# AI-First Edition
+What the first release does, for whom, and when it is ready to ship. Why the
+product exists is in [vision-and-strategy.md](vision-and-strategy.md); this page
+holds scope and requirements. A later release gets its own copy of this page or
+its own section.
 
-> **Layer B — Placeholder.** Replace at **M-P0**. Template policy: Layer A docs
-> in `docs/` and `AGENTS.md`.
+## Summary
 
-**Product:** [Project Name] **Version:** v0.1 **Author:** [Your Name]
-**Status:** Draft | In Review | Approved **Last Updated:** [YYYY-MM-DD]
+Two or three sentences: who the release is for, what they can do with it, and
+the outcome it targets (the goal in
+[vision-and-strategy.md](vision-and-strategy.md)).
 
----
+TODO(phase-0): the summary.
 
-## 1. Problem Statement
+## Users and jobs
 
-### Problem
+The persona this release serves first and the jobs it covers, by name from
+[personas.md](personas.md). Jobs left for later go under Out of scope.
 
-> [Describe the user pain, market gap, or business problem this product solves.
->
-> > Be specific — vague problem statements produce vague solutions.]
+TODO(phase-0): the persona and the jobs this release serves.
 
-**Example:** _"Freelance designers spend ~3 hours per client project managing
-contracts, invoicing, and follow-ups — time that could be spent on billable
-work. Existing tools are either too complex (designed for agencies) or too basic
-(generic invoicing apps that don't understand design workflows)."_
+## Scope
 
-### Evidence
+Capabilities in plain words, each with a priority (P0 must ship, P1 should, P2
+could) and its stories in [user-stories.md](user-stories.md). Landing page: list
+the page sections in order, each with its job, plus the call to action and any
+form fields.
 
-- [User research finding 1]
-- [Analytics data point]
-- [Market research / competitive gap]
+TODO(phase-0): the capabilities with priorities and story IDs.
 
-### Root Cause
+| Capability     | Priority | Stories    |
+| -------------- | -------- | ---------- |
+| `<capability>` | `<P0>`   | `<US-001>` |
 
-[Why does this problem exist? What's the underlying reason it hasn't been
-solved?]
+## Out of scope
 
----
+What this release will not do, even if asked, and why. Permanent exclusions are
+the non-goals in [vision-and-strategy.md](vision-and-strategy.md).
 
-## 2. Product Objectives
+TODO(phase-0): at least three exclusions with reasons.
 
-### Goal
+## Critical journeys
 
-[One sentence: what will this product achieve?]
+The one to three paths that must always work, such as signing up, the core task,
+or paying. Each one becomes a flow in `design/ux-flows/` and a Playwright smoke
+test with axe in `tests/e2e/`.
 
-### Success Metrics (OKRs)
+TODO(phase-0): each journey as three to six steps, from entry point to outcome.
 
-| Objective   | Key Result      | Target   | Timeframe |
-| ----------- | --------------- | -------- | --------- |
-| [Objective] | [Measurable KR] | [Number] | [Q/Date]  |
-|             |                 |          |           |
+## Core entities and terms
 
-### North Star Metric
+The nouns of the product (for example project, invoice, client), one line each.
+Add each to the Project terms table in `docs/glossary.md`; phase 1 models them
+in `tech/data-model.md`.
 
-**[Single metric that best represents product health]** Example: _Weekly Active
-Projects per User_
+TODO(phase-0): the core entities.
 
----
+## Quality requirements
 
-## 3. Target Users & Personas
+The project defaults cover performance budgets (`tech/performance.md`),
+accessibility (`design/accessibility.md`) and security (`tech/security.md`).
+Write down only what this product needs on top:
 
-See `product/personas.md` for full persona profiles.
+- Platforms: browsers, devices, OS versions, offline use.
+- Data: personal or sensitive data it holds, and where that data may live.
+- Languages and regions: languages; date, number and currency formats.
+- Scale: expected users and data at launch and after a year.
+- Look: light or dark mode, supported screen sizes (direction in
+  [brand.md](brand.md)).
 
-**Primary:** [Persona Name] — [1-line description] **Secondary:** [Persona Name]
-— [1-line description]
+TODO(phase-0): each item above, or "default".
 
-### Jobs to Be Done (JTBD)
+## Integrations and dependencies
 
-- **When** [situation], **I want to** [motivation], **so I can** [expected
-  outcome]
-- **When** [situation], **I want to** [motivation], **so I can** [expected
-  outcome]
+Outside services (payments, email, sign-in, data sources), content or legal
+work, and people the release depends on. Adding a service or dependency needs
+the user's approval (`docs/guardrails.md`).
 
----
+TODO(phase-0): each dependency and who provides it, or "none".
 
-## 4. Scope
+## Launch criteria
 
-### In Scope: v1.0
+What must be true to ship beyond the Definition of done: content written, terms
+and privacy policy published, support ready, a beta threshold met.
 
-| Feature     | Priority          | User Story |
-| ----------- | ----------------- | ---------- |
-| [Feature 1] | P0 — Must have    | US-001     |
-| [Feature 2] | P1 — Should have  | US-002     |
-| [Feature 3] | P2 — Nice to have | US-003     |
+TODO(phase-0): the launch criteria.
 
-### Out of Scope: v1.0
+## Risks
 
-> Explicitly listing what's OUT of scope is as important as what's in scope.
+What could sink the release (demand, feasibility, a dependency, a deadline), how
+likely it is, and the plan if it happens.
 
-- [Feature/scenario that is explicitly excluded]
-- [Edge case we're not handling in v1]
-- [Platform/market segment we're not targeting yet]
+TODO(phase-0): the top risks and their mitigations.
 
----
-
-## 5. User Stories
-
-See `product/user-stories.md` for the full backlog.
-
-**Epic 1: [Epic Name]**
-
-- US-001: As a [persona], I want [goal] so that [outcome] — [Acceptance
-  Criteria]
-
----
-
-## 6. User Flows
-
-See `design/ux-flows/` for detailed flow diagrams.
-
-**Critical Path:** [Describe the most important user journey in 3–5 steps]
-
----
-
-## 7. Technical Considerations
-
-> For AI code generation: the more specific the technical direction here, the
-> better the output.
-
-- **Platform:** Web (responsive) / iOS / Android / Desktop
-- **Tech stack:** See `tech/tech-stack.md`
-- **Integrations:** [List third-party services this product must integrate with]
-- **Performance:** [Any specific performance requirements, e.g., "Load in < 2s
-  on 4G"]
-- **Security:** [Data sensitivity classification, auth requirements]
-- **Scalability:** [Expected scale at launch, 6 months, 1 year]
-
----
-
-## 8. Design Requirements
-
-- **Accessibility:** WCAG 2.2 AA minimum — no exceptions
-- **Dark mode:** Required
-- **Responsive:** Mobile-first, breakpoints: 375px / 768px / 1024px / 1440px
-- **Design system:** Follow `design/design-system-central.md`
-- **Brand:** Follow `product/brand.md`
-
----
-
-## 9. Assumptions & Constraints
-
-### Assumptions (if wrong, plan changes)
-
-- [ ] [Users will have X]
-- [ ] [Infrastructure can support Y]
-- [ ] [Regulation Z doesn't apply]
-
-### Constraints (hard limits)
-
-- **Timeline:** [Launch target]
-- **Budget:** [If applicable]
-- **Team:** [Size/specialization]
-- **Tech:** [Any non-negotiable tech constraints]
-
----
-
-## 10. Open Questions
-
-| #   | Question   | Owner    | Due    |
-| --- | ---------- | -------- | ------ |
-| 1   | [Question] | [Person] | [Date] |
-| 2   | [Question] | [Person] | [Date] |
-
----
-
-## 11. AI Prompting Notes
-
-> This section helps AI agents understand the product when generating code.
-> Update this section when the product evolves.
-
-**What this product is:** [One paragraph for AI context]
-
-**Core entities:** [User, Project, Invoice, etc. — the main data models]
-
-**Key workflows:** [The 2–3 most important actions a user takes]
-
-**Tone of product:** [The emotional register — serious/playful, minimal/rich,
-etc.]
-
-**What to avoid:** [Anti-patterns in UX, patterns that conflict with brand,
-etc.]
-
----
-
-## Revision History
-
-| Version | Date         | Author   | Changes       |
-| ------- | ------------ | -------- | ------------- |
-| 0.1     | [YYYY-MM-DD] | [Author] | Initial draft |
+| Risk     | Likelihood | Impact   | Mitigation |
+| -------- | ---------- | -------- | ---------- |
+| `<risk>` | `<low>`    | `<high>` | `<plan>`   |

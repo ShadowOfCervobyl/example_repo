@@ -1,103 +1,51 @@
-# Competitive Analysis
+# Competitive analysis
 
-**Purpose:** Understand the market landscape to sharpen our differentiation
-strategy.
+What the personas use today instead of this product, and where each option falls
+short. Count every alternative: direct competitors, adjacent tools,
+spreadsheets, hiring someone, and doing nothing.
+[positioning.md](positioning.md) builds on this page. Review it when a
+competitor ships something significant and before each roadmap update.
 
----
+## Category
 
-## Market Category
+The category buyers would file the product under, in their words.
+[positioning.md](positioning.md) decides whether to use it, narrow it or create
+a new one.
 
-[Define the category this product competes in — e.g., "Project management for
-solo freelancers", "AI-powered design handoff tools"]
+TODO(phase-0): the category in one line.
 
----
+## Alternatives
 
-## Competitor Matrix
+Three to six alternatives, including the ones that are not products. Take prices
+and features from their public pages and note the date you checked.
 
-| Feature / Dimension    | **Us**  | Competitor A | Competitor B | Competitor C |
-| ---------------------- | ------- | ------------ | ------------ | ------------ |
-| **Target user**        | [Ours]  | [Theirs]     | [Theirs]     | [Theirs]     |
-| **Pricing**            | [Model] | [Model]      | [Model]      | [Model]      |
-| **Key feature 1**      | ✅      | ✅           | ❌           | ✅           |
-| **Key feature 2**      | ✅      | ❌           | ✅           | ❌           |
-| **Key feature 3**      | 🔜      | ✅           | ❌           | ❌           |
-| **Mobile**             | ✅      | ✅           | ❌           | ✅           |
-| **AI features**        | ✅      | ❌           | ✅           | ❌           |
-| **API / integrations** | ✅      | ✅           | ❌           | ✅           |
-| **Free tier**          | ✅      | ✅           | ✅           | ❌           |
+TODO(phase-0): one row per alternative.
 
----
+| Alternative | Type                                 | Price           | Strength       | Gap for our persona |
+| ----------- | ------------------------------------ | --------------- | -------------- | ------------------- |
+| `<name>`    | `<direct, adjacent, manual or none>` | `<price, date>` | `<what works>` | `<where it fails>`  |
 
-## Competitor Deep Dives
+## Comparison
 
-### Competitor A: [Name]
+The four to eight capabilities the primary persona cares about most, most
+important first. Mark each yes, no, partial or planned.
 
-**URL:** [URL] **Pricing:** [Free / $X/mo / Enterprise] **Founded:** [Year]
+TODO(phase-0): the comparison.
 
-**Strengths:**
+| Capability     | This product | `<alternative>` | `<alternative>` |
+| -------------- | ------------ | --------------- | --------------- |
+| `<capability>` | `<yes>`      | `<no>`          | `<partial>`     |
 
-- [What they do well]
-- [Where users love them]
+## Closer look
 
-**Weaknesses:**
+For the two strongest alternatives: what users praise and what they complain
+about, with sources (reviews, forums, support communities), and how this product
+wins against each. Landing page: may skip.
 
-- [Where users complain — check reviews on G2, Capterra, Reddit]
-- [UX gaps, missing features, pricing complaints]
+TODO(phase-0): praise, complaints with sources, and how we win, per alternative.
 
-**Customer sentiment:**
+## Signals to watch
 
-> _"[Real or representative user quote from reviews]"_ — [Source]
+Launches, price changes or market shifts that would change this analysis.
 
-**Our counter:** [How we win against this competitor]
-
----
-
-### Competitor B: [Name]
-
-**URL:** [URL] **Pricing:** [Pricing]
-
-**Strengths:**
-
-- [Strength]
-
-**Weaknesses:**
-
-- [Weakness]
-
-**Our counter:** [Counter]
-
----
-
-### Competitor C: [Name]
-
-_(Indirect competitor or alternative approach)_
-
-**What they do:** [Brief description] **Why users choose them:** [Reason] **Our
-differentiation:** [Why we're better for our target user]
-
----
-
-## Differentiation Strategy
-
-### Our Unique Value Proposition
-
-> **[Product Name]** is the only [product category] that [unique capability] for
-> [target user], so they can [key outcome] without [key pain point].
-
-### Moats & Defensible Advantages
-
-| Advantage     | Type                                 | Timeline         |
-| ------------- | ------------------------------------ | ---------------- |
-| [Advantage 1] | Network effect / Data / Brand / Tech | Now / 6mo / 12mo |
-| [Advantage 2] |                                      |                  |
-
----
-
-## Market Signals to Watch
-
-- [ ] [Competitor feature launch to monitor]
-- [ ] [Market trend that could affect competitive dynamics]
-- [ ] [Customer segment that is underserved by all current tools]
-
-**Review this document:** quarterly or when a major competitor ships something
-significant.
+TODO(phase-0): the signals worth watching, or "none yet".
