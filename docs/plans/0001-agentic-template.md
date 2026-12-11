@@ -395,6 +395,10 @@ result.
 - 2026-12-11 | W1 | Red tests for check-ui (38 cases) |
   `npx vitest run scripts/check-ui.test.mjs` -> exit 1, first failure
   `Error: Cannot find module './check-ui.mjs'`, no tests collected
+- 2026-12-11 | W1 | Red tests for build-tokens (40 cases, the rules of
+  `scripts/validate-tokens.js` included) |
+  `npx vitest run scripts/build-tokens.test.mjs` -> exit 1, first failure
+  `Error: Cannot find module './build-tokens.mjs'`, no tests collected
 
 ## Decision log
 
@@ -515,3 +519,25 @@ reason.
   `## Banned phrases` heading is a banned-phrase finding on that file; only
   `src/` is scanned | interfaces.md rule 1 names `src/**`; fonts from tokens
   must stay possible
+- 2026-12-11 | W1 | build-tokens API: `buildTokens({ root, check = false })`;
+  `main` takes `--check`. Rule ids: token-json, token-value, token-type,
+  token-reference, token-name, tokens-drift. Invalid input writes nothing;
+  findings name the input file and the token path (`a.b.c`) | interfaces.md
+- 2026-12-11 | W1 | build-tokens output: `src/styles/tokens.css` holds one
+  Tailwind v4 `@theme` block; the leading tier (primitive, semantic, component)
+  is dropped; namespaces color -> color, space -> spacing, radius -> radius,
+  fontSize -> text, fontWeight -> font-weight, duration -> duration (suggested,
+  untested: fontFamily -> font, lineHeight -> leading, letterSpacing ->
+  tracking, shadow -> shadow, easing -> ease, else kebab-case); a reference
+  becomes `var(--...)`; `src/styles/tokens.ts` nests resolved values by full
+  path, `as const`, plus `export type Tokens`; files are read in sorted path
+  order, tokens in document order; namespace resets are left to W5 | `@theme`
+  variables become Tailwind utilities in W5 (research doc, Design tokens and UI)
+- 2026-12-11 | W1 | build-tokens absorbs `scripts/validate-tokens.js`: missing
+  `$value` (an object with no non-`$` keys is a token), missing `$type` (own or
+  inherited), colour neither hex (`#rgb`, `#rrggbb`, `#rrggbbaa`) nor a
+  reference, dimension without px, rem, em or %, semantic colour that is not a
+  reference (a warning before, a finding now), JSON that does not parse; an
+  unknown `$type` is judged against the DTCG type list; two tokens on one CSS
+  variable is token-name; W2 deletes `validate-tokens.js` and its npm entry |
+  brief
