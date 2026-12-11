@@ -490,6 +490,16 @@ result.
   96.25%, branches 93.58%, functions 98.34%, statements 96.21%; a probe test
   with `.only` -> exit 1 under `CI=1` (`Unexpected .only modifier`), exit 0
   without
+- 2026-12-11 | W2 | Red: `scripts/gitleaks-local.test.mjs` (both modes with
+  redacted JSON reports, the working-tree copy, findings with fingerprints,
+  missing CLI with install hints, gitleaks errors, missing report, no git repo,
+  main and CLI through a fake gitleaks on PATH) |
+  `npx vitest run scripts/gitleaks-local` -> exit 1, the file fails at load: the
+  old script runs gitleaks and calls `process.exit` on import
+- 2026-12-11 | W2 | Green: `scripts/gitleaks-local.mjs` rewritten with an
+  injectable runner | `npx vitest run scripts/gitleaks-local` -> 14 tests pass;
+  `npm run gitleaks` -> `gitleaks-local: ok` in 0.9 s; an AWS key in an
+  untracked probe file -> 1 finding, exit 1 (probe deleted)
 
 ## Decision log
 
@@ -735,3 +745,16 @@ reason.
   tsconfig keeps JSX (`preserve`) for Next.js, so the v8 provider could not
   parse untested `.tsx` files and left `src/app/layout.tsx` and
   `src/app/page.tsx` out of the report without failing
+- 2026-12-11 | W2 | gitleaks-local runs `gitleaks git` on the repo and
+  `gitleaks dir` on a temp copy of
+  `git ls-files --cached --others --exclude-standard` (regular files only) |
+  `gitleaks dir .` also reads ignored files such as .env.local, which hold real
+  local secrets by design; the copy limits the scan to what could be committed
+- 2026-12-11 | W2 | gitleaks runs with
+  `--redact --no-banner --no-color --log-level error --exit-code 0` and a JSON
+  report; each leak prints in the common finding format (rule `secret`, the fix
+  names its .gitleaksignore fingerprint). Exit 1 for leaks; exit 2 when gitleaks
+  is missing (with Homebrew, `go install` and release-binary hints), exits
+  non-zero, writes anything to stderr, or leaves no report | gitleaks exits 0 on
+  some errors (outside a git repo it only logs), so stderr is the reliable error
+  signal; 2 means the check could not run, as in check-tests
