@@ -436,6 +436,14 @@ result.
   `npx vitest run scripts/check-ui scripts/lib` -> 6 files, 84 tests pass;
   `npm run check:ui` -> exit 1, 84 findings (82 in `src/styles/globals.css`,
   missing voice guide, missing `src/content/strings.ts`)
+- 2026-12-11 | W2 | Red: check-tests edge cases (README and snapshot deletions,
+  source with another extension, renamed source, comments, nested and
+  commented-out thresholds, unrelated history, dash-led base, `--base=<ref>`,
+  not a git repo) | `npx vitest run scripts/check-tests` -> exit 1, both files
+  fail at load with `Cannot find module './check-tests.mjs'`
+- 2026-12-11 | W2 | Green: `scripts/check-tests.mjs`, npm script `check:tests` |
+  `npx vitest run scripts/check-tests` -> 2 files, 46 tests pass;
+  `npm run check:tests` -> exit 0, `check-tests: ok`
 
 ## Decision log
 
@@ -614,3 +622,18 @@ reason.
 - 2026-12-11 | W2 | Findings print sorted by file (code-point order), then line
   (`sortFindings` in `scripts/lib/cli.mjs`) | stable output for diffs and the
   verify to-do list
+- 2026-12-11 | W2 | check-tests counts only test code as tests, for deleted-test
+  too: a JS/TS file named `*.test.*`/`*.spec.*` or under `tests/` | the plan
+  removes the `tests/*/README.md` stubs; READMEs, fixtures and snapshots are not
+  tests, and the literal reading would block that removal
+- 2026-12-11 | W2 | deleted-test excuses a test when a non-test file with the
+  same stem (any extension) was deleted too (`button.test.ts` covers
+  `button.tsx`); a renamed source excuses nothing | tests should move with the
+  code they cover
+- 2026-12-11 | W2 | coverage-threshold reads the top-level keys of the first
+  `thresholds: { ... }` block with comments blanked: a commented-out threshold
+  counts as removed, per-glob blocks are ignored, no `vitest.config.*` at the
+  merge-base means nothing to compare; skip-or-focus ignores comments;
+  `--base=<ref>` is accepted; the base is passed after `--end-of-options`;
+  outside a git repo the CLI exits 2 with git's error | a comment is not a
+  threshold or a call; a ref is never read as a git option
