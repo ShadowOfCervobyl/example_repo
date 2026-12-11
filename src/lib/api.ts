@@ -12,11 +12,6 @@ export class ApiError extends Error {
   }
 }
 
-/**
- * Typed fetch wrapper for internal API routes.
- * Expects responses shaped as ApiResponse<T> (see src/types/shared.types.ts).
- * Throws ApiError on HTTP errors or { success: false } responses.
- */
 function buildRequestHeaders(init?: HeadersInit): Headers {
   const headers = new Headers(init);
   if (!headers.has("Content-Type")) {
@@ -25,6 +20,10 @@ function buildRequestHeaders(init?: HeadersInit): Headers {
   return headers;
 }
 
+/**
+ * Typed fetch wrapper for the app's own API routes. Expects the `ApiResponse<T>` envelope
+ * (src/types/shared.types.ts); throws ApiError on an HTTP error or a `{ success: false }` body.
+ */
 export async function apiFetch<T>(url: string, options?: RequestInit): Promise<T> {
   const response = await fetch(url, {
     ...options,

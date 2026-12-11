@@ -50,8 +50,9 @@ and production.
 ## Pagination
 
 A list endpoint takes `page` (from 1) and `pageSize` (default 20, at most 100)
-and returns `PaginatedResponse` (`items`, `total`, `page`, `pageSize`,
-`hasMore`) as its `data`. No endpoint returns an unbounded list.
+and returns `items`, `total`, `page`, `pageSize` and `hasMore` as its `data`.
+The first list endpoint types that shape next to `ApiResponse`. No endpoint
+returns an unbounded list.
 
 ## Rate limits
 
