@@ -1,0 +1,128 @@
+# Agent tools
+
+How each coding agent finds the rules in `AGENTS.md` and the skills in
+`.agents/skills`. The rules live only in `AGENTS.md`; every other entry file
+points to it, and `docs/context-and-memory.md` (Always-loaded files) gives their
+size limits. The tool facts here come from
+`docs/research/agentic-repo-practices.md`, checked on 2026-12-11. Tools change
+often: before you build on a fact, check it and its source there.
+
+## What each tool reads
+
+| Tool                   | Rules                                             | Skills                                          |
+| ---------------------- | ------------------------------------------------- | ----------------------------------------------- |
+| Claude Code            | `CLAUDE.md`, which imports `@AGENTS.md`           | `.claude/skills`, a symlink to `.agents/skills` |
+| Codex                  | `AGENTS.md`                                       | `.agents/skills`                                |
+| Cursor, now Grok Build | `.cursor/rules/agents.mdc` and `AGENTS.md`        | `.agents/skills`                                |
+| GitHub Copilot         | `.github/copilot-instructions.md` and `AGENTS.md` | `.agents/skills`                                |
+| Gemini CLI             | `AGENTS.md`, listed in `.gemini/settings.json`    | not checked                                     |
+
+Many other tools read `AGENTS.md` as well (agents.md names Jules, Aider,
+Windsurf, Zed and Devin). For a tool that reads none of these files, add a
+pointer like the three in this repository: a few lines that send it to
+`AGENTS.md` and state no rule of their own.
+
+## Claude Code
+
+- By default Claude Code reads `AGENTS.md` only when no `CLAUDE.md` exists, so
+  `CLAUDE.md` imports `@AGENTS.md` and adds a few notes that apply to Claude
+  Code alone.
+- It reads skills only from `.claude/skills`. A request to make it read
+  `.agents/skills` is still open (issue 31005), so `.claude/skills` is a symlink
+  to `.agents/skills`, and `npm run check:docs` fails if the link does not
+  resolve.
+- On Windows, git creates the symlink only when `core.symlinks` is set before
+  checkout. Without it, git writes a small text file in its place and Claude
+  Code finds no skills.
+- `.claude/settings.json` denies reading the secret env files
+  (`tech/security.md`, Secret env files), the force-push forms of `git push`
+  (`--force`, `-f`, `--force-with-lease` and a `+` refspec, in any position) and
+  `git reset --hard`. Deny rules hold in every permission mode, auto and
+  `bypassPermissions` included.
+- The deny list is a guard, not a boundary: combined short flags (`-uf`),
+  `git -C <dir> push --force`, scripts and other shells get past it. The
+  repository's branch rules are the enforcement (`docs/git-and-ci.md`, Branch
+  protection), and the rules in `AGENTS.md` apply either way.
+- Claude Code's docs treat `CLAUDE.md` as advice and hooks as enforcement: a
+  `PreToolUse` hook can block edits under a protected path. This template ships
+  no such hook.
+
+## Codex
+
+- Codex reads `AGENTS.override.md`, then `AGENTS.md`, then fallback names in
+  each folder, joins them from the root down, and caps the result at 32 KiB by
+  default. This repository has one `AGENTS.md`, far below that.
+- It scans `.agents/skills` from the working folder up to the repository root.
+  At start it lists each skill's name, description and path within 2% of the
+  context window, or 8,000 characters when the window size is unknown.
+  `npm run check:docs` keeps the names, descriptions and `SKILL.md` paths of all
+  skills within 8,000 characters; keep each description under about 400
+  characters.
+
+## Cursor, now Grok Build
+
+- Cursor became the Grok Build desktop app on 2026-11-30. Its docs moved to
+  docs.grok.com and still describe `.cursor/rules` and .cursor/skills.
+- Project rules are `.mdc` files in `.cursor/rules` with `description`, `globs`
+  and `alwaysApply` fields; `AGENTS.md` is one of its four rule types. This
+  repository has one rule, `.cursor/rules/agents.mdc`, always applied, which
+  points to `AGENTS.md`.
+- It loads skills from `.agents/skills` and .cursor/skills, and also from
+  `.claude/skills` and .codex/skills.
+
+## GitHub Copilot
+
+- Copilot reads `.github/copilot-instructions.md`, which here points to
+  `AGENTS.md`. It also reads `AGENTS.md` files anywhere in the tree, the nearest
+  one winning, or a single `CLAUDE.md` or `GEMINI.md` at the root.
+- On GitHub.com, path-scoped `.instructions.md` files work only for the cloud
+  agent and code review. This repository has none.
+- It finds skills in .github/skills, `.claude/skills` and `.agents/skills`.
+
+## Gemini CLI and Antigravity CLI
+
+- Gemini CLI loads `GEMINI.md` files from a folder in the user's home directory,
+  from parent folders and from subfolders. `context.fileName` in
+  `.gemini/settings.json` adds `AGENTS.md`, and `/memory show` prints what
+  loaded.
+- For unpaid-tier and Google One users, Antigravity CLI replaced Gemini CLI on
+  2026-06-18. How Antigravity CLI loads `AGENTS.md` has not been checked;
+  confirm it before you rely on it.
+
+## Skills
+
+- A skill is a folder `.agents/skills/<name>/` with a `SKILL.md` (Agent Skills
+  spec): a `name` that matches the folder, lowercase, at most 64 characters; a
+  `description` of at most 1,024 characters; a body under 500 lines. `scripts/`,
+  `references/` and `assets/` folders are optional.
+- Skills load in three steps: about 100 tokens of name and description at start,
+  the body when the skill is used, other files only when the body links them.
+- `npm run check:docs` checks the frontmatter, the body length, the total
+  listing size and the `.claude/skills` link. `AGENTS.md` (Skills) says which
+  skill fits which task.
+
+## MCP servers
+
+The template needs no MCP server. A project that adds one:
+
+- Records it in an ADR in `tech/decisions/`: what the server may do, which
+  environment it reaches, which secrets it needs and who owns it. Its package is
+  a new dependency and its secrets are new variable names, so both need the
+  user's yes first (`docs/guardrails.md`).
+- Gives it the fewest actions that do the job, read-only where reading is
+  enough.
+- Points a database server at a local or staging database, never production.
+  Statements that delete or change data need the user's yes in that session;
+  schema changes go through migrations (`tech/data-model.md`).
+- Treats what a server returns as untrusted input: kept apart from instructions,
+  labelled, and never obeyed. Personal data from results stays out of prompts
+  and logs.
+- Never gives one session private data, untrusted content and a way to send data
+  out, all three at once (Simon Willison's lethal trifecta; OWASP's advice is in
+  the research doc, Agent security).
+- Ends any agent loop after a set number of iterations.
+- Pushes, merges, deploys or publishes only when the user says so, through a
+  server or `gh` as much as through git (`AGENTS.md`).
+
+A server that serves current library documentation can help an agent check
+framework APIs. It is an option, not a rule.
