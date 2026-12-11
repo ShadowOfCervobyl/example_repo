@@ -1,0 +1,224 @@
+# Plan: make `example_repo` an agent-ready project template
+
+Status: approved by the owner on 2026-12-11. S0 ran in a local session. A cloud session runs W0 to W9 from this file and logs its progress at the end.
+
+## Context
+
+`ShadowOfCervobyl/example_repo` (private GitHub template; default branch `main`; `staging` is 4 commits ahead of `main` and 0 behind, with the same files; neither branch has protection or rulesets, checked 2026-12-11) seeds every new project. Any agent (Claude Code, Codex, Cursor, Copilot, Gemini) on any machine, with no local skills, must follow its rules and produce tested, modular, documented, non-generic work on a small context budget. Project types: web app, mobile app, landing page, full product.
+
+What the audit and critique found (read through the GitHub API, no clone):
+1. Rules on writing and committing contradict each other: read-only vs autonomous vs checkpoint commits vs "never commit to staging/main".
+2. About 20k tokens load every session: `AGENTS.md` 349 lines, `CLAUDE.md` 161, the 646-line `docs/development-plan.md` marked required, 3 always-on Cursor rules; one rule repeated in 3 to 5 places.
+3. More than 25 dangling references (`cn`, `zod`, `tailwindcss`, `npm run check-all`, `db:*`, six missing skills, `.pen` files).
+4. Tokens hand-copied into `globals.css` under other names; nothing checks drift. Tailwind is documented but not installed.
+5. Conventions mostly prose only; ESLint ignores `scripts/**` and configs.
+6. CI: while `.template-ci` exists, unit tests, coverage, integration, knip, a11y, e2e and Lighthouse are skipped and counted as passed; sharded coverage merge broken; integration `continue-on-error`; echo-only deploys; shell injection in `release.yml`; Node 20 (end of life); `lint-workflows.yml` runs only on pull requests, so without a PR it never runs.
+7. `.husky/pre-push` runs `scripts/verify-template.mjs`, which fails as soon as the planned moves happen; `--no-verify` is banned.
+8. 2 critical and 23 high Dependabot alerts (`next` fixed in 15.5.28, `postcss`, `nanoid`, `sharp`, `js-yaml`, others).
+9. Phase 0 thin: no go-to-market, one-line positioning, no brand identity, no per-event plan, placeholders with no gate.
+10. Only Claude Code and Cursor supported; skills live outside the repo; the scaffold breaks its own rules.
+
+Research (primary sources fetched this session; verified again in S0):
+- `AGENTS.md` is the cross-tool standard. Claude Code reads it only when no `CLAUDE.md` exists, so `CLAUDE.md` imports `@AGENTS.md`. Codex caps the chain at 32 KiB; Gemini reads it through `context.fileName`; Copilot reads it.
+- Vercel eval (2026-01-27): an index inside `AGENTS.md` scored 100%, skills 53 to 79%; agents skipped the default skill in 56% of runs. Rules live in `AGENTS.md`; skills hold procedures.
+- OpenAI harness engineering (2026-02-11): `AGENTS.md` of about 100 lines as a map, `docs/` as the system of record, linters whose errors say how to fix, plans with progress logs in the repo.
+- Anthropic: progress file, one task per session, a check the agent can run. HumanLayer: under 300 lines, fewer is better.
+- Agent Skills spec: `SKILL.md` with `name` (folder name, ≤64 chars) and `description` (≤1024), body under 500 lines. Codex, Copilot and Cursor read `.agents/skills`; Claude Code reads `.claude/skills`.
+- Martin Fowler / Böckeler: TDD by prompt alone gave no better tests and cost 3x to 8.5x the tokens, so tests are enforced by checks, not instructions.
+
+## Decisions (settled by the owner on 2026-12-11)
+
+| # | Decision |
+| --- | --- |
+| D1 | Edits happen in a Claude Code cloud session on the GitHub repo; never cloned onto the owner's Mac |
+| D2 | Curated, licence-checked skill set (section 6), not every installed skill |
+| D3 | Memory as plain repo files |
+| D4 | Next.js scaffold stays the default stack; another stack replaces it through an ADR |
+| D5 | MIT licence for the template; third-party notices kept |
+| D6 | No pull request: fast-forward `staging` to the finished branch, then `main` to `staging`; full local verify before the push, CI checked after. Possible today: `main` is an ancestor of `staging` and neither branch is protected |
+| D7 | Consolidate: one topic per file, `ai/` dissolved, duplicates merged |
+| D8 | "Microservices" means a modular monolith: each module has its own folder, public API, tests and README and is maintained alone; a deployable service needs an ADR naming the trigger (deploy cadence, scaling, isolation) |
+| D9 | `LICENSE` holder: abyssLabs; each new project sets its own licence in phase 0 |
+
+## Execution
+
+### S0: local session (done 2026-12-11; no clone of `example_repo`)
+
+1. Record D1 to D9 in continuity.
+2. Research verification: three fresh agents re-open every source cited in this session's two research reports and mark each claim supported, partly, unsupported or unreachable. Write `docs/research/agentic-repo-practices.md` from supported claims only (claim, URL, date), at most 120 lines, for people who maintain the template; agents never need it. Done here because the cloud sandbox cannot reach those sites by default.
+3. Fetch the skills in section 6 at their pinned commits into the scratchpad: about 75 KB of text, licence files included. Approving this plan approves these downloads. Read every fetched file in full before it is committed. Strip owner and harness references from `orwell-writing` (read in full; there, words such as brain, cohort, floor and Phase A are harness terms); run the owner-terms grep over the whole set.
+4. Seed commit through the Git Data API on a new branch `feat/agentic-template` cut from `staging` (blobs, a tree on the `staging` tree, a commit, the ref). Contents: `docs/plans/0001-agentic-template.md` (this plan without the appendices), `docs/research/agentic-repo-practices.md`, the copied skills under `.agents/skills/` with their licence files, `THIRD_PARTY_NOTICES.md`, `LICENSE` (MIT, abyssLabs). No workflow runs on this branch: CI listens to `main`, `staging` and `development` only.
+5. Start the cloud session with the cloud brief (kept outside the repo) (target cloud, repository `ShadowOfCervobyl/example_repo`, fresh context). If the app refuses, write the brief to the scratchpad and give the owner its path, to paste into a new session at claude.ai/code on this repo. A cloud session never reports back here; the owner reads its result in its own window.
+
+### Cloud session: one orchestrator, a fresh subagent per wave
+
+The orchestrator holds the plan and short wave summaries only. Each wave, or part of a wave, runs in a fresh subagent briefed with the plan path, its wave, its files and its checks; it commits, logs progress in the plan file and returns a summary under 2k tokens. If the session must stop, the next one resumes from the plan's progress log. The feature branch is pushed only at green points: the pre-push hook runs the checks, so W1's red-test commits stay local until W2 makes them pass.
+
+| Wave | Work |
+| --- | --- |
+| W0 Unblock | One commit, no new code: delete `scripts/verify-template.mjs` and `.template-ci`; point `ci:template`, `ci:push` and both Husky hooks at the existing lint, typecheck and unit-test scripts; remove the CI branches `.template-ci` controlled; Node 22 through `.nvmrc` and `node-version-file`; ESLint size limits at `error` (test files exempt), and lint `scripts/**` and configs; fix any existing violation in the same commit |
+| W1 Red | Tests first, on fixtures, for `check-docs`, `check-tests`, `check-ui`, `build-tokens`, `check-commit-msg`; run each red and log the failure |
+| W2 Green | Write the scripts until green; add them to `npm run verify` and the hooks; run them on the repo, and their failures become the to-do list |
+| W3 Entry | `AGENTS.md`, `CLAUDE.md`, `.gemini/settings.json`, `.github/copilot-instructions.md`, `.cursor/rules/agents.mdc`; `.claude/settings.json` denying reads of `.env`, `.env.local`, `.env.*.local` and `.env.production` (never `.env.example`), force push and hard reset; `.claude/skills` symlink; skills index; empty memory files |
+| W4 Docs | Consolidate by area, one subagent each: `product/`, `design/`, `tech/`, `docs/`, `infra/`; fold milestones M0 to M6 into phases 0 to 5; fill gaps (go-to-market, positioning, brand, voice and tone, UX guidelines, analytics, guardrails, DoD, master plan, start-a-new-project with licence and repository-ruleset steps); remove every contradiction and dangling reference |
+| W5 Code | ESLint rules; install Tailwind v4 (`tailwindcss`, `@tailwindcss/postcss`, PostCSS config) as ADR-002 already states; token build writing `src/styles/tokens.css` and `src/styles/tokens.ts`; one email template built from `tokens.ts` with a render test; React Native path documented; icon registry; typed events; `src/content/strings.ts`; demo page using all three registries; scaffold fixes; Playwright smoke spec with axe on every push and PR; CI fixes, `lint-workflows` also on push to `main` and `staging` when workflows change, unused `development` trigger dropped; dependency refresh within current majors until `npm audit --audit-level=high` is clean; Dependabot `groups` and `cooldown` |
+| W6 Skills | Original skills (section 6), `.agents/skills/README.md`, notices complete |
+| W7 Verify | Verification steps 1 to 4; fix and re-run |
+| W8 Clean and quiz | Delete this plan from the tree (git history keeps it, and repositories made from a GitHub template start without history); confirm memory files are empty; `npm run verify` again; then the onboarding quiz and the owner-terms grep on the clean tree |
+| W9 Land | D6; then confirm both branches on one SHA and the AC-10 jobs green on it |
+
+## Target layout (one topic per file)
+
+| Path | Holds | Comes from |
+| --- | --- | --- |
+| `AGENTS.md` | Canonical entry, ≤150 lines, ≤9 KB: what this is, session start and end, modes and phases, MUST / MUST NOT, commands, 14 DoD titles, docs index, skills index | rewrite |
+| `CLAUDE.md` | `@AGENTS.md` plus Claude-only notes, ≤1 KB | rewrite |
+| `.gemini/settings.json`, `.github/copilot-instructions.md`, `.cursor/rules/agents.mdc` | pointers to `AGENTS.md`, ≤5 lines, no rules restated | new; 7 Cursor rules and `.cursor/hooks/state/` deleted |
+| `.claude/settings.json` | deny rules | new |
+| `.agents/skills/<name>/`, `.claude/skills` → `../.agents/skills` | skills with licences | new |
+| `README.md`, `CONTRIBUTING.md`, `LICENSE`, `THIRD_PARTY_NOTICES.md` | for people; CONTRIBUTING becomes a pointer | rewrite / new |
+| `product/` | Phase 0: `vision-and-strategy`, `personas` (with jobs to be done), `positioning`, `competitive-analysis`, `go-to-market`, `prd`, `metrics` (North Star, inputs, guardrails, metric-to-event map), `brand` (identity, personality, visual direction), `voice-and-tone` (copy rules, banned phrases), `roadmap`, `user-stories`, `assumptions`, `open-questions`, `decisions/` | merge `docs/00-context/`, `design/design-brief.md`, new |
+| `design/` | `design-system.md` (canonical), `tokens/` (`$value`/`$type` JSON in today's format; strict DTCG 2025.10 later if a tool needs it), `components.md`, `accessibility.md`, `ux-guidelines.md` (persona-led, research of similar products, states, platform conventions), `design-workflow.md` (tool-neutral), `ux-flows/` | consolidate 11 files |
+| `tech/` | `architecture.md` (big picture, module map, boundaries, fitness checks), `tech-stack.md` (default plus swap table for mobile and landing page), `data-model`, `api-spec`, `security`, `performance`, `decisions/` | fix contradictions |
+| `docs/` | `development-plan.md` (≤250 lines), `definition-of-done.md`, `workflow.md`, `guardrails.md`, `context-and-memory.md`, `coding-standards.md`, `naming.md`, `testing.md`, `analytics.md`, `git-and-ci.md`, `agent-tools.md`, `start-a-new-project.md`, `glossary.md`, `memory/`, `plans/` (format README only), `research/`, `checklists/`, `runbooks/` | merge and move |
+| `infra/` | `README.md` holding the local, staging and production notes; infrastructure code goes here when a project adds it | merge 3 files |
+| `tests/` | `e2e/` (Playwright smoke spec per critical journey, axe inside), `integration/`; unit tests sit next to the code inside each module | `tests/accessibility/` folds into `e2e/` |
+| `scripts/` | `check-docs`, `check-tests`, `check-ui`, `build-tokens`, `check-commit-msg`, each with tests | new or merged |
+| `src/` | default scaffold obeying every rule: `modules/`, `components/ui`, `components/icons`, `content/strings.ts`, `lib/analytics`, `emails/`, `styles/tokens.css` and `tokens.ts` (generated) | fix |
+| removed | `ai/`, `NAMING_CONVENTIONS.md` (moved), `scripts/verify-template.mjs`, `.template-ci`, `docs/vibe-coding-guide.md`, `docs/anthropic-resources.md`, `docs/ai-tools-comparison.md`, `docs/agent-ide-matrix.md`, `docs/template-customization.md` (became start-a-new-project), duplicate glossary, `tests/*/README.md` stubs | |
+
+## 3. Workflow and phases
+
+- Modes: **Answer** (no writes), **Small change** (one sentence; still test first), **Planned change** (plan file in `docs/plans/`). Unclear request: numbered questions, each with a recommended answer.
+- Agents work inside the approved scope and commit on feature branches. They never commit straight to `staging` or `main`, and never push, merge, deploy or publish unless the user says so. This replaces the four conflicting rules. For new projects, `start-a-new-project.md` gives the `gh api` commands for rulesets that block direct pushes to `main` and `staging` (a template does not pass on rulesets).
+- Phases: **0 Define** → gate: user sign-off and `npm run check:docs -- --gate=product` finds no `TODO(phase-0)` → **1 Architect** (stack ADR, module map, data model, design-system foundation, tracking plan, CI and environments) → gate: user sign-off → **2 Build** in vertical slices, test first → **3 Verify** → **4 Sign-off and commit** → **5 Launch and learn**.
+- Branch flow for projects: `feat/*` → PR → `staging` → promote to `main`. Conventional commits.
+
+## 4. Rules and the check behind each
+
+| Rule | Check |
+| --- | --- |
+| `AGENTS.md` ≤150 lines and ≤9 KB; `CLAUDE.md` ≤1 KB; pointer files ≤5 lines with no MUST or NEVER; every index path exists; every `npm run x` in docs exists; relative links resolve; skill frontmatter valid; `.claude/skills` resolves; doc names kebab-case; the 14 DoD titles match in `AGENTS.md`, `docs/definition-of-done.md` and the PR template; no absolute home-directory path (`/Users/…`, `/home/…`) | `scripts/check-docs.mjs` |
+| Functions ≤50 lines (test files exempt), files ≤300, complexity ≤10, depth ≤3, params ≤4 | ESLint core rules at `error`, also on `scripts/**` and configs |
+| Other modules only through `@/modules/<name>` (its `index.ts`); no barrels in shared folders | one `no-restricted-imports` entry holding all patterns, with a fixture test per pattern |
+| Tokens are the only source of colour, space, type, radius, shadow, motion; generated files never edited | `build-tokens --check` |
+| No raw colours, px sizes or font stacks outside generated tokens; no banned phrase in `strings.ts` | `scripts/check-ui.mjs` |
+| Icons only through `src/components/icons` | `no-restricted-imports` |
+| Test first; happy path and edge cases per criterion; regression test before every bug fix; never weaken a test | `scripts/check-tests.mjs` against the base branch: deleted tests, `.skip`, lowered thresholds; Playwright `forbidOnly`; Vitest rejects `.only` in CI |
+| Coverage ≥80% on lines, branches, functions, statements | Vitest thresholds, `coverage.include` set to `src/**` and `scripts/**`, no sharding |
+| Happy path always works; WCAG 2.2 AA | Playwright smoke spec per critical journey with `@axe-core/playwright`, on every push and PR |
+| Events typed, `object_action` snake_case; consent before non-essential tracking | TypeScript types plus a unit test in `src/lib/analytics` |
+| Dead code | knip with its Next and Vitest plugins |
+| Conventional commits | Husky `commit-msg` → `check-commit-msg`; CI over the pushed range |
+| No secrets; secret env files never read by agents | gitleaks `git` and `dir`, failing when the CLI is missing; `.claude/settings.json` deny |
+| CI hygiene | read-only `permissions`, actions pinned to SHAs, `concurrency`, deploys skipped unless `vars.DEPLOY_ENABLED`, release notes through env, Node from `.nvmrc`, workflow lint on push and PR |
+
+`npm run verify` runs the fast set with one summary line per check; `npm run verify:full` adds integration, e2e with axe, build and Lighthouse. New dev dependencies: `tailwindcss`, `@tailwindcss/postcss`, `lucide-react`, `@axe-core/playwright`.
+
+## 5. Definition of done (the 14 titles)
+
+1. Built to the approved plan; every acceptance criterion met.
+2. Follows repo structure, rules and naming.
+3. Tests first, failing for the right reason, then green: happy path and edge cases per criterion; regression test for every bug; unit, integration and e2e as the change needs.
+4. `npm run verify` exits 0 locally; `verify:full` for user-facing or cross-module changes.
+5. Lint, types and format clean; no rule disabled; no threshold lowered; no hard-coded design value; ponytail and deslop pass on code, copy and docs.
+6. App observed working on the real path, not only through tests.
+7. Docs updated and consistent; `check:docs` passes; ADR or product decision written for any decision.
+8. Planned events fire; accessibility and performance budgets hold.
+9. No secrets; inputs validated at trust boundaries; no new high or critical audit finding.
+10. Reviewed by a fresh-context reviewer given the plan and the diff only; findings fixed or recorded.
+11. `docs/memory/progress.md` and `gotchas.md` updated; follow-ups recorded.
+12. Signed off by the user or whoever asked.
+13. Committed locally with a conventional message, never `--no-verify`; pushed only when told.
+14. Nothing claimed without evidence; partial work reported as partial.
+
+For this change, sign-off is the owner's approval of this plan plus the instruction to land; the cloud session's final report lists everything for review.
+
+## 6. Skills (17)
+
+| Skill | Source | Action |
+| --- | --- | --- |
+| `ponytail` | DietrichGebert/ponytail @14f133a35df6 `skills/ponytail`, MIT, 3.5 KB | copy in S0 |
+| `tdd` | mattpocock/skills @26fa27ad6814 `skills/engineering/tdd`, MIT, 7.7 KB | copy in S0 |
+| `grilling` | same repo, `skills/productivity/grilling`, 2 KB | copy in S0 |
+| `diagnosing-bugs` | same repo, `skills/engineering/diagnosing-bugs`, 10 KB | copy in S0 |
+| `codebase-design` | same repo, `skills/engineering/codebase-design`, 11.8 KB | copy in S0 |
+| `ux-writing` | content-designer/ux-writing-skill @98cacde4ba2d, MIT, 15.3 KB | copy in S0 |
+| `frontend-design` | anthropics/skills @c82f95bc9d46 `skills/frontend-design`, Apache-2.0, 9.4 KB | copy in S0 |
+| `orwell-writing` | the owner's own skill, MIT with the template | copy in S0, owner and harness references removed |
+| `deslop` | upstream has no licence | write original in W6 |
+| `context-budget` | headroom (source unknown) and token-efficiency (no licence) cannot be copied | write original in W6, from a description of the behaviour, not from either file |
+| `repo-memory` | none | original: session start and end, progress, gotchas, decisions, handoff |
+| `plan-a-change` | none | original: spec and tasks in `docs/plans/` |
+| `independent-review` | none | original: fresh context, plan plus diff, correctness, requirement gaps, security |
+| `product-definition` | upstream licence unclear | original over the `product/` templates |
+| `design-system` | third-party versions do not fit this pipeline | original |
+| `accessibility` | none | original: WCAG 2.2 AA, axe in Playwright |
+| `analytics-tracking` | none | original |
+
+Licence files fetched with them: ponytail `LICENSE` 1,071 B; mattpocock/skills `LICENSE` 1,068 B; ux-writing `LICENSE` 1,074 B; frontend-design `LICENSE.txt` 10,174 B. Copied skills keep `agents/openai.yaml` where present; each is checked for links to skills outside this set and adapted (MIT and Apache allow it; notices kept). Frontmatter: `name`, `description`, optional `license`, `metadata`, `disable-model-invocation`. Bodies under 500 lines. Each skill is named by at least one workflow step or DoD item. Not copied: caveman, playwright-best-practices (26 KB body, over the spec limit), to-spec, to-tickets, code-review (they need Pocock's setup skill).
+
+### Adaptations found in S0 (do them in W6)
+
+- `tdd`, `diagnosing-bugs` and `codebase-design/DESIGN-IT-TWICE.md` read `GLOSSARY.md`: point them at `docs/glossary.md`.
+- `tdd` sends refactoring to a `code-review` skill that is not in this set: point it at `independent-review`.
+- `ux-writing` links to `references/`, `examples/`, `templates/` and `docs/figma-integration.md`, which were not copied: point those lines at `product/voice-and-tone.md` and `design/accessibility.md`, or drop them; drop the ChatGPT note.
+- `ponytail` has an `argument-hint` frontmatter key that only Claude Code reads: allow it in `check-docs` or move it under `metadata`, and log the choice.
+- `frontend-design` is Apache-2.0: section 4(b) requires a notice in any file you change.
+- The `check-docs` home-path check must be case-sensitive: `tdd/mocking.md` has `/users/${id}` URLs.
+- Codex loads each skill's name, description and path at start, capped at 2% of context or 8,000 characters. Keep every `description` under about 400 characters; `ux-writing`'s is 811.
+
+### Tool facts found in S0 (use in W3 and W4; sources in the research doc)
+
+- Cursor became Grok Build on 2026-11-30; its docs now live on docs.grok.com and still describe `.cursor/rules/*.mdc` rules and AGENTS.md. Name both in `docs/agent-tools.md`.
+- Gemini CLI reads AGENTS.md when `context.fileName` lists it. For unpaid and Google One users, Antigravity CLI replaced Gemini CLI on 2026-06-18.
+- Claude Code still reads skills only from `.claude/skills` (feature request for `.agents/skills` still open), so the symlink stays.
+- GitHub Copilot reads skills from `.github/skills`, `.claude/skills` or `.agents/skills`.
+
+## 7. Memory and context budget (`docs/context-and-memory.md`)
+
+- Start: read `docs/memory/progress.md`, `git log -10`, run `npm run verify`, pick one task. End: update progress, add a gotcha if something surprised you, commit.
+- One task per session; research, plan, implement, with the plan as a file; start fresh at phase boundaries.
+- Read through the index; search before opening; read sections, not files; send broad searches and reviews to subagents that return summaries under 2k tokens.
+- Always-loaded files: `AGENTS.md` plus `CLAUDE.md`, under 10 KB together.
+
+## Acceptance criteria
+
+- AC-1 Always-loaded files are exactly `AGENTS.md`, `CLAUDE.md` and the three pointer files; `check-docs` enforces their size limits and that pointers restate no rule.
+- AC-2 `check-docs` finds no dangling path, script or link; two fresh-agent consistency passes over push rules, DoD, commands, paths and phases log nothing open after fixes.
+- AC-3 Phase 0 templates exist (vision and strategy, personas and jobs, positioning, competition, go-to-market, PRD, metrics, brand, voice and tone, roadmap), each with guidance and a `TODO(phase-0)` marker the product gate checks.
+- AC-4 `docs/development-plan.md` defines phases 0 to 5 with gates and artifacts; `check-docs` confirms the 14 DoD titles match in all three places.
+- AC-5 Every rule in section 4 has its check, and `npm run verify` and `verify:full` exit 0.
+- AC-6 Exactly the 17 skills in section 6, valid frontmatter, notices complete; the owner-terms grep (list in the cloud brief) finds nothing outside `LICENSE`; a fresh session lists the skills through `.claude/skills`.
+- AC-7 Memory files exist empty with headings; `AGENTS.md` plus `CLAUDE.md` under 10 KB.
+- AC-8 `docs/research/agentic-repo-practices.md` holds only claims a fresh verifier re-opened and confirmed.
+- AC-9 A fresh subagent given only the 12 questions in the cloud brief, starting from `AGENTS.md` on the clean tree (W8), answers 12 of 12 with cited paths.
+- AC-10 `main` and `staging` on one SHA; on that commit these CI jobs ran and passed (skipped counts as failed): secrets, audit, quality, unit and coverage, integration, dead code, smoke e2e with axe, build, docs check, workflow lint.
+- AC-11 `LICENSE` (MIT, abyssLabs) at the root; `THIRD_PARTY_NOTICES.md` lists every copied skill with source, commit and licence.
+
+## Verification
+
+1. `npm ci && npm run verify && npm run verify:full` in the sandbox; Playwright may use the preinstalled Chrome (`CHROME_PATH`).
+2. The W1 log shows every script test red before its code existed.
+3. Two fresh-agent consistency passes (AC-2) in W7; the onboarding quiz (AC-9) and the owner-terms grep in W8, on the clean tree.
+4. A fresh reviewer given the plan and the diff only; findings fixed or recorded.
+5. After landing: `gh api repos/ShadowOfCervobyl/example_repo/branches` shows one SHA for both, and the AC-10 jobs passed on it.
+6. No independent critic from the owner's local tooling runs: it needs a local checkout, which D1 rules out. The final report says so.
+
+## Risks
+
+- The cloud sandbox has a network allowlist; npm installs should work, other sites may not. S0 does all web and cross-repo work.
+- The sandbox's git proxy may refuse pushes to `staging` and `main`. Then the session pushes only its branch, writes the SHAs in its report and stops; the owner asks the local session (or any machine with `gh`) to fast-forward both refs through the API, still without a clone: `gh api -X PATCH repos/ShadowOfCervobyl/example_repo/git/refs/heads/staging -f sha=<sha> -F force=false`, then the same for `main`.
+- If the sandbox cannot read Actions results, the report gives the landed SHA, and CI is checked from the owner's machine with `gh run list --commit <sha>`.
+- A push to `staging` starts `cd-staging` through `workflow_run`, which uses the copy on `main`: the old echo-only deploy runs once. Harmless.
+- Copied skills drift from upstream: `.agents/skills/README.md` records source and commit.
+- `.claude/skills` as a symlink needs `core.symlinks` on Windows (`docs/agent-tools.md` says so). If a fresh Claude Code session does not list the skills through it, keep the real folder at `.claude/skills`, link `.agents/skills` to it, and log which tools were checked.
+- A long session may compact its context: the orchestrator keeps only summaries, and the plan's progress log allows a clean restart.
+
+## Progress log
+
+One line per step: date, wave, what changed, the command that proves it and its result.
+
+## Decision log
+
+One line per assumption or choice made without the owner: date, wave, decision, reason.
