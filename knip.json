@@ -1,7 +1,7 @@
 {
   "$schema": "https://unpkg.com/knip@5/schema.json",
   "entry": ["src/**/*.{ts,tsx}"],
-  "project": ["**/*.{ts,tsx,js,mjs}"],
+  "project": ["**/*.{ts,tsx,js,mjs}", "!.claude/**"],
   "ignore": ["tests/**", ".next/**", "coverage/**", "scripts/**"],
   "ignoreDependencies": ["@testing-library/react", "postcss"]
 }
