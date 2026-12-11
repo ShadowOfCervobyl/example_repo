@@ -126,7 +126,7 @@
 
 - [ ] `tech/tech-stack.md` reflects all production dependencies
 - [ ] `tech/architecture.md` reflects any infrastructure changes
-- [ ] `docs/README.md` canonical topic table is current
+- [ ] The docs index in `AGENTS.md` names every doc, and nothing else
 - [ ] `CLAUDE.md` reflects current stack and commands
 - [ ] `ai/context/codebase-map.md` is current
 - [ ] All ADRs written for decisions made during this release
