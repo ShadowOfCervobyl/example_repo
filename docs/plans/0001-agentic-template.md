@@ -607,6 +607,48 @@ result.
   check:ui 83 unchanged, all in `src/`); lint, typecheck, format:check,
   test:coverage, check:tests, tokens:check, deadcode and gitleaks pass; both
   privacy greps -> no output; AGENTS.md unchanged
+- 2026-12-11 | W4 | Tech: renamed with `git mv`
+  `tech/decisions/ADR-000-template.md` -> `adr-000-template.md`,
+  `ADR-001-framework-choice.md` -> `adr-001-framework-choice.md`,
+  `ADR-002-styling-approach.md` -> `adr-002-styling-approach.md` and
+  `design/search-discovery.md` -> `tech/seo.md`; fixed every path that named
+  them, with path-only edits in 8 files of other areas; ADR-001 points at
+  `docs/coding-standards.md` instead of `.cursor/rules` | check-docs 123 -> 119:
+  3 naming findings, the ADR-001 `.cursor` path and the AGENTS.md `tech/seo.md`
+  path gone, 1 forward reference added; `git grep -n 'ADR-0'` -> no file path
+  left in the old form except the check-docs test fixture
+- 2026-12-11 | W4 | Tech: R9: `.gitignore` ignores `.env`, `.env.local`,
+  `.env.*.local`, `.env.production` and `.env.staging`; the deny list in
+  `.claude/settings.json` adds `Read(.env.staging)`; the AGENTS.md MUST NOT line
+  names all five | `git check-ignore -v` -> the seven names tried are ignored,
+  `.env.example` is not; the settings file parses; AGENTS.md 145 lines, 7,457 B
+- 2026-12-11 | W4 | Tech: rewrote `tech/architecture.md` (modular monolith,
+  folders, modules, module map, boundaries with their checks, services, errors),
+  `tech/tech-stack.md` (installed, chosen in phase 1, swap table, mobile path,
+  adding a package) and the three ADRs | check-docs 119 -> 134: 2 old stack
+  findings gone, 17 forward references added
+- 2026-12-11 | W4 | Tech: rewrote `tech/security.md` and `tech/performance.md`;
+  the incident runbook points at the renamed section | check-docs 134 -> 136:
+  both `ci:push` findings gone, 4 forward references added
+- 2026-12-11 | W4 | Tech: `tech/data-model.md` and `tech/api-spec.md` became
+  phase-1 templates | check-docs 136 -> 135: `src/lib/db/schema.ts` and three
+  `db:*` findings gone, 3 forward references added
+- 2026-12-11 | W4 | Tech: tightened `tech/seo.md` (186 -> 95 lines) | check-docs
+  135, the `design/design-system-central.md` finding replaced by 1 forward
+  reference
+- 2026-12-11 | W4 | Tech: merged `infra/environments/` into `infra/README.md`
+  and deleted the folder; `tests/integration/README.md` points at it |
+  check-docs 135 -> 130: the 6 findings in `infra/environments/` gone, 1 forward
+  reference added; `git grep infra/environments` -> no output
+- 2026-12-11 | W4 | Tech: named each folder once in the stack tables |
+  check-docs 130 -> 126
+- 2026-12-11 | W4 | Tech: final checks | `npm run verify` -> exit 1,
+  `verify: 2 of 10 checks failed: check:docs, check:ui` (check:docs 126, of
+  which 23 in `tech/` and `infra/`, all forward references; check:ui 83
+  unchanged, all in `src/`); lint, typecheck, format:check, test:coverage,
+  check:tests, tokens:check, deadcode and gitleaks pass; `npm run lint` and
+  `npm run format:check` exit 0; both privacy greps -> no output; AGENTS.md 145
+  lines, 7,457 B; CLAUDE.md unchanged
 
 ## Decision log
 
@@ -1039,3 +1081,77 @@ reason.
   `docs/ai-tools-comparison.md`, the `ai/context/codebase-map.md` tree); left
   `design/search-discovery.md:182` to tech | product-agent precedent; that file
   is tech's and becomes `tech/seo.md`
+- 2026-12-11 | W4 | Tech: R9 (orchestrator ruling) applied: the secret env files
+  are `.env`, `.env.local`, `.env.*.local`, `.env.production` and
+  `.env.staging`; `.gitignore`, the `.claude/settings.json` deny list and the
+  AGENTS.md rule cover that set, and `tech/security.md` states it once, with
+  `.env.example` as the only committed env file and the place agents read
+  variable names; the three specific `.local` lines in `.gitignore` folded into
+  `.env.*.local` | one set everywhere; a `.env.*` pattern would also hide
+  `.env.example`
+- 2026-12-11 | W4 | Tech: performance budgets are Google's "good" values:
+  Lighthouse with default mobile settings on the production build, LCP <= 2.5 s,
+  CLS <= 0.1, TBT <= 200 ms, JavaScript <= 150 KB compressed per page; field p75
+  LCP <= 2.5 s, INP <= 200 ms, CLS <= 0.1; the old 80 KB and score targets are
+  dropped | the old targets were warn-only and unmeasured; W5b makes these
+  errors in `.lighthouserc.json` inside `verify:full`
+- 2026-12-11 | W4 | Tech: the ADR template has the product decision template's
+  shape (status, date, decided by, context, decision, options table,
+  consequences); a changed decision gets a new ADR that supersedes the old one;
+  ADR-001 and ADR-002 keep their 2026-03-15 date, marked revised 2026-12-11 |
+  one record format; git dates the originals
+- 2026-12-11 | W4 | Tech: PostgreSQL, Vercel, Neon, Auth.js, Drizzle and Zod are
+  not the default: database and ORM, auth, hosting, monitoring, analytics
+  provider, email sender, validation library, component kit and dark mode are
+  phase-1 rows in `tech/tech-stack.md`; its Installed table already lists
+  Tailwind 4, `@tailwindcss/postcss`, `lucide-react` and `@axe-core/playwright`
+  | no ADR chose those services (W3 item 37); the plan's W5 row installs the
+  four packages
+- 2026-12-11 | W4 | Tech: `tech/data-model.md` and `tech/api-spec.md` are
+  templates; the Auth.js and Drizzle tables and the users endpoints are gone;
+  the response envelope and pagination stay, matching
+  `src/types/shared.types.ts`; database naming lives only in `docs/naming.md` |
+  the old content described packages that were never installed, and its index
+  naming disagreed with `NAMING_CONVENTIONS.md`
+- 2026-12-11 | W4 | Tech: `tech/security.md` drops the OWASP and CWE tables, the
+  security system prompt with its unsourced 47-56% figure, the SAST tool table
+  and the manual RLS protocol; it keeps checkable rules (trust boundaries, the
+  two-user integration test, headers, webhooks, logging, audit, Dependabot) and
+  the review question from W3 item 35 | rules an agent can apply and prove;
+  `docs/development-plan.md` section 6 still cites the prompt (handed to
+  docs-process)
+- 2026-12-11 | W4 | Tech: middleware is not the access check: every route
+  handler, server action and module function checks the session and the record's
+  owner; client components get server actions as props, so client code never
+  imports another module | middleware checks alone can be bypassed and server
+  actions are public endpoints; importing a module's `index.ts` into client code
+  would pull its server code into the bundle
+- 2026-12-11 | W4 | Tech: `tech/seo.md` drops `SearchAction`, `HowTo`, the Core
+  Web Vitals numbers (kept only in `tech/performance.md`) and the PR "SEO:"
+  line; only production is indexed (`robots.ts` reads `NEXT_PUBLIC_APP_ENV`);
+  JSON-LD is the one `dangerouslySetInnerHTML` use without a sanitiser, with `<`
+  escaped | Google retired the sitelinks search box and HowTo results; one home
+  per number; the PR template has no SEO line
+- 2026-12-11 | W4 | Tech: production deploys from a version tag (release
+  workflow, then `cd-production.yml`) or by a manual run, which is also the
+  rollback; staging deploys after CI passes on a push to `staging`;
+  `infra/README.md` and `tech/security.md` describe W5c's end state (deploys
+  only with `DEPLOY_ENABLED` set to `true`, Dependabot cooldown) | that is what
+  the workflows do; `infra/environments/production.md` said merge to `main`
+  deploys; the plan's CI hygiene and W5 rows
+- 2026-12-11 | W4 | Tech: `infra/README.md` does not name `scripts/setup.sh` |
+  it checks for Node 20; whether it stays is docs-process's call
+- 2026-12-11 | W4 | Tech: forward references kept in `tech/` and `infra/`:
+  `docs/coding-standards.md` (4), `docs/naming.md`, `docs/testing.md`,
+  `docs/analytics.md` (2 each; W4 docs-eng), `docs/guardrails.md` (3),
+  `docs/git-and-ci.md` (2; W4 docs-process), `src/content/strings.ts` (5),
+  `src/components/ui`, `src/components/icons`, `src/emails/` (W5a) | the plan
+  layout fixes each path; 23 check-docs findings until they exist
+- 2026-12-11 | W4 | Tech: fixed incoming references in files other areas own:
+  the renamed ADR and SEO paths in `CONTRIBUTING.md`, `README.md`,
+  `ai/context/codebase-map.md`, `docs/README.md`, `docs/development-plan.md`,
+  `docs/glossary.md`, `docs/template-customization.md` and
+  `docs/vibe-coding-guide.md`; the section name in
+  `docs/runbooks/incident-response.md`; the infra path in
+  `tests/integration/README.md` | product and design precedent; paths and
+  section names only
