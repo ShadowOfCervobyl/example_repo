@@ -649,6 +649,51 @@ result.
   check:tests, tokens:check, deadcode and gitleaks pass; `npm run lint` and
   `npm run format:check` exit 0; both privacy greps -> no output; AGENTS.md 145
   lines, 7,457 B; CLAUDE.md unchanged
+- 2026-12-11 | W4 | Docs-process: renamed `docs/template-customization.md` to
+  `docs/start-a-new-project.md` (git mv) and fixed the links to it in
+  `tests/README.md`, `docs/runbooks/incident-response.md`,
+  `docs/compliance-checklist.md` (Adopter block) and `docs/agent-ide-matrix.md`
+  | `git grep -n template-customization` outside this plan -> 5 lines, all in
+  `docs/compliance-checklist.md` and `ai/context/codebase-map.md` (docs-eng)
+- 2026-12-11 | W4 | Docs-process: rewrote `docs/development-plan.md` as phases 0
+  to 5 with artifacts, steps and the gates of `AGENTS.md`; no milestone numbers,
+  `ci:*` scripts, `validate-tokens`, Zod or Core Web Vitals numbers |
+  `wc -l docs/development-plan.md` -> 177; check:docs on it -> 7 findings, all
+  forward references (docs-eng, W5a)
+- 2026-12-11 | W4 | Docs-process: added `docs/workflow.md` (modes, unclear
+  requests, change loop, branches, commits, report) and `docs/guardrails.md`
+  (approval list, registry check, stop and ask, a wrong test, blocked) |
+  check:docs -> 1 finding (forward reference to `docs/testing.md`) and 0
+- 2026-12-11 | W4 | Docs-process: added `docs/context-and-memory.md` (session
+  start and end, what to load, always-loaded files, progress, gotcha and handoff
+  formats) | check:docs -> 4 findings, all forward references (docs-eng)
+- 2026-12-11 | W4 | Docs-process: added `docs/git-and-ci.md` (hooks as built,
+  branch flow, pull requests, promotion, the AC-10 jobs, `DEPLOY_ENABLED`,
+  Dependabot, branch protection); `tests/README.md` links it instead of the old
+  CI tiers | check:docs -> 1 finding (forward reference to `docs/testing.md`)
+- 2026-12-11 | W4 | Docs-process: rewrote `docs/start-a-new-project.md`
+  (template, rulesets, Dependabot, licence, names, first round trip, phase 0);
+  deleted `scripts/setup.sh` and its row in `scripts/README.md` | the `protect`
+  function run against a stub `gh` printed valid ruleset JSON for both branches;
+  check:docs -> 0 findings; `git grep setup.sh` outside this plan -> no output
+- 2026-12-11 | W4 | Docs-process: added `docs/plans/README.md` (file name,
+  statuses, format, working a plan) | check:docs -> 0 findings
+- 2026-12-11 | W4 | Docs-process: rewrote `README.md` for people, turned
+  `CONTRIBUTING.md` into a 7-line pointer, deleted `docs/README.md`; fixed the
+  links in `.github/ISSUE_TEMPLATE/config.yml` and
+  `docs/pre-launch-checklist.md` | check:docs -> README 1 finding (forward
+  reference to `docs/agent-tools.md`), CONTRIBUTING 0
+- 2026-12-11 | W4 | Docs-process: `docs/git-and-ci.md` states the squash subject
+  as GitHub applies it (the pull request title, or the only commit's subject) |
+  GitHub REST docs, `squash_merge_commit_title` -> `PR_TITLE` or
+  `COMMIT_OR_PR_TITLE`
+- 2026-12-11 | W4 | Docs-process: final checks | `npm run verify` -> exit 1,
+  `verify: 2 of 10 checks failed: check:docs, check:ui` (check:docs 126 -> 88,
+  14 in docs-process files, all forward references to docs-eng and W5a files;
+  check:ui 83, all in `src/`); `npm run lint` and `npm run format:check` exit 0;
+  both privacy greps -> no output;
+  `git diff 1e7fe31 -- AGENTS.md docs/definition-of-done.md docs/memory docs/research`
+  -> empty
 
 ## Decision log
 
@@ -1155,3 +1200,38 @@ reason.
   `docs/runbooks/incident-response.md`; the infra path in
   `tests/integration/README.md` | product and design precedent; paths and
   section names only
+- 2026-12-11 | W4 | Docs-process: deleted `docs/README.md` | the docs index in
+  `AGENTS.md` and the map in `README.md` cover it; a third index drifts
+- 2026-12-11 | W4 | Docs-process: deleted `scripts/setup.sh` and its row in
+  `scripts/README.md` | it required Node 20, called a missing `check-all` script
+  and repeated `infra/README.md` (Local setup)
+- 2026-12-11 | W4 | Docs-process: feature pull requests are squash merged into
+  `staging`; `main` is promoted by a pull request from `staging`, merged with a
+  merge commit and tagged `v<major>.<minor>.<patch>`; production fixes go
+  through `staging`; a branch is rebased before its first push and merges
+  `staging` after | squash or rebase on promotion copies commits under new IDs,
+  so later promotions can conflict; pushed history is never rewritten
+- 2026-12-11 | W4 | Docs-process: a project's repository makes `staging` its
+  default branch | clones, pull requests and Dependabot security updates (which
+  always target the default branch) then start from `staging`; version updates
+  use `target-branch: staging` (W5c)
+- 2026-12-11 | W4 | Docs-process: one ruleset per branch (deletion,
+  non_fast_forward, pull_request; `staging` squash only, `main` merge only; no
+  required approvals; no bypass actors), then a `require CI` ruleset once CI has
+  run | a repository made from a template does not inherit rulesets; a bypass
+  list would let agents with the user's credentials push directly; private
+  repositories need GitHub Pro, Team or Enterprise Cloud for rulesets
+  (documented)
+- 2026-12-11 | W4 | Docs-process: the process docs drop the HUMAN-OWNED marker |
+  the approval list in `docs/guardrails.md` covers it;
+  `ai/mcp/cards/filesystem.md:19` still names it (docs-eng)
+- 2026-12-11 | W4 | Docs-process: a plan file is deleted after its release, and
+  progress entries are pruned at each release | docs describe what the code does
+  now; git history keeps old plans
+- 2026-12-11 | W4 | Docs-process: one shape per note: progress entry (date and
+  task, Status, Done, Evidence, Next, Open; newest first), gotcha (Where,
+  Symptom, Cause, Fix, Found), handoff (Status, Goal, State, Done, Next, Watch
+  out, Open; under 2k tokens) | the next session can scan them
+- 2026-12-11 | W4 | Docs-process: `docs/git-and-ci.md` links `AGENTS.md`
+  (Commands) for what `verify:full` runs instead of listing it | W5b decides
+  whether Lighthouse joins it
