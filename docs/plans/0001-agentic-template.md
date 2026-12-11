@@ -774,6 +774,10 @@ result.
   `.agents/skills/diagnosing-bugs/SKILL.md:35,64` and the ponytail
   `argument-hint` (W6b); coverage 98.75% statements, 95.12% branches; both
   privacy greps -> no output; `AGENTS.md` unchanged
+- 2026-12-11 | W5 | W5a: added `src/modules/feedback/README.md` (what it does,
+  public API, data, events, modules used) | `npm run check:docs` -> the same 5
+  findings, none under `src/`; `npm run verify` -> 9 of 10 pass, check:docs as
+  above
 
 ## Decision log
 
