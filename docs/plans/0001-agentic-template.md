@@ -694,6 +694,44 @@ result.
   both privacy greps -> no output;
   `git diff 1e7fe31 -- AGENTS.md docs/definition-of-done.md docs/memory docs/research`
   -> empty
+- 2026-12-11 | W4 | Docs-eng: moved `NAMING_CONVENTIONS.md` to `docs/naming.md`
+  (git mv, rewritten in the same commit, so git shows a delete and an add):
+  files with the check behind each, code, API, database (its only home), records
+  and IDs; branches, commits, events and token names linked | check:docs on it
+  -> 0 findings
+- 2026-12-11 | W4 | Docs-eng: added `docs/coding-standards.md`,
+  `docs/testing.md` and `docs/analytics.md` | a throwaway lint probe in `src/`
+  (deleted, never committed) -> `consistent-type-definitions` and
+  `ban-ts-comment` errors and a `no-console` warning; check:docs on them -> 3
+  findings, all forward references to W5a paths (`src/lib/analytics`,
+  `src/content/strings.ts`, `src/components/icons`)
+- 2026-12-11 | W4 | Docs-eng: added `docs/agent-tools.md` from the plan and the
+  research doc only, with MCP rules in place of the connector cards | check:docs
+  on it -> 0 findings; both privacy greps -> no output
+- 2026-12-11 | W4 | Docs-eng: the research doc writes .cursor/skills,
+  .github/skills and .codex/skills without backticks | `git show 5a18a90` ->
+  backticks and one Prettier rewrap only; check:docs on it 3 -> 0
+- 2026-12-11 | W4 | Docs-eng: rewrote `docs/glossary.md`: Project terms and
+  North Star kept, repository terms linked to the doc that owns each |
+  check:docs on it -> 0 findings
+- 2026-12-11 | W4 | Docs-eng: moved the pre-launch checklist to
+  `docs/checklists/pre-launch.md` in its own commit, then rewrote it to link the
+  owning docs; deleted `docs/compliance-checklist.md`; fixed
+  `product/go-to-market.md` and `docs/runbooks/incident-response.md` (`ci:pr` ->
+  `verify:full`) | `git show --stat -M 535abdb` -> one rename, 0 lines changed;
+  check:docs on the three files -> 0
+- 2026-12-11 | W4 | Docs-eng: deleted `ai/` (15 files),
+  `docs/vibe-coding-guide.md`, `docs/anthropic-resources.md`,
+  `docs/ai-tools-comparison.md` and `docs/agent-ide-matrix.md`; removed the
+  `/ai/` line from `.github/CODEOWNERS` | `git grep` for every removed name
+  outside this plan -> only `scripts/check-docs.test.mjs:559,563` (test
+  fixtures, left alone)
+- 2026-12-11 | W4 | Docs-eng: final checks | `npm run verify` -> exit 1,
+  `verify: 2 of 10 checks failed: check:docs, check:ui` (check:docs 88 -> 27: 22
+  forward references to W5a paths, 2 to W5b paths in `tests/e2e/README.md`, 3 in
+  W6 skills; check:ui 83, all in `src/`); `npm run lint` and
+  `npm run format:check` exit 0; both privacy greps -> no output; `AGENTS.md`
+  unchanged (145 lines, 7,457 B)
 
 ## Decision log
 
@@ -1235,3 +1273,56 @@ reason.
 - 2026-12-11 | W4 | Docs-process: `docs/git-and-ci.md` links `AGENTS.md`
   (Commands) for what `verify:full` runs instead of listing it | W5b decides
   whether Lighthouse joins it
+- 2026-12-11 | W4 | Docs-eng: object shapes are `interface`, and `type` is for
+  unions, intersections and aliases; W3 hand-off item 17 ("`type` over
+  `interface` unless extending") dropped | typescript-eslint's stylistic config
+  enforces `consistent-type-definitions`; the docs follow the lint
+- 2026-12-11 | W4 | Docs-eng: `'use client'` stays off layouts because a client
+  file pulls in everything it imports; the claim that it turns every child into
+  a client component (W3 item 16) is not repeated | children passed as props can
+  stay Server Components
+- 2026-12-11 | W4 | Docs-eng: middleware is not named as the place for auth
+  checks; W3 item 22 dropped | `tech/security.md` (Access control) makes every
+  handler, server action and module function check the session
+- 2026-12-11 | W4 | Docs-eng: deleted `docs/compliance-checklist.md` instead of
+  moving it into `docs/checklists/` | it described the old layer model,
+  milestones and branches; check:docs, verify, `docs/start-a-new-project.md` and
+  the pre-launch checklist cover what was still true
+- 2026-12-11 | W4 | Docs-eng: the checklist is `docs/checklists/pre-launch.md`,
+  moved in its own commit before the rewrite | rename detection keeps its
+  history; the naming move went in with its rewrite and shows as a delete and an
+  add (commits are not rewritten)
+- 2026-12-11 | W4 | Docs-eng: no connector cards; a project declares each MCP
+  server in an ADR and follows `docs/agent-tools.md` (MCP servers); no package
+  names, config file names or CLI flags | the plan requires no server and the
+  research doc has none of those facts; a docs server is mentioned as an option,
+  unnamed
+- 2026-12-11 | W4 | Docs-eng: test files are `<file>.test.ts` next to the code,
+  `tests/integration/<name>.integration.test.ts` and
+  `tests/e2e/<journey>.spec.ts` tagged `@smoke` (W3 item 25); an `it` title says
+  what the unit does in the present tense, not
+  `should <behaviour> when <condition>` (W3 item 24) | none of the 270 `it(` and
+  `test(` titles in `scripts/` starts with "should"
+- 2026-12-11 | W4 | Docs-eng: no fixed number of edge cases per acceptance
+  criterion (W3 item 24 said two); `docs/testing.md` lists the kinds to look for
+  | DoD item 3 says "edge cases"; a count invites filler tests
+- 2026-12-11 | W4 | Docs-eng: `docs/analytics.md` fixes no function or type
+  names: an event list type, one send function, a consent gate and a provider
+  interface whose default sends nothing | W5a names them; the doc stays true
+  either way
+- 2026-12-11 | W4 | Docs-eng: the glossary drops the vibe-coding terms and the
+  unverified tool claims (plan and thinking flags, skill routing, CRAFT) | none
+  is in the plan or the research doc; the Project terms table stays first for
+  the skills that read the glossary
+- 2026-12-11 | W4 | Docs-eng: `.codex/skills` in the research doc lost its
+  backticks too | another tool's folder, same rule as the two the brief named;
+  formatting only
+- 2026-12-11 | W4 | Docs-eng: CODEOWNERS loses only `/ai/`; `/.cursor/` stays |
+  `.cursor/rules/agents.mdc` still exists
+- 2026-12-11 | W4 | Docs-eng: the HUMAN-OWNED marker went with
+  `ai/mcp/cards/filesystem.md` | closes the docs-process decision that left
+  `ai/mcp/cards/filesystem.md:19` to docs-eng (W3 item 2);
+  `git grep HUMAN-OWNED` outside this plan -> no output
+- 2026-12-11 | W4 | Docs-eng: `docs/agent-tools.md` says how Antigravity CLI
+  loads `AGENTS.md` is unchecked, and lists Gemini CLI's skills as not checked |
+  the research doc has no fact on either
