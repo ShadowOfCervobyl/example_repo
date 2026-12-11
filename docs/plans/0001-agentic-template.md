@@ -1326,3 +1326,21 @@ reason.
 - 2026-12-11 | W4 | Docs-eng: `docs/agent-tools.md` says how Antigravity CLI
   loads `AGENTS.md` is unchecked, and lists Gemini CLI's skills as not checked |
   the research doc has no fact on either
+- 2026-12-11 | W5 | orchestrator ruling R8: W5 runs as three sequential agents
+  (W5a app code, W5b tests and `verify:full`, W5c CI and dependencies); W6 as
+  two (W6a process skills, W6b domain skills, adaptations, README, notices); W7
+  as a clean verify, two fresh consistency passes with fixes, then a fresh
+  reviewer with fixes; W8 as a cleanup agent, then the orchestrator's quiz and
+  owner-terms grep | sequential agents avoid conflicts in one working tree
+- 2026-12-11 | W5 | orchestrator ruling: W4 ran sequentially (product, design,
+  tech and infra, docs-process, docs-eng), and `design/search-discovery.md`
+  moved to `tech/seo.md` | one working tree; SEO and AEO is its own topic
+- 2026-12-11 | W5 | orchestrator ruling R10: `.env.example` names `NEXTAUTH_URL`
+  and `NEXTAUTH_SECRET` while the deploy workflows pass `AUTH_SECRET` and
+  `PROD_AUTH_SECRET`; left as is for the owner | renaming environment variables
+  needs the owner's approval; auth is a phase-1 choice
+- 2026-12-11 | W5 | orchestrator ruling R11: AC-10 (one SHA on `main` and
+  `staging`) is this template's landing criterion (D6, W9); projects promote
+  `staging` to `main` through a pull request, so their `main` matches the tree
+  of `staging`, not its SHA | GitHub merges create new commits and project
+  rulesets forbid direct pushes
