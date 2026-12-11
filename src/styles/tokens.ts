@@ -89,12 +89,31 @@ export const tokens = {
       "semibold": 600,
       "bold": 700
     },
+    "lineHeight": {
+      "tight": 1.2,
+      "normal": 1.5,
+      "relaxed": 1.75
+    },
     "duration": {
       "instant": "50ms",
       "fast": "150ms",
-      "normal": "250ms",
+      "normal": "200ms",
       "slow": "400ms",
       "slower": "600ms"
+    },
+    "easing": {
+      "out": [
+        0,
+        0,
+        0.2,
+        1
+      ],
+      "inOut": [
+        0.4,
+        0,
+        0.2,
+        1
+      ]
     }
   },
   "semantic": {
@@ -113,7 +132,7 @@ export const tokens = {
       },
       "border": {
         "default": "#e2e8f0",
-        "strong": "#cbd5e1",
+        "strong": "#64748b",
         "focus": "#3b82f6"
       },
       "brand": {
@@ -123,10 +142,10 @@ export const tokens = {
         "text": "#1d4ed8"
       },
       "status": {
-        "success": "#22c55e",
-        "warning": "#f59e0b",
-        "error": "#ef4444",
-        "info": "#3b82f6"
+        "success": "#15803d",
+        "warning": "#b45309",
+        "error": "#b91c1c",
+        "info": "#1d4ed8"
       }
     },
     "space": {
