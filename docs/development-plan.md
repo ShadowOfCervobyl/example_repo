@@ -277,7 +277,7 @@ that uses them.
 
 ## 5. Copy and content standards
 
-**Reference:** `design/design-system.md` § Copy guidelines.
+**Reference:** `product/voice-and-tone.md`.
 
 ### Applies when
 

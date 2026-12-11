@@ -54,10 +54,8 @@ One file owns each topic. Link to it; never repeat its content elsewhere.
 | Component inventory                                              | `design/components.md`               |
 | Accessibility                                                    | `design/accessibility.md`            |
 | **SEO and AEO**                                                  | `design/search-discovery.md`         |
-| Typography                                                       | `design/typography.md`               |
-| Color system                                                     | `design/color-palette.md`            |
 | UX flows                                                         | `design/ux-flows/`                   |
-| AI design workflow                                               | `design/design-workflow.md`          |
+| Design workflow                                                  | `design/design-workflow.md`          |
 | Pencil design guide                                              | `design/pencil-guide.md`             |
 | Product requirements                                             | `product/prd.md`                     |
 | Roadmap                                                          | `product/roadmap.md`                 |

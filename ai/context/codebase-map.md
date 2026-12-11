@@ -40,8 +40,6 @@ project-root/
 │   │   └── tokens.json           ← Design tokens (W3C DTCG) — AI: read for UI work
 │   ├── accessibility.md          ← WCAG 2.2 AA requirements
 │   ├── components.md      ← Component inventory and status
-│   ├── typography.md             ← Type scale
-│   ├── color-palette.md          ← Color system
 │   └── ux-flows/                 ← User flow diagrams
 │
 ├── src/
