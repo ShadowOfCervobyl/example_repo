@@ -520,6 +520,14 @@ result.
   `<message 'fix(hooks): check messages'>` -> exit 0; `sh -e .husky/pre-push` ->
   runs verify, exit 1 on check:docs and check:ui only; this commit passed the
   commit-msg hook
+- 2026-12-11 | W2 | Ran verify on the repo; the raw findings of the failing
+  checks, grouped by check, went to the orchestrator as the W2 to-do list.
+  Counts per check: lint 0, typecheck 0, format:check 0, test:coverage 0 (lines
+  96.25%), check:tests 0, tokens:check 0, deadcode 0, gitleaks 0; check:docs 114
+  (52 path, 45 npm-script, 5 naming, 4 entry-size, 3 pointer, 3 dod, 1
+  skill-link, 1 skill); check:ui 84 (45 raw-color, 37 raw-px, 2 banned-phrase) |
+  `npm run verify` -> exit 1,
+  `verify: 2 of 10 checks failed: check:docs, check:ui`
 
 ## Decision log
 
