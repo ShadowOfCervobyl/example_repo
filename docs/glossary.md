@@ -29,7 +29,7 @@ task type. See `ai/agents/` for this project's workflow definitions.
 
 **Architecture Decision Record (ADR)** A document capturing a significant
 architectural choice, its context, and consequences. Stored in
-`tech/decisions/`. Template: `ADR-000-template.md`.
+`tech/decisions/`. Template: `adr-000-template.md`.
 
 ---
 

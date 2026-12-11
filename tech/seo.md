@@ -141,8 +141,8 @@ Before shipping any publish-facing copy or metadata, verify:
       in first paragraph
 - [ ] No keyword repetition that reads as stuffing
 - [ ] Structured data validates without errors
-- [ ] Brand voice and message hierarchy satisfied (`design/search-discovery.md`
-      does not override brand-voice)
+- [ ] Brand voice and message hierarchy satisfied (`tech/seo.md` does not
+      override brand-voice)
 - [ ] Core Web Vitals targets met in Lighthouse run
 - [ ] `hreflang` correct for all active locales
 - [ ] Canonical tag present and correct

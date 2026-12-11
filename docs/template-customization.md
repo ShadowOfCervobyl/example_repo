@@ -16,16 +16,16 @@ See also: [compliance-checklist.md](compliance-checklist.md) ·
 
 ## What works on day one vs what you build
 
-| Area                                                       | Approved (in template)                 | Installed (your milestones)     |
-| ---------------------------------------------------------- | -------------------------------------- | ------------------------------- |
-| Agent rules, naming, security policy                       | Yes                                    | —                               |
-| Design token _policy_ (`design/tokens/tokens.json` schema) | Yes                                    | Brand values at **M-D1**        |
-| `product/*`, `vision.md` structure                         | Placeholders                           | Fill at **M-P0**                |
-| Next.js app (`src/app/`)                                   | —                                      | **M1**                          |
-| Unit / E2E / a11y tests                                    | READMEs only                           | **M2–M3**                       |
-| Full `ci:push` parity                                      | Documented                             | **M4** (after scaffold + tests) |
-| Sentry / PostHog SDKs                                      | Env var _names_ documented             | **M-OBS**                       |
-| SEO (`robots.ts`, sitemap, metadata)                       | Policy in `design/search-discovery.md` | **M-SEO**                       |
+| Area                                                       | Approved (in template)     | Installed (your milestones)     |
+| ---------------------------------------------------------- | -------------------------- | ------------------------------- |
+| Agent rules, naming, security policy                       | Yes                        | —                               |
+| Design token _policy_ (`design/tokens/tokens.json` schema) | Yes                        | Brand values at **M-D1**        |
+| `product/*`, `vision.md` structure                         | Placeholders               | Fill at **M-P0**                |
+| Next.js app (`src/app/`)                                   | —                          | **M1**                          |
+| Unit / E2E / a11y tests                                    | READMEs only               | **M2–M3**                       |
+| Full `ci:push` parity                                      | Documented                 | **M4** (after scaffold + tests) |
+| Sentry / PostHog SDKs                                      | Env var _names_ documented | **M-OBS**                       |
+| SEO (`robots.ts`, sitemap, metadata)                       | Policy in `tech/seo.md`    | **M-SEO**                       |
 
 ---
 
@@ -94,7 +94,7 @@ Complete **M-P0** and **M-D0** before **M1**. Complete **M-OBS** before **M5**
 
 - [ ] Root `metadata` export; `robots.ts`; `sitemap.ts`
 - [ ] JSON-LD stub on home; `public/llms.txt` for technical products
-- [ ] See [design/search-discovery.md](../design/search-discovery.md)
+- [ ] See [tech/seo.md](../tech/seo.md)
 
 ### M-OBS (observability)
 

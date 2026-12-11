@@ -94,8 +94,7 @@ chore(deps): upgrade to Next.js 16
    this — see `docs-gate` job). If no doc update is needed, add
    `[skip-docs-gate]` to the PR title.
 6. All CI checks must pass
-7. Publish-facing PRs: complete SEO/AEO section in PR template
-   (`design/search-discovery.md`)
+7. Publish-facing PRs: complete SEO/AEO section in PR template (`tech/seo.md`)
 8. Request review from the relevant `CODEOWNERS`
 9. One approving review required before merge
 10. Squash merge to `staging` (features) or `staging` → `main` (releases only)

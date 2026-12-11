@@ -136,5 +136,5 @@ See `tech/decisions/` for all ADRs.
 
 | ADR                                              | Decision                              |
 | ------------------------------------------------ | ------------------------------------- |
-| [ADR-001](decisions/ADR-001-framework-choice.md) | Next.js 15 App Router                 |
-| [ADR-002](decisions/ADR-002-styling-approach.md) | Tailwind + CSS custom property tokens |
+| [ADR-001](decisions/adr-001-framework-choice.md) | Next.js 15 App Router                 |
+| [ADR-002](decisions/adr-002-styling-approach.md) | Tailwind + CSS custom property tokens |

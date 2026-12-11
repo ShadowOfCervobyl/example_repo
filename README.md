@@ -148,7 +148,6 @@ session.
 │   └── README.md                    # Documentation index and canonical owners table
 ├── design/
 │   ├── design-system.md             # Centralized design system (all surfaces)
-│   ├── search-discovery.md          # SEO and AEO reference
 │   └── tokens/tokens.json           # Design tokens — single source of truth
 ├── src/
 │   ├── app/                         # Next.js App Router pages (thin — no logic)
@@ -162,6 +161,7 @@ session.
 │   ├── architecture.md              # System design and module boundaries
 │   ├── security.md                  # Security program (OWASP, CWE, RLS, SAST)
 │   ├── tech-stack.md                # Every dependency documented and justified
+│   ├── seo.md                       # SEO and AEO reference
 │   └── decisions/                   # Architecture Decision Records (ADRs)
 ├── ai/
 │   ├── context/                     # Agent memory: codebase map, gotchas, conventions

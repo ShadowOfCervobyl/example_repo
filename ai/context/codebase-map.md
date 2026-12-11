@@ -35,7 +35,6 @@ project-root/
 │
 ├── design/
 │   ├── design-system.md  ← Centralized design system (all surfaces)
-│   ├── search-discovery.md       ← SEO and AEO reference
 │   ├── tokens/
 │   │   └── tokens.json           ← Design tokens (W3C DTCG) — AI: read for UI work
 │   ├── accessibility.md          ← WCAG 2.2 AA requirements
@@ -59,6 +58,7 @@ project-root/
 │   ├── data-model.md             ← Entity relationships
 │   ├── tech-stack.md             ← Every dependency, versioned and justified
 │   ├── performance.md            ← Performance budgets and Core Web Vitals targets
+│   ├── seo.md                    ← SEO and AEO reference
 │   └── decisions/                ← Architecture Decision Records (ADR-XXX)
 │
 ├── ai/
@@ -100,7 +100,7 @@ project-root/
 | Auth or session changes   | `tech/security.md`, `tech/architecture.md` — get human approval first                                         |
 | Writing tests             | `tests/README.md`, `docs/development-plan.md` § 9                                                             |
 | Accessibility review      | `design/accessibility.md`, `design/tokens/tokens.json`                                                        |
-| Publish-facing changes    | `design/search-discovery.md`                                                                                  |
+| Publish-facing changes    | `tech/seo.md`                                                                                                 |
 | Architecture decisions    | `tech/architecture.md`, `tech/decisions/`                                                                     |
 | Debugging                 | `ai/context/gotchas.md`, relevant source file                                                                 |
 | Understanding the product | `product/prd.md`, `product/personas.md`                                                                       |

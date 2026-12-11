@@ -321,8 +321,7 @@ reduces AI-generated vulnerability rates by 47–56%.
 
 ## 7. SEO and AEO
 
-**Reference:** `design/search-discovery.md` — read before any publish-facing
-change.
+**Reference:** `tech/seo.md` — read before any publish-facing change.
 
 ### Non-negotiable
 
@@ -569,7 +568,7 @@ unrelated things. Start fresh sessions often.
 | CI/CD                        | `.github/workflows/`                 |
 | Design system (all surfaces) | `design/design-system.md`            |
 | Design tokens                | `design/tokens/tokens.json`          |
-| SEO and AEO                  | `design/search-discovery.md`         |
+| SEO and AEO                  | `tech/seo.md`                        |
 | Testing practices            | `tests/README.md`                    |
 | Agent rules                  | `AGENTS.md`                          |
 | Agent session memory         | `CLAUDE.md`                          |
@@ -601,7 +600,7 @@ unrelated things. Start fresh sessions often.
 | 10   | `typecheck`; `lint` (0 errors, 0 warnings); full test suite; coverage ≥ 80%          |
 | 11   | Hygiene: no dead code, no debug statements, no committed artifacts                   |
 | 12   | Docs gate: update canonical files for shipped behavior; never duplicate              |
-| 13   | If publish-facing: SEO/AEO checklist (`design/search-discovery.md`)                  |
+| 13   | If publish-facing: SEO/AEO checklist (`tech/seo.md`)                                 |
 | 14   | If UI change: token check; accessibility check; copy review                          |
 | 15   | Run `npm run ci:push` locally — must pass before PR                                  |
 
@@ -639,6 +638,6 @@ exceptions.**
 - [tech/architecture.md](../tech/architecture.md) — system design
 - [tech/security.md](../tech/security.md) — security program
 - [design/design-system.md](../design/design-system.md) — design system
-- [design/search-discovery.md](../design/search-discovery.md) — SEO and AEO
+- [tech/seo.md](../tech/seo.md) — SEO and AEO
 - [docs/pre-launch-checklist.md](pre-launch-checklist.md) — pre-launch checklist
 - [tests/README.md](../tests/README.md) — testing guide

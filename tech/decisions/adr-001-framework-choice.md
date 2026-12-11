@@ -48,5 +48,5 @@ Use **Next.js 15 with App Router** as the primary framework with React 19.
 ### Implications
 
 - All new pages default to Server Components
-- `'use client'` must be justified — tracked in `.cursor/rules/project.mdc`
+- `'use client'` must be justified — see `docs/coding-standards.md`
 - Server actions replace traditional API routes for mutations where possible

@@ -53,7 +53,7 @@ One file owns each topic. Link to it; never repeat its content elsewhere.
 | Token naming and usage                                           | `design/tokens/README.md`            |
 | Component inventory                                              | `design/components.md`               |
 | Accessibility                                                    | `design/accessibility.md`            |
-| **SEO and AEO**                                                  | `design/search-discovery.md`         |
+| **SEO and AEO**                                                  | `tech/seo.md`                        |
 | UX flows                                                         | `design/ux-flows/`                   |
 | UX guidelines                                                    | `design/ux-guidelines.md`            |
 | Design workflow                                                  | `design/design-workflow.md`          |

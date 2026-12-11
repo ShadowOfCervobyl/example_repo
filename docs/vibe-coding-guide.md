@@ -328,8 +328,7 @@ Documenting a feature as done before all criteria are met is a false signal.
 
 ## SEO and AEO in AI Sessions
 
-When AI generates publish-facing content, load `design/search-discovery.md`
-first. Key rules:
+When AI generates publish-facing content, load `tech/seo.md` first. Key rules:
 
 - AI-drafted copy is a starting point — review against brand voice
 - Structured data must validate before shipping
