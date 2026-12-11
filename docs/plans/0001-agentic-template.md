@@ -389,6 +389,9 @@ result.
 - 2026-12-11 | W1 | Red tests for check-docs (96 cases) |
   `npx vitest run scripts/check-docs.test.mjs` -> exit 1, first failure
   `Error: Cannot find module './check-docs.mjs'`, no tests collected
+- 2026-12-11 | W1 | Red tests for check-tests (34 cases) |
+  `npx vitest run scripts/check-tests.test.mjs` -> exit 1, first failure
+  `Error: Cannot find module './check-tests.mjs'`, no tests collected
 
 ## Decision log
 
@@ -485,3 +488,17 @@ reason.
   heading or list, wrong count, else the first differing position (1-based)
   against `docs/definition-of-done.md` (else the first file with 14 items) |
   today's template is upper-case; one finding per file keeps the report readable
+- 2026-12-11 | W1 | check-tests API:
+  `checkTests({ root, base = 'origin/main' })`; `main` takes `--base <ref>`,
+  else `io.env.CHECK_TESTS_BASE`, else `origin/main`. Rule ids: deleted-test,
+  skip-or-focus, coverage-threshold, base-ref | interfaces.md rule order and
+  base precedence
+- 2026-12-11 | W1 | check-tests readings: deleted-test compares merge-base(base,
+  HEAD) with the working tree, with git rename detection, and excuses a test
+  only when its source existed at the merge-base and is gone now;
+  coverage-threshold compares HEAD with the merge-base and gives the line at
+  HEAD; skip-or-focus scans only JS and TS test files (js, jsx, ts, tsx, mjs,
+  cjs, mts, cts; untracked ones too), matches calls on word boundaries and still
+  runs when the base ref is missing; the base-ref finding's file is the ref |
+  Markdown under `tests/` may name the calls; `process.exit(` must not read as
+  `xit(`
