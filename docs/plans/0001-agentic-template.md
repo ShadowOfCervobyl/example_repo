@@ -457,6 +457,12 @@ result.
   `scripts/setup.sh` runs `tokens:check`; generated files excluded from
   Prettier, ESLint and coverage | `npx vitest run scripts/build-tokens` -> 2
   files, 72 tests pass
+- 2026-12-11 | W2 | Generated `src/styles/tokens.css` (99 variables in `@theme`)
+  and `src/styles/tokens.ts` from today's `design/tokens/tokens.json`; not wired
+  into the app (W5) | `npm run tokens:build` -> `build-tokens: ok`;
+  `npm run tokens:check` -> exit 0; `npx tsc --noEmit`,
+  `npx eslint . --max-warnings 0`, `npx prettier --check .`, `npx knip` -> exit
+  0
 
 ## Decision log
 
