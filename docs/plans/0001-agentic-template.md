@@ -1491,3 +1491,9 @@ reason.
   inside a module or a module `index.tsx` is an error too | the message and both
   docs say only `src/modules/<name>/index.ts` may exist; widening it is the
   owner's call
+- 2026-12-11 | W5 | orchestrator ruling R13: under R12's rule an index file
+  nested inside a module (`src/modules/<name>/<folder>/index.ts`) and a module
+  `index.tsx` stay errors; only `src/modules/<name>/index.ts` may exist | one
+  entry point per module; a nested barrel recreates inside the module the
+  problem R12 removes; the rule's message, `tech/architecture.md` and
+  `docs/coding-standards.md` already say so
