@@ -26,7 +26,7 @@
     "pencil": {
       "command": "npx",
       "args": ["-y", "@pencil-dev/mcp-server"],
-      "description": "Pencil.dev design canvas — create, read, edit and export .pen design files. Design files live in design/pencil/. See design/pencil-guide.md for the full workflow."
+      "description": "Pencil.dev design canvas — create, read, edit and export .pen design files. Design files live in design/pencil/. See design/design-workflow.md for the workflow."
     }
   }
 }

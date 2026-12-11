@@ -56,7 +56,6 @@ One file owns each topic. Link to it; never repeat its content elsewhere.
 | **SEO and AEO**                                                  | `design/search-discovery.md`         |
 | UX flows                                                         | `design/ux-flows/`                   |
 | Design workflow                                                  | `design/design-workflow.md`          |
-| Pencil design guide                                              | `design/pencil-guide.md`             |
 | Product requirements                                             | `product/prd.md`                     |
 | Roadmap                                                          | `product/roadmap.md`                 |
 | User personas                                                    | `product/personas.md`                |

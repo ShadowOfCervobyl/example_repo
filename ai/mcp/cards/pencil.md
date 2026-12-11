@@ -31,5 +31,5 @@ Revert `.pen` file via git; keep Figma/Pencil version history when available.
 
 ## Notes
 
-See `design/pencil-guide.md`. Phantom paths in `design/ux-flows/` are template
-examples until adopters create screens.
+See `design/design-workflow.md`. Phantom paths in `design/ux-flows/` are
+template examples until adopters create screens.

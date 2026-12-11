@@ -57,8 +57,8 @@ Pencil.dev:  Canvas in IDE → .pen in Git → Export React → Deploy
 
 ### Config in This Repo
 
-→ `design/pencil-guide.md` (full workflow guide) → `design/pencil/` (all `.pen`
-source files) → `ai/mcp/mcp-config.json` (Pencil.dev MCP entry)
+→ `design/design-workflow.md` (tool-neutral workflow) → `design/pencil/` (all
+`.pen` source files) → `ai/mcp/mcp-config.json` (Pencil.dev MCP entry)
 
 ---
 

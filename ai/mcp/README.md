@@ -49,7 +49,7 @@ files.
 
 - **Package:** `@pencil-dev/mcp-server`
 - **Design files:** `design/pencil/` in the repo
-- **Guide:** `design/pencil-guide.md`
+- **Guide:** `design/design-workflow.md` (tool-neutral)
 - **Use:** "Design a dashboard screen in Pencil.dev matching our design brief",
   "Export onboarding.pen as a React component"
 

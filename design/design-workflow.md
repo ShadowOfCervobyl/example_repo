@@ -1,151 +1,77 @@
-# AI Design Workflow — Vibe Designing
+# Design workflow
 
-> The end-to-end process for going from design intent to production-ready
-> components using AI tools. Read by design agents and referenced in
-> `ai/agents/design-agent.md`.
+How a screen or component goes from a need to merged code, with any design tool,
+an AI generator or none. What good UX looks like:
+[ux-guidelines.md](ux-guidelines.md). Tokens:
+[design-system.md](design-system.md). Building blocks:
+[components.md](components.md). Checks: [accessibility.md](accessibility.md).
 
----
+## When
 
-## Overview
+- Phase 1 (Architect) lays the design-system foundation: the brand intent
+  becomes tokens, the first shared components exist, and each critical journey
+  in `product/prd.md` has a flow in `design/ux-flows/`.
+- Phase 2 (Build) runs the steps below for every slice that adds or changes UI.
 
-Vibe designing is the design counterpart to vibe coding. Instead of writing
-design specifications from scratch, you describe the _vibe_, let AI generate
-options, then iterate toward the final result.
+## Steps
 
-```
-Define Vibe → Generate (AI) → Iterate → Token-Align → Handoff → Ship
-```
+1. **Brief.** Write down who the screen is for (`product/personas.md`), the job
+   it does, the journey it belongs to (`product/prd.md`), the brand intent
+   (`product/brand.md`) and the event that shows it worked
+   (`product/metrics.md`). The brief lives in the journey's flow file.
+2. **Research.** Look at how similar products solve the same screen
+   ([ux-guidelines.md](ux-guidelines.md#research-first)). Note what users will
+   expect before deciding where to differ.
+3. **Sketch and write.** Sketch the layout and write the real copy for every
+   state: empty, loading, error, success, and offline where it applies. Copy
+   follows `product/voice-and-tone.md`.
+4. **Explore.** Make two or three options with whatever tool fits. Give the tool
+   the brief, the sketch, the tokens and the component inventory, and ask it to
+   use only those. Choose against the brief, not against taste.
+5. **Build.** Write the test first, then the screen from existing components and
+   tokens. Generated code is a draft: it meets the same contract
+   ([components.md](components.md#contract)) and review as code written by hand.
+6. **Align.** `npm run check:ui` rejects raw colours, px lengths and font
+   stacks; `npm run lint` checks the accessibility rules it can. Fix a finding
+   with a token, or add the token first.
+7. **Check access.** Run the journey's axe smoke spec and the checks by hand in
+   [accessibility.md](accessibility.md#how-it-is-checked).
+8. **Review in the running app.** Open every state at 320 px and at desktop
+   width, compare it with the brief, and show it to the user.
+9. **Record.** Update the component inventory, the flow file (with a link to any
+   design file) and, when the design system changed, an ADR in
+   `tech/decisions/`.
 
----
+## Working with AI tools
 
-## Phase 1: Define the Vibe
+- Give context, not adjectives: the brief, the sketch, the states, the copy, the
+  token names and the components that exist.
+- Ask for semantic tokens and existing components. Output with raw values, new
+  one-off components or placeholder copy goes back.
+- A generator falls back on generic layouts. A sketch, or a reference screen
+  with "follow this layout", keeps it on the brief.
+- Ask for one screen or component at a time, then review it before the next.
 
-Before opening any tool, write down:
+## Design files
 
-1. **Function:** What does this component/screen do?
-2. **Emotional register:** How should users feel? (confident, playful, focused,
-   etc.)
-3. **Visual constraints:** Which design tokens must be used?
-4. **Accessibility requirements:** What ARIA roles, keyboard patterns?
-5. **Reference:** Which existing component is most similar?
+- The repo is the source of truth: tokens in `design/tokens/`, components in
+  code. A design tool mirrors them and does not lead.
+- Name things in design files as in code: a component's frame carries the
+  component's name, and its variants the values of its `variant` prop.
+- A tool whose files diff well can keep them in a folder under `design/`,
+  committed with the change; otherwise link to them from the flow file.
+- Token changes made in a tool come back as edits to the JSON
+  ([tokens/README.md](tokens/README.md#design-tools)).
+- Design changes go on a branch and through review, like code.
 
-Capture this in a prompt:
+## Anti-patterns
 
-```
-Design a [component] for a [context].
-It should feel [adjectives from product/brand.md].
-Primary color: var(--token-color-brand-default)
-Background: var(--token-color-bg-subtle)
-Must have: keyboard navigation, focus states, dark mode support.
-Reference: similar to [existing component] but for [difference].
-```
-
----
-
-## Phase 2: Generate with v0 / Bolt
-
-### Using v0 (Vercel)
-
-1. Open [v0.dev](https://v0.dev)
-2. Paste your vibe prompt (include design brief excerpt)
-3. Specify: "Use CSS custom properties for all colors, not Tailwind arbitrary
-   values"
-4. Generate 3–4 variants
-5. Select the closest match
-
-### Quality Gates Before Accepting v0 Output
-
-- [ ] Color values don't contain hex literals (should use `var(--token-...)`)
-- [ ] Named export (not default)
-- [ ] Has `data-testid` attribute
-- [ ] No arbitrary Tailwind values like `bg-[#hex]`
-
----
-
-## Phase 3: Refine in Cursor
-
-Once the v0 scaffold is in `src/components/`:
-
-```
-In Cursor, with .cursor/rules/design.mdc loaded:
-
-"Review this component and:
-1. Replace any hard-coded colors with CSS custom properties from design/tokens/tokens.json
-2. Add missing ARIA attributes (see design/accessibility.md)
-3. Add dark mode support using .dark class token overrides
-4. Ensure the component accepts className prop for composition
-5. Add data-testid attribute"
-```
-
----
-
-## Phase 4: Design-Token Alignment
-
-Verify all values come from the token system:
-
-```bash
-# Search for any hard-coded colors in the component file
-grep -E '#[0-9a-fA-F]{3,6}|rgb\(|rgba\(' src/components/your-component.tsx
-
-# Should return no results if token-aligned
-```
-
----
-
-## Phase 5: Accessibility Audit
-
-Run automated checks:
-
-```bash
-npm run test:a11y
-```
-
-Manual checks (see `design/accessibility.md` for full checklist):
-
-- [ ] Tab through all interactive elements
-- [ ] Test with VoiceOver/screen reader
-- [ ] Verify 4.5:1 color contrast minimum
-- [ ] Test with `prefers-reduced-motion` enabled
-
----
-
-## Phase 6: Figma Update
-
-If your team maintains a Figma design system:
-
-1. Add the component to Figma
-2. Name the frame: `Component/[Name]/[Variant]`
-3. Apply Figma Variables matching your CSS tokens (via Token Studio plugin)
-4. Add to the component inventory: `design/components.md`
-
-**Figma naming convention:**
-
-- Frames: `PascalCase/Variant` (e.g., `Button/Primary`)
-- Layers: `kebab-case` (e.g., `button-label`)
-- Components: Auto-layout, uses Figma Variables for all colors
-
----
-
-## Figma → Code (Reverse Flow)
-
-For designs that start in Figma and come to code:
-
-1. Use **Figma Dev Mode** to inspect properties
-2. Paste into Cursor with context:
-   ```
-   Convert this Figma spec to a React component.
-   Figma spec: [paste from Dev Mode]
-   Map colors to CSS custom properties from design/tokens/tokens.json.
-   Follow conventions in .cursor/rules/design.mdc.
-   ```
-3. Review and token-align as above
-
----
-
-## Component Library Status Update
-
-After completing a component, update `design/components.md`:
-
-```markdown
-| ComponentName | 🟢 Stable | [Figma URL] | [Storybook URL] |
-```
+| Pattern                                 | Why it fails                                                  |
+| --------------------------------------- | ------------------------------------------------------------- |
+| Copying a style without a reason        | It fits neither the users nor the brand.                      |
+| Letting a generator set the direction   | It returns a generic layout; give it a brief and a sketch.    |
+| Designing only the happy path           | Empty, error and loading states ship unfinished.              |
+| Placeholder copy                        | It ships. Write the real copy before the layout is final.     |
+| A one-off colour, size or spacing value | It drifts between screens; add a token.                       |
+| Primitive colours in components         | A rebrand or a dark theme cannot reach them.                  |
+| Motion for decoration                   | It slows the task and distracts; motion shows a state change. |
