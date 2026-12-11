@@ -392,6 +392,9 @@ result.
 - 2026-12-11 | W1 | Red tests for check-tests (34 cases) |
   `npx vitest run scripts/check-tests.test.mjs` -> exit 1, first failure
   `Error: Cannot find module './check-tests.mjs'`, no tests collected
+- 2026-12-11 | W1 | Red tests for check-ui (38 cases) |
+  `npx vitest run scripts/check-ui.test.mjs` -> exit 1, first failure
+  `Error: Cannot find module './check-ui.mjs'`, no tests collected
 
 ## Decision log
 
@@ -502,3 +505,13 @@ reason.
   runs when the base ref is missing; the base-ref finding's file is the ref |
   Markdown under `tests/` may name the calls; `process.exit(` must not read as
   `xit(`
+- 2026-12-11 | W1 | check-ui API: `checkUi({ root })`. Rule ids: raw-color,
+  raw-px, raw-font, banned-phrase | interfaces.md rule 1 split by value kind, so
+  a finding says what to replace
+- 2026-12-11 | W1 | check-ui readings: colour functions match on word boundaries
+  (`oklab(` is one finding, `setColor(` none); `font-family: var(...)` and a
+  `fontFamily` value that is not a string literal pass, only literal stacks are
+  findings; a missing `src/content/strings.ts`, voice file or
+  `## Banned phrases` heading is a banned-phrase finding on that file; only
+  `src/` is scanned | interfaces.md rule 1 names `src/**`; fonts from tokens
+  must stay possible
