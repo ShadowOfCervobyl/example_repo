@@ -55,6 +55,7 @@ One file owns each topic. Link to it; never repeat its content elsewhere.
 | Accessibility                                                    | `design/accessibility.md`            |
 | **SEO and AEO**                                                  | `design/search-discovery.md`         |
 | UX flows                                                         | `design/ux-flows/`                   |
+| UX guidelines                                                    | `design/ux-guidelines.md`            |
 | Design workflow                                                  | `design/design-workflow.md`          |
 | Product requirements                                             | `product/prd.md`                     |
 | Roadmap                                                          | `product/roadmap.md`                 |

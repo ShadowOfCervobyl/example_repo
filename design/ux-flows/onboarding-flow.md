@@ -1,97 +1,88 @@
-# User Flow: Onboarding
+# User flow: onboarding
 
-> Covers the journey from landing page through first meaningful action.
-> **Template example** — align with your `product/user-stories.md` at **M-P0**.
-> Pencil paths are optional until you add `design/pencil/screens/*.pen`.
+> Template example: replace it in phase 1 with a flow for a critical journey in
+> `product/prd.md`, aligned with `product/user-stories.md`. What a flow file
+> holds: [ux-guidelines.md](../ux-guidelines.md#flows).
 
----
+- Persona and job: `<persona>`, `<job to be done>`
+- Entry point: the landing page. Outcome: the first meaningful action done.
+- Success event: `onboarding_completed`, then the first meaningful action in the
+  same session (`product/metrics.md`)
+- Time to value target: under 5 minutes from sign-up
+- Smoke spec: `tests/e2e/<journey>.spec.ts`
 
-## Flow Overview
+## Flow overview
 
 ```
-Landing Page
+Landing page
     │
     ▼
-Sign Up (email / OAuth)
+Sign up (email or OAuth)
     │
     ▼
-Email Verification (if email signup)
+Email verification (email sign-up only)
     │
     ▼
-Step 1: Welcome + Profile Setup
+Step 1: Welcome and profile
     │
     ▼
-Step 2: Key Preferences
+Step 2: Key preferences
     │
     ▼
-Step 3: First Action Prompt (→ "First Value")
+Step 3: First action prompt (first value)
     │
     ▼
-Dashboard (empty state → CTA to create first item)
+Dashboard (empty state, action to create the first item)
 ```
 
----
+## Step details
 
-## Step Details
+### Landing → sign up
 
-### Landing → Sign Up
+- Trigger: the sign-up button
+- Decision point: email or OAuth (Google, GitHub)
+- OAuth path: straight to step 1, no email verification
+- Email path: verify the email, then step 1
 
-- **Trigger:** CTA button click
-- **Decision point:** Email or OAuth (Google / GitHub)
-- **OAuth path:** → directly to Step 1 (no email verification)
-- **Email path:** → verify email → Step 1
+### Step 1: welcome and profile
 
-### Step 1: Welcome + Profile
-
-- Name field (pre-filled from OAuth if available)
+- Name field, filled in from OAuth when available
 - Optional: avatar upload
-- **Skip allowed:** Yes
-- **Progress:** 1/3
+- Skip allowed: yes
+- Progress: 1 of 3
 
-### Step 2: Preferences
+### Step 2: preferences
 
-- [List the 2–3 key preference questions]
-- **Skip allowed:** Yes
-- **Progress:** 2/3
+- `<two or three preference questions>`
+- Skip allowed: yes
+- Progress: 2 of 3
 
-### Step 3: First Action
+### Step 3: first action
 
-- Present the core value action immediately
-- Do NOT require setup to be complete before attempting first use
-- **Progress:** 3/3 → 🎉 success state
+- Offer the core action at once
+- Setup need not be complete before the first use
+- Progress: 3 of 3, then the success state
 
-### Empty State (Dashboard)
+### Empty state (dashboard)
 
-- Friendly illustration (see `design/pencil/screens/onboarding.pen`)
-- Headline: "[What they can do first]"
-- Primary CTA: "[Create first item]"
+- Illustration only if `product/brand.md` uses imagery
+- Headline: `<what they can do first>`
+- Primary action: `<create the first item>`
 
----
+## Error states
 
-## Success Metric
+| Error                           | Where        | Handling                             |
+| ------------------------------- | ------------ | ------------------------------------ |
+| Email already exists            | Sign-up form | Offer to sign in instead             |
+| OAuth failure                   | Sign up      | Say what failed; offer a retry       |
+| Verification email not received | Email verify | Resend button (1 minute cooldown)    |
+| Network error                   | Any step     | Error message; the step's input kept |
 
-> `onboarding_completed` event fires AND user completes first meaningful action
-> within the same session
+## Accessibility
 
-**Time to value target:** < 5 minutes from sign-up
+The rules are in [accessibility.md](../accessibility.md); for this flow:
 
----
-
-## Error States
-
-| Error                           | Where        | Handling                       |
-| ------------------------------- | ------------ | ------------------------------ |
-| Email already exists            | Sign up form | Show "Sign in instead?" prompt |
-| OAuth failure                   | Sign up      | Clear error + retry option     |
-| Verification email not received | Email verify | Resend button (1 min cooldown) |
-| Network error                   | Any step     | Toast error + preserve state   |
-
----
-
-## Accessibility Checklist
-
-- [ ] Each step's form has proper `<fieldset>` + `<legend>`
-- [ ] Progress indicator announced to screen readers
-      (`aria-label="Step 1 of 3"`)
-- [ ] OAuth buttons have descriptive accessible names
-- [ ] Focus moves to first field of each new step automatically
+- Each step's form uses a `fieldset` with a `legend`.
+- The progress indicator is announced ("Step 1 of 3").
+- OAuth buttons name the provider ("Sign up with GitHub").
+- On each new step, focus moves to the step's heading.

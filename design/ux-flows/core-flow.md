@@ -1,13 +1,15 @@
-# User Flow: Core App Workflow
+# User flow: core task
 
-> The primary workflow users perform once onboarded — the "happy path" of daily
-> use. **Template example** — replace with your product flows at **M-P0**.
-> Pencil paths (`design/pencil/screens/*.pen`) are optional; create when using
-> Pencil.
+> Template example: replace it in phase 1 with a flow for a critical journey in
+> `product/prd.md`. What a flow file holds:
+> [ux-guidelines.md](../ux-guidelines.md#flows).
 
----
+- Persona and job: `<persona>`, `<job to be done>`
+- Entry point: the dashboard, after sign-in. Outcome: a saved item.
+- Success event: `item_created` (`product/metrics.md`)
+- Smoke spec: `tests/e2e/<journey>.spec.ts`
 
-## Flow Overview
+## Flow overview
 
 ```
 Dashboard (home)
@@ -15,59 +17,50 @@ Dashboard (home)
     ├─── View existing items → Detail view → Edit / Delete
     │
     ├─── Create new item
-    │       ├── Fill form → Validate → Save
-    │       └── AI assist → Review → Save
+    │       └── Fill form → Validate → Save
     │
     └─── Settings / Account
 ```
 
----
-
-## Key Screens
+## Key screens
 
 | Screen      | Route               | Role   | Description                           |
 | ----------- | ------------------- | ------ | ------------------------------------- |
 | Dashboard   | `/dashboard`        | Hub    | Overview, recent items, quick actions |
-| Detail View | `/[item-type]/[id]` | Read   | Full item detail, action menu         |
-| Create/Edit | `/[item-type]/new`  | Write  | Form with validation and AI assist    |
+| Detail view | `/<item-type>/<id>` | Read   | Full item detail, action menu         |
+| Create/Edit | `/<item-type>/new`  | Write  | Form with validation                  |
 | Settings    | `/settings`         | Config | Account, preferences, notifications   |
 
----
-
-## State Machine: Create Item
+## States: create item
 
 ```
 Idle
   │
   ▼
-Filling form (Draft saved locally)
+Filling form (draft saved locally)
   │
-  ├─── Validation fails → Error state (inline, not blocking)
+  ├─── Validation fails → error next to each field, input kept
   │
   └─── Submit
          │
          ├─── Loading → Success → Redirect to detail
          │
-         └─── Server error → Error toast → Retry button (form preserved)
+         └─── Server error → error message → Retry (form kept)
 ```
 
----
+## Empty states
 
-## Empty States
+| Screen                    | Headline                                         | Action            |
+| ------------------------- | ------------------------------------------------ | ----------------- |
+| Dashboard (no items)      | "You're all set up. Create your first `<item>`." | "Create `<item>`" |
+| Search (no results)       | "No results for `<query>`"                       | "Clear search"    |
+| Filtered view (0 results) | "No `<items>` match these filters"               | "Clear filters"   |
 
-| Screen                    | Headline                                       | CTA             |
-| ------------------------- | ---------------------------------------------- | --------------- |
-| Dashboard (no items)      | "You're all set up — create your first [item]" | "Create [item]" |
-| Search (no results)       | "No results for '[query]'"                     | "Clear search"  |
-| Filtered view (0 results) | "No [items] match these filters"               | "Clear filters" |
+## Permissions
 
----
-
-## Permissions & Auth Gates
-
-| Action        | Who can do it                                  |
-| ------------- | ---------------------------------------------- |
-| View items    | Self only (or as configured)                   |
-| Create item   | Authenticated users                            |
-| Delete item   | Owner only                                     |
-| Admin actions | `role === 'admin'` only — enforced server-side |
+| Action        | Who can do it                                   |
+| ------------- | ----------------------------------------------- |
+| View items    | Self only (or as configured)                    |
+| Create item   | Signed-in users                                 |
+| Delete item   | Owner only                                      |
+| Admin actions | `role === 'admin'` only, enforced on the server |
