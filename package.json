@@ -26,13 +26,9 @@
     "check:tests": "node scripts/check-tests.mjs",
     "check:ui": "node scripts/check-ui.mjs",
     "gitleaks": "node scripts/gitleaks-local.mjs",
-    "test:e2e:smoke:optional": "node scripts/run-smoke-e2e-if-present.mjs",
     "verify": "node scripts/verify.mjs",
     "verify:full": "node scripts/verify.mjs --full",
     "ci:commit": "npx lint-staged && npm run typecheck",
-    "ci:template": "npm run ci:push",
-    "ci:push": "npm run lint && npm run typecheck && npm test",
-    "ci:pr": "npm run ci:push && npm run test:e2e:smoke:optional",
     "prepare": "husky"
   },
   "lint-staged": {

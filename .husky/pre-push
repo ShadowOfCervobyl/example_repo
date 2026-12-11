@@ -1,7 +1,6 @@
-# pre-push: local gate (lint, typecheck, unit tests).
+# pre-push — runs every fast check (npm run verify) before anything leaves the machine:
+# lint, typecheck, format, unit tests with coverage, docs, tests, UI, tokens, dead code, secrets.
 #
-# NON-NEGOTIABLE: Never git push --no-verify. Fix the failing hook.
+# NON-NEGOTIABLE: Never git push --no-verify. Fix the failing check.
 
-set -e
-
-npm run ci:push
+npm run verify

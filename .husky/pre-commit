@@ -3,7 +3,7 @@
 # Runs on staged files via lint-staged (Prettier + ESLint zero warnings),
 # then project-wide typecheck.
 #
-# The full gate runs on pre-push (npm run ci:push).
+# Every fast check runs on pre-push (npm run verify).
 #
 # NON-NEGOTIABLE: Never git commit --no-verify. Fix the failing hook.
 

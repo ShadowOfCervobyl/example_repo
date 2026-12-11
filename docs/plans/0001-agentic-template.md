@@ -511,6 +511,15 @@ result.
   `npm run verify` -> 17.5 s, exit 1: 8 PASS, FAIL check:docs and check:ui (repo
   content); `npm run verify:full` -> 32.9 s, exit 1, the same two failures,
   test:integration, test:e2e and build PASS
+- 2026-12-11 | W2 | Hooks: `.husky/commit-msg` runs
+  `node scripts/check-commit-msg.mjs "$1"`; `.husky/pre-push` runs
+  `npm run verify`; pre-commit stays lint-staged + typecheck. Removed `ci:push`,
+  `ci:template`, `ci:pr`, `test:e2e:smoke:optional` and
+  `scripts/run-smoke-e2e-if-present.mjs`; kept `ci:commit` |
+  `sh -e .husky/commit-msg <message 'Fixed stuff.'>` -> exit 1 (subject-format);
+  `<message 'fix(hooks): check messages'>` -> exit 0; `sh -e .husky/pre-push` ->
+  runs verify, exit 1 on check:docs and check:ui only; this commit passed the
+  commit-msg hook
 
 ## Decision log
 
@@ -782,3 +791,12 @@ reason.
   `test:e2e -- --pass-with-no-tests`, build | no e2e spec exists yet and
   Playwright exits 1 without one; the flag mirrors Vitest's `passWithNoTests`
   and W5 drops it when specs land
+- 2026-12-11 | W2 | `ci:push`, `ci:template` and `ci:pr` are removed (no
+  workflow calls them; verify and verify:full replace them);
+  `test:e2e:smoke:optional` and its script go too, since `ci:pr` was their only
+  caller. `ci:commit` stays: it is the pre-commit tier, not a verify duplicate.
+  Docs that still name the removed scripts are check-docs findings for W3/W4 |
+  the brief: remove `ci:*` scripts that duplicate verify
+- 2026-12-11 | W2 | pre-push runs `npm run verify`, so every push fails until
+  the check:docs and check:ui findings (content of later waves) are fixed | the
+  brief sets this hook; this wave never pushes
