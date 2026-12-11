@@ -561,6 +561,24 @@ result.
   skill-link); the W3 files hold only path findings for paths W4 and W5 create
   (35 in AGENTS.md, 4 in the DoD doc); the Cursor deletions added 5 path
   findings in files W4 and W5 own; check:ui 84, unchanged
+- 2026-12-11 | W4 | Product: moved the phase-0 docs into `product/` with
+  kebab-case names (`PRD.md` -> `prd.md`, `user-personas.md` -> `personas.md`,
+  `decisions/PDL-001-template.md` -> `decisions/pdl-000-template.md`, the three
+  `docs/00-context/` files -> `vision-and-strategy.md`, `assumptions.md`,
+  `open-questions.md`, `design/design-brief.md` -> `brand.md`) and fixed every
+  path that named them | check-docs 137 -> 129: 6 AGENTS.md path and 2 naming
+  findings gone, none added
+- 2026-12-11 | W4 | Product: merged `product/glossary.md` into
+  `docs/glossary.md` (a Project terms section and a North Star entry), then
+  deleted it | check-docs 129, no new finding
+- 2026-12-11 | W4 | Product: rewrote the ten existing templates (guidance, an
+  example, one `TODO(phase-0)` marker per section the user decides, landing-page
+  notes) and added `README.md` (fill order, project types, sign-off),
+  `positioning.md`, `go-to-market.md` and `voice-and-tone.md` (copy rules, 62
+  banned phrases) | `npm run check:docs -- --gate=product` -> 67 markers in 14
+  files; check-docs 132, the product files hold only the 7 forward-reference
+  findings; check:ui 84 -> 83 (voice-file finding gone); lint, format:check and
+  typecheck exit 0; privacy greps no output
 
 ## Decision log
 
@@ -893,3 +911,53 @@ reason.
   checkpoint commits contradict the modes; external skill paths, the old `ai/`
   folder, removed scripts, unconfigured lint rules and missing helpers are gone)
   | each rule lives in AGENTS.md once; detail belongs in the docs
+- 2026-12-11 | W4 | Product: the decision template is
+  `product/decisions/pdl-000-template.md` and carries no marker | matches
+  ADR-000 and keeps PDL-001 free for the first real record (the check-docs fix
+  text suggested pdl-001); a marker in a template would never clear
+- 2026-12-11 | W4 | Product: `product/README.md` is the phase-0 hub (fill order,
+  project types) and holds the sign-off marker; it is not in the AGENTS.md index
+  | sign-off needs a place inside the gated folder; the index names the docs
+  agents read, and the README opens the folder
+- 2026-12-11 | W4 | Product: a marker is one paragraph per section the user
+  decides, starting `TODO(phase-0):` and saying what to write; the literal
+  appears nowhere else in `product/`; placeholders are backticked (`<name>`) |
+  the gate counts every occurrence, fenced code included; raw angle brackets
+  render as hidden HTML on GitHub, and check-docs skips backticked placeholders
+- 2026-12-11 | W4 | Product: the README fill order is vision, personas,
+  competitive analysis, positioning, PRD, metrics, stories, brand, voice and
+  tone, go-to-market, roadmap | each step uses the answers before it; the
+  AGENTS.md index order is unchanged
+- 2026-12-11 | W4 | Product: event names are `object_action`, snake*case, past
+  tense (`invoice_sent`); the old
+  `[category]*[action]\_[object]`convention is gone | plan section 4 fixes`object_action`; `docs/analytics.md`(docs-eng) and`src/lib/analytics`(W5) follow the map in`product/metrics.md`
+- 2026-12-11 | W4 | Product: copy rules moved from the copy guidelines in
+  `design/design-system-central.md` to `product/voice-and-tone.md`; "Something
+  went wrong" is banned, though the old guide cited it as good copy | one home
+  for copy rules; the phrase says neither what happened nor what to do
+- 2026-12-11 | W4 | Product: 62 banned phrases in three groups (hype, filler,
+  vague errors), each group saying what to write instead; left out magic, unlock
+  your, your journey, easy, just, submit, learn more, leverage, ultimate |
+  check:ui matches at word start with no word end and reads every line of
+  `strings.ts`, keys included, so these would flag real terms (magic link, an
+  Ultimate plan) and keys such as `submit`
+- 2026-12-11 | W4 | Product: dropped from the old product docs: OKRs, the
+  analytics tool list, AI prompt blocks, revision history, the roadmap's emoji
+  and Not doing list, the design brief's prompt templates and numeric motion
+  rules, milestone and layer labels | tools are chosen in phase 1; prompts are
+  tool-specific; git keeps history; non-goals live in `vision-and-strategy.md`;
+  motion values belong in tokens (handed to design)
+- 2026-12-11 | W4 | Product: incident write-ups in
+  `docs/runbooks/incident-response.md` and `tech/security.md` now go to
+  `docs/memory/gotchas.md` (or an ADR), and `docs/development-plan.md` stores
+  specs in `docs/plans/` | all three pointed at the deleted `docs/00-context/`;
+  the owning agents may reword
+- 2026-12-11 | W4 | Product: forward references kept in `product/`:
+  `design/design-system.md` (W4 design), `docs/analytics.md` (W4 docs-eng),
+  `docs/guardrails.md` (W4 docs-process), `src/lib/analytics` and
+  `src/content/strings.ts` (W5) | the plan layout fixes each path; 7 check-docs
+  findings until they exist
+- 2026-12-11 | W4 | Product: `product/go-to-market.md` names today's
+  `docs/compliance-checklist.md` and `docs/pre-launch-checklist.md`, not
+  `docs/checklists/` | no finding now; docs-eng updates both paths when it moves
+  the files
