@@ -1,53 +1,40 @@
-# ADR-002 — Styling Approach: Tailwind CSS + CSS Custom Properties for Design Tokens
+# ADR-002: Tailwind CSS v4 on generated design tokens
 
-**ID:** ADR-002 **Title:** Tailwind CSS for utilities, CSS custom properties for
-design token values **Date:** [YYYY-MM-DD] **Status:** Accepted
-
----
+Status: accepted. Date: 2026-03-15; revised 2026-12-11, when a token build
+replaced hand-copied CSS variables. Decided by: the template default.
 
 ## Context
 
-We need a consistent, maintainable styling approach that:
-
-- Integrates with AI code generation tools (v0, Cursor) effectively
-- Enforces the design token system
-- Supports dark mode well
-- Scales with team size
-- Allows Figma → code workflow
+Every surface (web pages, email, a mobile app) must use the same design values,
+and no component may hard-code a colour, size or font. Agents need one styling
+method they apply the same way every time, and a check that catches drift
+between the design values and the code.
 
 ## Decision
 
-Use **Tailwind CSS v4** for layout and spacing utilities, with **CSS custom
-properties** (CSS variables) for all design token values (colors, border radii,
-shadows). Design tokens are defined once in `design/tokens/tokens.json`,
-compiled to CSS custom properties in `src/styles/globals.css`, and referenced
-both in Tailwind theme config and directly in CSS.
+Design tokens live in `design/tokens/` as JSON, the only source of design
+values. `npm run tokens:build` generates `src/styles/tokens.css`, a Tailwind v4
+`@theme` block, and `src/styles/tokens.ts`, the same values typed for email and
+mobile. Components style with Tailwind CSS v4 utility classes built from those
+tokens, or with `var(--<name>)` in CSS. Tailwind runs through its PostCSS plugin
+(`@tailwindcss/postcss`), and its default values are turned off where a token
+group replaces them, so the utilities that exist are the token ones.
 
-## Alternatives Considered
+## Options considered
 
-| Option                          | Summary             | Why Not Chosen                                     |
-| ------------------------------- | ------------------- | -------------------------------------------------- |
-| **Tailwind + CSS custom props** | Best of both        | _Chosen_                                           |
-| Tailwind only                   | Fast, AI-friendly   | Hard-coded values — tokens hard to maintain        |
-| CSS Modules                     | Encapsulated        | Less AI code gen support; verbose for utilities    |
-| Styled Components / CSS-in-JS   | Runtime flexibility | Runtime cost; poor RSC compatibility in Next.js 15 |
-| Vanilla CSS only                | Maximum control     | Slower iteration; less AI tool ecosystem support   |
-| UnoCSS                          | Similar to Tailwind | Smaller community; fewer AI training examples      |
+| Option                                  | For                                                                       | Against                                          |
+| --------------------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------ |
+| Tailwind v4 on generated tokens         | one source for web, email and mobile; no runtime cost; checks catch drift | a build step; generated files must not be edited |
+| Tailwind with hand-copied CSS variables | no build step                                                             | the copies drift (the setup this replaced)       |
+| CSS Modules                             | scoped styles                                                             | tokens still need a pipeline; more code          |
+| CSS-in-JS                               | dynamic styles                                                            | runtime cost; awkward with Server Components     |
 
 ## Consequences
 
-### Positive
-
-- Tailwind utility classes understood by every major AI tool (v0 generates
-  Tailwind natively)
-- CSS custom properties enable true runtime dark mode (no class regeneration)
-- Token changes in one file (`tokens.json`) propagate everywhere via
-  `globals.css`
-- Easy Figma sync via Token Studio mapping to CSS variables
-- Zero runtime cost (static CSS)
-
-### Negative / Trade-offs
-
-- Two systems to learn (Tailwind + CSS custom props) — mitigated by clear rules:
-  - Tailwind: layout, flexbox, grid, media queries
-  - CSS vars: colors, brand values, shadows, motion durations
+- `npm run tokens:check` fails when the generated files differ from the JSON;
+  `npm run check:ui` rejects raw colours, px sizes and font stacks in `src/`.
+  Both run in `npm run verify`.
+- A change of design value is a JSON edit and a rebuild, never a component edit
+  (`design/design-system.md`).
+- One light theme today. A dark theme adds a dark set of semantic tokens and an
+  ADR (`design/design-system.md`).

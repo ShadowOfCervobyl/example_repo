@@ -1,140 +1,113 @@
-# System Architecture
+# Architecture
 
-**Status:** Template — **target** architecture. **Installed** pieces vary by
-milestone; see `ai/context/codebase-map.md` (Implemented vs Target).
+The big picture, the module map, the boundaries between modules and the check
+behind each boundary. Phase 1 fills in the module map; after that, update it in
+the change that adds, renames or removes a module. Decisions are ADRs in
+[decisions/](decisions/).
 
-> Describes the high-level architecture of the system. Update this when
-> architecture changes. AI agents: read this before making any cross-cutting
-> changes.
+## Big picture
 
----
-
-## System Overview
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│                        Browser (Client)                      │
-│  React 19 · Next.js 15 App Router · Tailwind · Design Tokens│
-└──────────────────┬──────────────────────────────────────────┘
-                   │ HTTPS
-┌──────────────────▼──────────────────────────────────────────┐
-│                     Next.js Edge (Vercel)                    │
-│  Middleware (Auth) · OpenGraph · Static assets · CDN         │
-└──────────────────┬──────────────────────────────────────────┘
-                   │
-         ┌─────────┴──────────┐
-         │                    │
-┌────────▼───────┐   ┌────────▼────────┐
-│  Server        │   │  API Routes /   │
-│  Components    │   │  Server Actions │
-│  (RSC)         │   │                 │
-└────────┬───────┘   └────────┬────────┘
-         │                    │
-         └─────────┬──────────┘
-                   │ Drizzle ORM
-┌──────────────────▼──────────────────────────────────────────┐
-│                      PostgreSQL (Neon)                       │
-│                    + pgBouncer (pooling)                     │
-└─────────────────────────────────────────────────────────────┘
-```
-
----
-
-## Key Patterns
-
-### Server Components by Default
-
-All pages and layouts are Server Components. Client interactivity is isolated to
-the smallest possible `'use client'` leaf components. This keeps the JS bundle
-small and improves LCP.
+One Next.js app ([ADR-001](decisions/adr-001-framework-choice.md)), built and
+deployed as one unit: a modular monolith. Each feature lives in a module with
+its own folder, public API, tests and README, so one person or agent can change
+it without reading the rest.
 
 ```
-src/app/
-  layout.tsx           ← Server Component (layout, session provider)
-  dashboard/
-    page.tsx           ← Server Component (data fetching)
-    DashboardStats.tsx ← Server Component (renders data)
-    QuickActions.tsx   ← Client Component ('use client' — has state)
+browser -> middleware (session check, once auth exists)
+        -> src/app/ route: composes, holds no logic
+        -> @/modules/<name>: logic, data access, server actions
+        -> data store and external services (chosen in phase 1)
 ```
 
-### Data Fetching
+Pages render on the server by default and call module functions there; client
+components get data as props or call a module's server actions. Every request
+that changes data checks the session and validates its input on the server
+(`tech/security.md`).
 
-- **Page-level:** Fetch in Server Components directly — no API round-trip
-- **Client-side updates:** Use server actions for mutations
-- **Real-time:** WebSocket or polling via dedicated hooks
+## Folders
 
-### Authentication Flow
+| Folder                   | Holds                                                                |
+| ------------------------ | -------------------------------------------------------------------- |
+| `src/app/`               | routes, layouts and route handlers; they compose, with no logic      |
+| `src/modules/<name>/`    | one feature: logic, data access, server actions, its sections, tests |
+| `src/components/ui`      | shared primitives and composed components (`design/components.md`)   |
+| `src/components/icons`   | the icon registry and `Icon`; the only importer of `lucide-react`    |
+| `src/content/strings.ts` | every user-facing string (`product/voice-and-tone.md`)               |
+| `src/lib/`               | shared code with no feature logic: `analytics`, helpers              |
+| `src/emails/`            | email templates, styled from `src/styles/tokens.ts`                  |
+| `src/styles/`            | `globals.css` and the generated `tokens.css` and `tokens.ts`         |
 
-```
-Request → middleware.ts (session check)
-  ↓ authorized
-RSC renders with session user
-  ↓
-Server actions verify session again (never trust client)
-  ↓
-Database mutation
-```
+Dependencies point one way: `src/app/` uses modules and shared folders; a module
+uses other modules' public APIs and shared folders; shared folders (everything
+outside `src/app/` and `src/modules/<name>/`) never import a module or a route,
+and `src/lib/` imports no component.
 
-### Error Handling
+## Modules
 
-- **Page errors:** `error.tsx` companion files per route segment
-- **API errors:** Typed `ApiResponse<T>` wrapper — `{ success, data }` |
-  `{ success: false, error }`
-- **Validation:** Zod schemas on server — never trust client-sent types
+A module is `src/modules/<name>/`, named in kebab-case (`docs/naming.md`):
 
----
+- `index.ts` is its public API and the only file other code imports, as
+  `@/modules/<name>`. It exports what callers need and nothing else, and runs no
+  code on import.
+- `README.md` says what the module does, lists its public API, the data it owns,
+  the events it fires and the modules it uses.
+- Unit tests sit next to the code; tests across modules go in
+  `tests/integration/` (`docs/testing.md`).
+- The module owns its data: its tables and queries live inside it, and other
+  modules read or change that data only through its public API
+  (`tech/data-model.md`).
+- Inside the folder, organise files as the module needs.
 
-## Module Boundaries
+Make a module for a feature with its own data or rules, usually a core entity
+from `product/prd.md`. A helper with no feature logic goes to `src/lib/`. A
+component that a second module needs moves to the shared components folder.
 
-```
-┌──────────────────────────────────────────────────────────┐
-│  src/app/          (Next.js routing — imports everything) │
-├──────────────────────────────────────────────────────────┤
-│  src/components/   (UI — imports lib, hooks, types)       │
-├──────────────────────────────────────────────────────────┤
-│  src/hooks/        (state logic — imports lib, types)     │
-├──────────────────────────────────────────────────────────┤
-│  src/lib/          (pure utils — imports types only)      │
-├──────────────────────────────────────────────────────────┤
-│  src/types/        (types — no imports)                   │
-└──────────────────────────────────────────────────────────┘
-```
+## Module map
 
-**Rule:** Lower layers cannot import from higher layers. `lib` cannot import
-from `components`.
+One row per module. Phase 1 writes the first rows from the core entities in
+`product/prd.md`.
 
----
+| Module   | Purpose      | Owns            | Public API       | Uses        |
+| -------- | ------------ | --------------- | ---------------- | ----------- |
+| `<name>` | `<one line>` | `<tables, ...>` | `<exports, ...>` | `<modules>` |
 
-## Environments
+## Boundaries and their checks
 
-| Environment    | URL                      | Database         | Branch      |
-| -------------- | ------------------------ | ---------------- | ----------- |
-| **Local**      | localhost:3000           | Local PostgreSQL | any         |
-| **Preview**    | auto-generated by Vercel | Staging DB       | PR branches |
-| **Staging**    | staging.yourapp.com      | Staging DB       | `staging`   |
-| **Production** | yourapp.com              | Production DB    | `main`      |
+A barrel file is an index that only re-exports other files. Shared folders have
+none: code imports the file it needs (`@/components/ui/<file>`). A module's
+`index.ts` is its public API, not a barrel.
 
----
+| Boundary                                      | Check                                         |
+| --------------------------------------------- | --------------------------------------------- |
+| Other modules only through `@/modules/<name>` | ESLint `no-restricted-imports`, see below     |
+| No barrel files in shared folders             | the same rule                                 |
+| `lucide-react` only inside the icons folder   | the same rule                                 |
+| Size and complexity limits                    | ESLint size rules, see below                  |
+| Design values only from tokens                | `npm run check:ui` and `npm run tokens:check` |
+| No unused files, exports or dependencies      | `npm run deadcode` (knip)                     |
+| Dependency direction; a module owns its data  | review (skill `independent-review`)           |
 
-## Observability (M-OBS)
+The import rule is one `no-restricted-imports` entry in `eslint.config.js` that
+holds every pattern, with a fixture test per pattern: one import that must fail
+and one that must pass. The size rules are `max-lines-per-function`,
+`max-lines`, `complexity`, `max-depth` and `max-params`, all at error;
+`docs/coding-standards.md` gives the numbers and how to split code that hits
+them. `npm run verify` runs every check in the table except review, before each
+push and in CI.
 
-Adopters wire at **M-OBS** — no outbound telemetry when env keys are empty:
+## Services
 
-| Concern           | Pattern                                                                       |
-| ----------------- | ----------------------------------------------------------------------------- |
-| Errors            | Sentry (or equivalent) — server + client boundaries                           |
-| Product analytics | PostHog (or equivalent) — events from `product/metrics.md`                    |
-| Health            | `GET /api/health` for deploy probes                                           |
-| Logs              | Structured server logs — no PII ([`tech/security.md`](security.md))           |
-| Runbook           | [`docs/runbooks/incident-response.md`](../docs/runbooks/incident-response.md) |
+The app ships as one unit. Moving a module into a separately deployed service
+needs an ADR that names the trigger: a different deploy cadence, a different
+scaling need, or isolation (security, failure or compliance). Until then the
+module boundary is the seam: a module reached only through its public API can be
+moved out later without changing its callers.
 
----
+## Errors and observability
 
-## Architecture Decision Records
-
-See `tech/decisions/` for all ADRs.
-
-| ADR                                              | Decision                              |
-| ------------------------------------------------ | ------------------------------------- |
-| [ADR-001](decisions/adr-001-framework-choice.md) | Next.js 15 App Router                 |
-| [ADR-002](decisions/adr-002-styling-approach.md) | Tailwind + CSS custom property tokens |
+- Every critical journey (each has a smoke spec in `tests/e2e/`) has error
+  tracking and performance measurement in production, with the tools chosen in
+  phase 1 (`tech/tech-stack.md`). Budgets: `tech/performance.md`.
+- With those tools' environment variables empty, the app sends no telemetry.
+- Users see a plain message from the strings file; details go to the server logs
+  (`tech/security.md`).

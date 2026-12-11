@@ -1,54 +1,34 @@
-# ADR-000 — Architecture Decision Record Template
+# ADR-000: Architecture decision record template
 
-**ID:** ADR-XXX **Title:** [Brief decision title] **Date:** YYYY-MM-DD
-**Author:** [Name / AI Agent] **Status:** Proposed | Accepted | Deprecated |
-Superseded by ADR-XXX
+Copy this file to `adr-<nnn>-<slug>.md` in this folder (the next free number, a
+kebab-case slug) for each technical decision: the stack, a phase-1 choice
+(database, auth, hosting, a provider), a package that shapes the code, a change
+to a module boundary or a check, a module moved into its own service. Its
+heading becomes `ADR-<nnn>: <title>`. Product decisions go in
+`product/decisions/`. Keep a record short; when a decision changes, write a new
+record and mark the old one superseded instead of editing it.
 
----
+Status: proposed, accepted, or superseded by `ADR-<nnn>`. Date: `<yyyy-mm-dd>`.
+Decided by: `<name>`.
 
 ## Context
 
-[What situation, problem, or constraint led to this decision? What are the
-forces at play? Include technical, organizational, and time constraints. This
-should be enough context that someone unfamiliar with the situation can
-understand why a decision was needed.]
+The problem and the forces at play: requirements, constraints, cost, what the
+team knows. Link the PRD section, metric or assumption behind it.
 
 ## Decision
 
-[What decision was made? State it clearly in 1–3 sentences.]
+What was decided, in one to three sentences. For a module moved into its own
+service, name the trigger: deploy cadence, scaling or isolation.
 
-## Alternatives Considered
+## Options considered
 
-| Option                | Summary         | Why Not Chosen          |
-| --------------------- | --------------- | ----------------------- |
-| **[Decision chosen]** | [Brief summary] | _This is what we chose_ |
-| [Alternative A]       | [Summary]       | [Reason rejected]       |
-| [Alternative B]       | [Summary]       | [Reason rejected]       |
+| Option            | For     | Against     |
+| ----------------- | ------- | ----------- |
+| `<chosen option>` | `<for>` | `<against>` |
+| `<other option>`  | `<for>` | `<against>` |
 
 ## Consequences
 
-### Positive
-
-- [Expected benefit 1]
-- [Expected benefit 2]
-
-### Negative / Trade-offs
-
-- [Known downside or limitation we're accepting]
-
-### Neutral / Implications
-
-- [Things that follow from this decision — not good or bad, just worth noting]
-
-## Risks & Mitigations
-
-| Risk   | Likelihood   | Impact       | Mitigation           |
-| ------ | ------------ | ------------ | -------------------- |
-| [Risk] | High/Med/Low | High/Med/Low | [How we'd handle it] |
-
-## Review Criteria
-
-This ADR should be revisited if:
-
-- [ ] [Specific condition, e.g., "User count exceeds 100k"]
-- [ ] [e.g., "The chosen library announces deprecation"]
+What gets easier, what gets harder, which docs, checks and packages change, and
+when to look at this decision again.

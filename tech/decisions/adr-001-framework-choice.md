@@ -1,52 +1,35 @@
-# ADR-001 — Framework Choice: Next.js 15 with App Router
+# ADR-001: Next.js App Router with React and TypeScript
 
-**ID:** ADR-001 **Title:** Use Next.js 15 App Router as the primary framework
-**Date:** [YYYY-MM-DD] **Status:** Accepted
-
----
+Status: accepted. Date: 2026-03-15; revised 2026-12-11. Decided by: the template
+default; a project confirms it or supersedes it in phase 1.
 
 ## Context
 
-We need to choose a primary web framework for this project. Requirements:
-
-- Server-side rendering (SEO critical)
-- TypeScript-first
-- Strong ecosystem and hiring pool
-- AI tool compatibility (Cursor, v0, Claude Code all need to understand the
-  stack)
-- Fast developer iteration velocity (vibe coding optimized)
-- Vercel deployment target
+The template starts web apps, landing pages and full products, built mostly by
+coding agents. Public pages need server rendering for search engines; one
+language should run on client and server; types must be strict; the framework
+must be widely known so that people and agents can work in it without a ramp.
+Mobile apps change the runtime through the swap table in `tech/tech-stack.md`.
 
 ## Decision
 
-Use **Next.js 15 with App Router** as the primary framework with React 19.
+Next.js 15 with the App Router, React 19 and TypeScript 5 in strict mode,
+running on Node 22.
 
-## Alternatives Considered
+## Options considered
 
-| Option                      | Summary                                           | Why Not Chosen                                           |
-| --------------------------- | ------------------------------------------------- | -------------------------------------------------------- |
-| **Next.js 15 + App Router** | RSC, server actions, streaming                    | _Chosen — best SSR + DX + AI tool support_               |
-| Remix / React Router v7     | Excellent progressive enhancement, nested routing | Smaller ecosystem, fewer AI training examples            |
-| Vite + React SPA            | Fast dev, flexible                                | No SSR, poor SEO for content pages                       |
-| Nuxt 4                      | Great Vue ecosystem                               | Team familiarity with React; fewer AI tools tuned to Vue |
-| SvelteKit                   | Excellent performance                             | Smaller community; AI code gen less reliable for Svelte  |
+| Option                 | For                                                                                     | Against                                                         |
+| ---------------------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| Next.js App Router     | server and client in one app; Server Components; static and dynamic pages; metadata API | the server and client split needs care; framework-specific APIs |
+| React Router 7 (Remix) | progressive enhancement, nested routes                                                  | smaller ecosystem                                               |
+| Vite with a React SPA  | simple and fast in development                                                          | no server rendering, weak for public pages                      |
+| SvelteKit or Nuxt      | fast, small bundles                                                                     | a second component model next to React                          |
 
 ## Consequences
 
-### Positive
-
-- Largest React ecosystem — most AI training data → better AI code generation
-- Built-in performance primitives (RSC, streaming, image optimization)
-- v0 by Vercel explicitly designed for Next.js
-- Server Components reduce client-side JS dramatically
-
-### Negative / Trade-offs
-
-- App Router has a learning curve (server vs client component mental model)
-- `'use client'` boundary requires deliberate thought
-
-### Implications
-
-- All new pages default to Server Components
-- `'use client'` must be justified — see `docs/coding-standards.md`
-- Server actions replace traditional API routes for mutations where possible
+- Pages and layouts are Server Components by default; `'use client'` goes on the
+  smallest component that needs it (`docs/coding-standards.md`).
+- Features live in modules that routes compose (`tech/architecture.md`).
+- The host must run Next.js on Node 22; hosting is chosen in phase 1
+  (`infra/README.md`).
+- A new major version of Next.js or React needs a new ADR.
