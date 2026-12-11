@@ -141,4 +141,5 @@ session can act on without asking:
 ```
 
 For a Planned change, also add a line to the plan's progress log
-(`docs/plans/README.md`). A subagent reports in the same shape, under 2k tokens.
+(`docs/plans/README.md`). A subagent that stops mid-task hands back this note,
+under 2k tokens; a finished one uses the report in `docs/workflow.md`.
