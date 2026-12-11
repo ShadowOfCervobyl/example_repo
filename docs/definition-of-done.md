@@ -1,0 +1,64 @@
+# Definition of done
+
+Work is done when all 14 items below hold. `AGENTS.md` lists the titles and the
+pull request template repeats them as a checklist. The titles are the same, in
+the same order, in all three files; `npm run check:docs` compares them.
+
+Report the evidence for each item: the command you ran and its result, or the
+file and line that shows it. If an item does not apply, say so and why (a change
+with no user-facing part fires no new events, for example).
+
+1. **Built to plan.** The change does what the approved plan says (for a small
+   change, its one-sentence intent) and stays inside that scope; every
+   acceptance criterion is met. Evidence: each criterion with the test, check or
+   observation that shows it.
+2. **Conventions followed.** Files sit where the structure puts them and follow
+   `docs/coding-standards.md`, `docs/naming.md` and the rules in `AGENTS.md`.
+   Evidence: `npm run verify` passes (lint covers size and import rules,
+   check:docs covers doc names and paths, check:ui covers raw design values).
+3. **Tests first.** Each behaviour change starts with a test that fails for the
+   right reason, then passes: the happy path and edge cases of every acceptance
+   criterion, a regression test for every bug, and unit, integration or e2e
+   tests as the change needs (`docs/testing.md`, skill `tdd`). Evidence: the red
+   run with its failure message, then the green run.
+4. **Verify passes.** `npm run verify` exits 0 on the final code. For
+   user-facing or cross-module changes, `npm run verify:full` exits 0 too.
+   Evidence: the closing summary line of each run.
+5. **Clean and lean.** Lint, types and format are clean; no lint rule is
+   disabled and no threshold lowered; no design value is hard-coded. The
+   `ponytail` and `deslop` skills have been applied to the code, the copy and
+   the docs. Evidence: the verify run, and a diff with no `eslint-disable`, no
+   lowered threshold and nothing left that ponytail or deslop would remove.
+6. **Works on the real path.** The app ran and the change was seen the way a
+   user meets it, not only through tests. Evidence: how it ran (command, URL or
+   device), the steps taken and what was seen (output or screenshot).
+7. **Docs updated.** Every doc the change touches is updated and agrees with
+   `AGENTS.md`; `npm run check:docs` passes; each decision has an ADR in
+   `tech/decisions/` or a product decision in `product/decisions/`. Evidence:
+   the docs in the diff and the check:docs result.
+8. **Events and budgets hold.** The events planned in `product/metrics.md` fire
+   with their typed payloads; accessibility (WCAG 2.2 AA,
+   `design/accessibility.md`) and performance budgets (`tech/performance.md`)
+   hold. Evidence: the event tests, the axe smoke specs and the budget results
+   of `npm run verify:full`.
+9. **Secure.** No secrets in code, history or logs; inputs are validated at each
+   trust boundary; `npm audit --audit-level=high` reports no new high or
+   critical advisory (`tech/security.md`). Evidence: the gitleaks result in
+   verify, where each input is validated (file and line), the audit summary.
+10. **Independently reviewed.** A reviewer with fresh context, given only the
+    plan and the diff, checked correctness, requirement gaps, tests and security
+    (skill `independent-review`). Each finding is fixed or recorded with its
+    reason. Evidence: the findings and what happened to each.
+11. **Memory updated.** `docs/memory/progress.md` says what was done and what is
+    next; `docs/memory/gotchas.md` holds anything that surprised you; follow-ups
+    are recorded (`docs/context-and-memory.md`). Evidence: those files in the
+    diff.
+12. **Signed off.** The user, or whoever asked for the work, accepted it.
+    Evidence: their approval, quoted or linked.
+13. **Committed, not pushed.** Committed on a feature branch with a conventional
+    message and the hooks on (never `--no-verify`); pushed, merged or deployed
+    only when the user said so. Evidence: the branch's `git log`, and the user's
+    words for any push.
+14. **Evidence for every claim.** The report pairs each claim with its evidence;
+    anything unfinished, skipped or unverified is reported as partial. Evidence:
+    the report itself.
