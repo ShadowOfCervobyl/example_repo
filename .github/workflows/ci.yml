@@ -15,47 +15,10 @@ concurrency:
 permissions:
   contents: read
 
-env:
-  NODE_VERSION: "20"
-
 jobs:
-  detect-phase:
-    name: "1 · Setup — Detect CI Phase"
-    runs-on: ubuntu-latest
-    outputs:
-      is_full_gate: ${{ steps.phase.outputs.is_full_gate }}
-      phase_label: ${{ steps.phase.outputs.phase_label }}
-    steps:
-      - uses: actions/checkout@v4
-
-      - id: phase
-        name: Detect template vs full gate
-        run: |
-          if [ -f .template-ci ]; then
-            echo "is_full_gate=false" >> "$GITHUB_OUTPUT"
-            echo "phase_label=Template (M0–M3)" >> "$GITHUB_OUTPUT"
-          else
-            echo "is_full_gate=true" >> "$GITHUB_OUTPUT"
-            echo "phase_label=Full gate (M4+)" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Write pipeline summary
-        run: |
-          echo "## CI phase: ${{ steps.phase.outputs.phase_label }}" >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          if [ -f .template-ci ]; then
-            echo "| Stage | Jobs |" >> "$GITHUB_STEP_SUMMARY"
-            echo "| --- | --- |" >> "$GITHUB_STEP_SUMMARY"
-            echo "| Runs | Security, Quality, Build, Template verify |" >> "$GITHUB_STEP_SUMMARY"
-            echo "| Skipped | Unit tests, Coverage, E2E, A11y, Lighthouse |" >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "Full quality gate — all jobs enabled." >> "$GITHUB_STEP_SUMMARY"
-          fi
-
   secrets:
     name: "2 · Security — Secret Scan (Gitleaks)"
     runs-on: ubuntu-latest
-    needs: [detect-phase]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -69,14 +32,13 @@ jobs:
   audit:
     name: "2 · Security — Dependency Audit"
     runs-on: ubuntu-latest
-    needs: [detect-phase]
     steps:
       - uses: actions/checkout@v4
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version-file: .nvmrc
           cache: npm
 
       - name: Verify lockfile present
@@ -91,14 +53,14 @@ jobs:
   quality:
     name: "3 · Quality — Lint, Typecheck & Design Tokens"
     runs-on: ubuntu-latest
-    needs: [secrets, audit, detect-phase]
+    needs: [secrets, audit]
     steps:
       - uses: actions/checkout@v4
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version-file: .nvmrc
           cache: npm
 
       - name: Install dependencies (npm ci)
@@ -119,7 +81,6 @@ jobs:
   docs-gate:
     name: "3 · Quality — Docs Gate (PR only)"
     runs-on: ubuntu-latest
-    needs: [detect-phase]
     if: |
       github.event_name == 'pull_request' &&
       !contains(github.event.pull_request.title, '[skip-docs-gate]')
@@ -148,31 +109,10 @@ jobs:
 
           echo "Docs gate passed (source: ${SRC_CHANGES} files, docs: ${DOC_CHANGES} files)."
 
-  template-verify:
-    name: "4 · Template — Repo Verification"
-    runs-on: ubuntu-latest
-    needs: [quality, detect-phase]
-    if: needs.detect-phase.outputs.is_full_gate != 'true'
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: npm
-
-      - name: Install dependencies (npm ci)
-        run: npm ci
-
-      - name: Run template verification
-        run: npm run ci:verify-template
-
   test:
     name: "4 · Tests — Unit Tests (Shard ${{ matrix.shard }}/4)"
     runs-on: ubuntu-latest
-    needs: [quality, detect-phase]
-    if: needs.detect-phase.outputs.is_full_gate == 'true'
+    needs: [quality]
     strategy:
       fail-fast: false
       matrix:
@@ -183,7 +123,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version-file: .nvmrc
           cache: npm
 
       - name: Install dependencies (npm ci)
@@ -216,15 +156,14 @@ jobs:
   coverage-gate:
     name: "4 · Tests — Coverage Gate (≥80%)"
     runs-on: ubuntu-latest
-    needs: [test, detect-phase]
-    if: needs.detect-phase.outputs.is_full_gate == 'true'
+    needs: [test]
     steps:
       - uses: actions/checkout@v4
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version-file: .nvmrc
           cache: npm
 
       - name: Install dependencies (npm ci)
@@ -272,8 +211,7 @@ jobs:
   integration:
     name: "4 · Tests — Integration"
     runs-on: ubuntu-latest
-    needs: [quality, detect-phase]
-    if: needs.detect-phase.outputs.is_full_gate == 'true'
+    needs: [quality]
     # Soft-fail until TEST_DATABASE_URL is configured in GitHub Actions secrets.
     continue-on-error: true
     steps:
@@ -282,7 +220,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version-file: .nvmrc
           cache: npm
 
       - name: Install dependencies (npm ci)
@@ -296,15 +234,14 @@ jobs:
   dead-code:
     name: "4 · Hygiene — Dead Code Check"
     runs-on: ubuntu-latest
-    needs: [quality, detect-phase]
-    if: needs.detect-phase.outputs.is_full_gate == 'true'
+    needs: [quality]
     steps:
       - uses: actions/checkout@v4
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version-file: .nvmrc
           cache: npm
 
       - name: Install dependencies (npm ci)
@@ -316,15 +253,14 @@ jobs:
   accessibility:
     name: "4 · Tests — Accessibility"
     runs-on: ubuntu-latest
-    needs: [quality, detect-phase]
-    if: needs.detect-phase.outputs.is_full_gate == 'true'
+    needs: [quality]
     steps:
       - uses: actions/checkout@v4
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version-file: .nvmrc
           cache: npm
 
       - name: Install dependencies (npm ci)
@@ -336,18 +272,14 @@ jobs:
   build:
     name: "5 · Build — Production Build"
     runs-on: ubuntu-latest
-    needs: [quality, detect-phase, coverage-gate]
-    if: |
-      always() &&
-      needs.quality.result == 'success' &&
-      (needs.coverage-gate.result == 'success' || needs.coverage-gate.result == 'skipped')
+    needs: [quality, coverage-gate]
     steps:
       - uses: actions/checkout@v4
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version-file: .nvmrc
           cache: npm
 
       - name: Install dependencies (npm ci)
@@ -368,9 +300,8 @@ jobs:
   e2e:
     name: "6 · E2E — Playwright (Shard ${{ matrix.shard }}/4)"
     runs-on: ubuntu-latest
-    needs: [build, detect-phase]
+    needs: [build]
     if: |
-      needs.detect-phase.outputs.is_full_gate == 'true' &&
       github.event_name == 'pull_request' &&
       (github.base_ref == 'main' || github.base_ref == 'staging')
     strategy:
@@ -383,7 +314,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version-file: .nvmrc
           cache: npm
 
       - name: Install dependencies (npm ci)
@@ -420,7 +351,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version-file: .nvmrc
           cache: npm
 
       - name: Install dependencies (npm ci)
@@ -446,17 +377,15 @@ jobs:
   lighthouse:
     name: "6 · Performance — Lighthouse Budget"
     runs-on: ubuntu-latest
-    needs: [build, detect-phase]
-    if: |
-      needs.detect-phase.outputs.is_full_gate == 'true' &&
-      github.event_name == 'pull_request'
+    needs: [build]
+    if: github.event_name == 'pull_request'
     steps:
       - uses: actions/checkout@v4
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version-file: .nvmrc
           cache: npm
 
       - name: Install dependencies (npm ci)
@@ -479,12 +408,10 @@ jobs:
     name: "7 · Summary — Pipeline Complete"
     runs-on: ubuntu-latest
     needs:
-      - detect-phase
       - secrets
       - audit
       - quality
       - docs-gate
-      - template-verify
       - test
       - coverage-gate
       - integration
@@ -498,17 +425,15 @@ jobs:
     steps:
       - name: Pipeline passed
         if: |
-          needs.detect-phase.result == 'success' &&
           needs.secrets.result == 'success' &&
           needs.audit.result == 'success' &&
           needs.quality.result == 'success' &&
           (needs.docs-gate.result == 'success' || needs.docs-gate.result == 'skipped') &&
-          (needs.template-verify.result == 'success' || needs.template-verify.result == 'skipped') &&
-          (needs.test.result == 'success' || needs.test.result == 'skipped') &&
-          (needs.coverage-gate.result == 'success' || needs.coverage-gate.result == 'skipped') &&
-          (needs.integration.result == 'success' || needs.integration.result == 'skipped') &&
-          (needs.dead-code.result == 'success' || needs.dead-code.result == 'skipped') &&
-          (needs.accessibility.result == 'success' || needs.accessibility.result == 'skipped') &&
+          needs.test.result == 'success' &&
+          needs.coverage-gate.result == 'success' &&
+          needs.integration.result == 'success' &&
+          needs.dead-code.result == 'success' &&
+          needs.accessibility.result == 'success' &&
           needs.build.result == 'success' &&
           (needs.e2e.result == 'success' || needs.e2e.result == 'skipped') &&
           (needs.e2e-report.result == 'success' || needs.e2e-report.result == 'skipped') &&
@@ -517,17 +442,15 @@ jobs:
 
       - name: Pipeline failed
         if: |
-          !(needs.detect-phase.result == 'success' &&
-          needs.secrets.result == 'success' &&
+          !(needs.secrets.result == 'success' &&
           needs.audit.result == 'success' &&
           needs.quality.result == 'success' &&
           (needs.docs-gate.result == 'success' || needs.docs-gate.result == 'skipped') &&
-          (needs.template-verify.result == 'success' || needs.template-verify.result == 'skipped') &&
-          (needs.test.result == 'success' || needs.test.result == 'skipped') &&
-          (needs.coverage-gate.result == 'success' || needs.coverage-gate.result == 'skipped') &&
-          (needs.integration.result == 'success' || needs.integration.result == 'skipped') &&
-          (needs.dead-code.result == 'success' || needs.dead-code.result == 'skipped') &&
-          (needs.accessibility.result == 'success' || needs.accessibility.result == 'skipped') &&
+          needs.test.result == 'success' &&
+          needs.coverage-gate.result == 'success' &&
+          needs.integration.result == 'success' &&
+          needs.dead-code.result == 'success' &&
+          needs.accessibility.result == 'success' &&
           needs.build.result == 'success' &&
           (needs.e2e.result == 'success' || needs.e2e.result == 'skipped') &&
           (needs.e2e-report.result == 'success' || needs.e2e-report.result == 'skipped') &&

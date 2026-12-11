@@ -86,17 +86,43 @@ export default tseslint.config(
     },
   },
 
+  // Size and complexity limits (errors). Test files are exempt from the two size rules only.
+  {
+    rules: {
+      "max-lines-per-function": ["error", { max: 50, skipBlankLines: true, skipComments: true }],
+      "max-lines": ["error", { max: 300, skipBlankLines: true, skipComments: true }],
+      complexity: ["error", 10],
+      "max-depth": ["error", 3],
+      "max-params": ["error", 4],
+    },
+  },
+  {
+    files: ["**/*.test.*", "**/*.spec.*", "tests/**"],
+    rules: {
+      "max-lines-per-function": "off",
+      "max-lines": "off",
+    },
+  },
+
+  // Plain JS (scripts, configs): Node globals, no type-aware rules (not in tsconfig).
+  {
+    files: ["**/*.{js,mjs,cjs}"],
+    ...tseslint.configs.disableTypeChecked,
+    languageOptions: {
+      ...tseslint.configs.disableTypeChecked.languageOptions,
+      globals: {
+        process: "readonly",
+        console: "readonly",
+        URL: "readonly",
+        Buffer: "readonly",
+        setTimeout: "readonly",
+        clearTimeout: "readonly",
+      },
+    },
+  },
+
   // Ignore build outputs and generated files
   {
-    ignores: [
-      ".next/**",
-      "next-env.d.ts",
-      "out/**",
-      "dist/**",
-      "node_modules/**",
-      "*.config.js", // Allow config files to be less strict
-      "*.config.ts", // Vitest, Playwright, Tailwind configs
-      "scripts/**", // Scripts can use console.log
-    ],
+    ignores: [".next/**", "next-env.d.ts", "out/**", "dist/**", "node_modules/**", "coverage/**"],
   },
 );

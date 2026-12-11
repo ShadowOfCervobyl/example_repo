@@ -43,39 +43,43 @@ function walkTokens(obj, path = "") {
   }
 }
 
-function validateToken(path, token) {
-  // Rule 1: Must have $value and $type
+function checkRequired(path, token) {
   if (!token.$value && token.$value !== 0) {
     errors.push(`${path}: Missing $value`);
   }
   if (!token.$type) {
     errors.push(`${path}: Missing $type`);
   }
+}
 
+function checkColor(path, token) {
+  if (token.$type !== "color") return;
+  const val = token.$value;
+  const isHex = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(val);
+  const isAlias = /^\{.+\}$/.test(val);
   // Rule 2: Color tokens must be hex or alias
-  if (token.$type === "color") {
-    const val = token.$value;
-    const isHex = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(val);
-    const isAlias = /^\{.+\}$/.test(val);
-    if (!isHex && !isAlias) {
-      errors.push(`${path}: Color value "${val}" must be hex (#rrggbb) or alias ({path.to.token})`);
-    }
+  if (!isHex && !isAlias) {
+    errors.push(`${path}: Color value "${val}" must be hex (#rrggbb) or alias ({path.to.token})`);
   }
-
   // Rule 3: No raw hex colors in semantic tokens (should use aliases)
-  if (path.startsWith("semantic.") && token.$type === "color") {
-    const isAlias = /^\{.+\}$/.test(token.$value);
-    if (!isAlias) {
-      warnings.push(`${path}: Semantic color should reference a primitive token, not a raw value`);
-    }
+  if (path.startsWith("semantic.") && !isAlias) {
+    warnings.push(`${path}: Semantic color should reference a primitive token, not a raw value`);
   }
+}
 
+function checkDimension(path, token) {
+  if (token.$type !== "dimension" || typeof token.$value !== "string") return;
   // Rule 4: Dimension tokens should include px
-  if (token.$type === "dimension" && typeof token.$value === "string") {
-    if (!token.$value.endsWith("px") && !token.$value.endsWith("%") && !/^\{/.test(token.$value)) {
-      warnings.push(`${path}: Dimension value "${token.$value}" should include a unit (px, %)`);
-    }
+  const hasUnit = token.$value.endsWith("px") || token.$value.endsWith("%");
+  if (!hasUnit && !/^\{/.test(token.$value)) {
+    warnings.push(`${path}: Dimension value "${token.$value}" should include a unit (px, %)`);
   }
+}
+
+function validateToken(path, token) {
+  checkRequired(path, token);
+  checkColor(path, token);
+  checkDimension(path, token);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -104,4 +108,6 @@ const tokenCount = (function count(obj) {
   return n;
 })(tokens);
 
-console.log(`✅ Design tokens valid — ${tokenCount} tokens, ${warnings.length} warnings`);
+process.stdout.write(
+  `✅ Design tokens valid — ${tokenCount} tokens, ${warnings.length} warnings\n`,
+);

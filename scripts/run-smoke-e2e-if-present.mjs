@@ -26,7 +26,7 @@ function hasE2eSpecs(dir) {
 }
 
 if (!hasE2eSpecs("tests/e2e")) {
-  console.log("[smoke-e2e] No E2E tests found — skipping smoke suite.");
+  process.stdout.write("[smoke-e2e] No E2E tests found — skipping smoke suite.\n");
   process.exit(0);
 }
 

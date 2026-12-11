@@ -2,7 +2,8 @@
 
 ## Good Tests
 
-**Integration-style**: Test through real interfaces, not mocks of internal parts.
+**Integration-style**: Test through real interfaces, not mocks of internal
+parts.
 
 ```typescript
 // GOOD: Tests observable behavior
@@ -60,7 +61,8 @@ test("createUser makes user retrievable", async () => {
 });
 ```
 
-**Tautological tests**: Expected value restates the implementation, so the test passes by construction.
+**Tautological tests**: Expected value restates the implementation, so the test
+passes by construction.
 
 ```typescript
 // BAD: Expected value is recomputed the way the code computes it
