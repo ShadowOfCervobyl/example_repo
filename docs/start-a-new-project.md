@@ -1,185 +1,138 @@
-# Template Customization Guide
+# Start a new project
 
-> **Layer C — Adopter guide.** Same steps for every project forked from this
-> template. Policy lives in Layer A files (`docs/development-plan.md`,
-> `AGENTS.md`, `NAMING_CONVENTIONS.md`) — keep those unless the stack changes
-> (ADR + human approval).
+The steps that turn this template into a project's own repository, done once
+before phase 0. They need admin rights on the new repository, so the user runs
+them, or tells an agent to run each one. Then phase 0 starts
+(`docs/development-plan.md`).
 
-**Template status:** **Approved** — governance, agent rules, and design token
-_policy_ ship with this template. **Installed** — your app scaffold, tests, full
-CI profile, and observability SDKs are _your_ milestones below.
+You need the GitHub CLI, signed in (`gh auth status`), and the local tools in
+`infra/README.md` (Local setup).
 
-See also: [compliance-checklist.md](compliance-checklist.md) ·
-[development-plan.md](development-plan.md)
+## 1. Create the repository
 
----
+```bash
+gh repo create <owner>/<repo> --template <template-owner>/<template-repo> --private --clone
+cd <repo>
+git push origin main:staging
+gh repo edit <owner>/<repo> --default-branch staging
+```
 
-## What works on day one vs what you build
+- Choose `--public` or `--private` now. Rulesets (step 2) work in public
+  repositories on every GitHub plan, but in private ones only with GitHub Pro,
+  Team or Enterprise Cloud.
+- The new repository starts with one commit on `main`, without the template's
+  history or other branches. The push creates `staging` at the same commit.
+- `staging` becomes the default branch, so clones, pull requests and Dependabot
+  start from it; `main` only receives promotions and carries the release tags
+  (`docs/git-and-ci.md`).
+- Set up your machine as `infra/README.md` (Local setup) says, until
+  `npm run verify` passes.
 
-| Area                                                       | Approved (in template)     | Installed (your milestones)     |
-| ---------------------------------------------------------- | -------------------------- | ------------------------------- |
-| Agent rules, naming, security policy                       | Yes                        | —                               |
-| Design token _policy_ (`design/tokens/tokens.json` schema) | Yes                        | Brand values at **M-D1**        |
-| `product/*`, `vision.md` structure                         | Placeholders               | Fill at **M-P0**                |
-| Next.js app (`src/app/`)                                   | —                          | **M1**                          |
-| Unit / E2E / a11y tests                                    | READMEs only               | **M2–M3**                       |
-| Full `ci:push` parity                                      | Documented                 | **M4** (after scaffold + tests) |
-| Sentry / PostHog SDKs                                      | Env var _names_ documented | **M-OBS**                       |
-| SEO (`robots.ts`, sitemap, metadata)                       | Policy in `tech/seo.md`    | **M-SEO**                       |
+## 2. Protect `main` and `staging`
 
----
+A repository made from a template does not inherit its rulesets. Without them,
+the push rule in `AGENTS.md` is only an instruction. These rulesets block direct
+pushes, force pushes and deletion on both branches:
 
-## M0 — Rename and orient (every fork)
+```bash
+REPO=<owner>/<repo>
+protect() { # protect <branch> <merge method>
+  gh api --method POST "repos/$REPO/rulesets" --input - <<EOF
+{
+  "name": "protect $1",
+  "target": "branch",
+  "enforcement": "active",
+  "conditions": { "ref_name": { "include": ["refs/heads/$1"], "exclude": [] } },
+  "rules": [
+    { "type": "deletion" },
+    { "type": "non_fast_forward" },
+    { "type": "pull_request", "parameters": {
+        "allowed_merge_methods": ["$2"],
+        "required_approving_review_count": 0,
+        "dismiss_stale_reviews_on_push": false,
+        "require_code_owner_review": false,
+        "require_last_push_approval": false,
+        "required_review_thread_resolution": false } }
+  ]
+}
+EOF
+}
+protect staging squash
+protect main merge
+gh api "repos/$REPO/rulesets" --jq '.[].name'
+```
 
-1. Replace `[Project Name]` / `[App Name]` in `CLAUDE.md`, `README.md`,
-   `product/*`, `product/vision-and-strategy.md`, and your local env files (see
-   `.env.example` for variable names — never commit secrets).
-2. Update `ai/context/codebase-map.md` **Implemented** table for your repo.
-3. Confirm branch strategy matches [CONTRIBUTING.md](../CONTRIBUTING.md):
-   `main` + `staging` (+ optional `development`).
-4. If using AI agents: follow [development-plan.md §11](development-plan.md)
-   (skills-first, token efficiency).
+- `pull_request` makes every change arrive through a pull request,
+  `non_fast_forward` blocks force pushes, and `deletion` keeps the branch.
+- `staging` takes squash merges and `main` merge commits, as the branch flow in
+  `docs/git-and-ci.md` needs.
+- There is no bypass list, so the rules also bind agents that work with your
+  credentials.
+- With a team, raise `required_approving_review_count` to 1 and set
+  `require_code_owner_review` to `true`.
 
----
+The push of `staging` in step 1 started the first CI run. When it has finished,
+list its check names, then add a ruleset that requires them on both branches,
+with one `context` entry per CI job in `docs/git-and-ci.md`:
 
-## Parallel tracks and milestones
+```bash
+gh api "repos/$REPO/commits/$(git rev-parse origin/staging)/check-runs" --jq '.check_runs[].name'
+gh api --method POST "repos/$REPO/rulesets" --input - <<'EOF'
+{
+  "name": "require CI",
+  "target": "branch",
+  "enforcement": "active",
+  "conditions": { "ref_name": { "include": ["refs/heads/staging", "refs/heads/main"], "exclude": [] } },
+  "rules": [
+    { "type": "required_status_checks", "parameters": {
+        "strict_required_status_checks_policy": false,
+        "required_status_checks": [ { "context": "<check name>" } ] } }
+  ]
+}
+EOF
+```
 
-Complete **M-P0** and **M-D0** before **M1**. Complete **M-OBS** before **M5**
-(staging with real users).
+## 3. Turn on Dependabot
 
-| Milestone | Engineering                                     | Design                         | Product                                     | Publish                                            | Observability         |
-| --------- | ----------------------------------------------- | ------------------------------ | ------------------------------------------- | -------------------------------------------------- | --------------------- |
-| **M-P0**  | —                                               | —                              | PRD, NSM, personas, stories, metrics events | —                                                  | —                     |
-| **M-D0**  | —                                               | design-brief + vision          | —                                           | —                                                  | —                     |
-| **M-D1**  | —                                               | Brand tokens + contrast check  | —                                           | —                                                  | —                     |
-| **M1**    | `src/app/`, `next.config`                       | Wire `globals.css`, a11y shell | —                                           | Page title + H1                                    | —                     |
-| **M-D2**  | —                                               | shadcn init (approved dep)     | —                                           | —                                                  | —                     |
-| **M-SEO** | —                                               | —                              | —                                           | metadata, robots, sitemap, `llms.txt`              | —                     |
-| **M-OBS** | logger, `/api/health`                           | —                              | Wire events from `product/metrics.md`       | —                                                  | Sentry, PostHog       |
-| **M2**    | Unit tests, coverage ≥80%                       | —                              | US → test mapping                           | —                                                  | —                     |
-| **M3**    | Playwright smoke for P0 flows                   | —                              | —                                           | —                                                  | —                     |
-| **M4**    | Remove template-phase marker; auth+DB if needed | Lighthouse in CI               | —                                           | —                                                  | Staging alerts        |
-| **M5**    | `ci:pr` → staging                               | UI + copy PR checks            | PR links US / metrics                       | `SEO:` on PR                                       | New events in metrics |
-| **M6**    | Production promote                              | —                              | OKR baseline                                | [pre-launch-checklist.md](pre-launch-checklist.md) | Monitoring sign-off   |
+```bash
+gh api --method PUT "repos/$REPO/vulnerability-alerts"
+gh api --method PUT "repos/$REPO/automated-security-fixes"
+```
 
-### M-P0 (product)
+The first turns on dependency alerts and the dependency graph, the second
+security updates. Security updates open pull requests against the default
+branch, now `staging`; version updates are set in `.github/dependabot.yml`
+(`tech/security.md`, Dependencies).
 
-- [ ] [product/prd.md](../product/prd.md) — problem, NSM, P0 scope, out-of-scope
-- [ ] [product/personas.md](../product/personas.md) — primary persona
-- [ ] [product/user-stories.md](../product/user-stories.md) — ≥1 P0 story with
-      error-state AC
-- [ ] [product/metrics.md](../product/metrics.md) — North Star + Core Events
-      table (names only)
-- [ ] [product/roadmap.md](../product/roadmap.md) — NOW items linked to US-IDs
-- [ ] [docs/glossary.md](glossary.md) — project terms (product entities)
+## 4. Make it yours
 
-### M-D0–D2 (design)
+Work on a branch from `staging`, for example `chore/project-setup`.
 
-- [ ] [product/brand.md](../product/brand.md) — voice and references
-- [ ] [product/vision-and-strategy.md](../product/vision-and-strategy.md)
-- [ ] **M-D1:** Customize `design/tokens/tokens.json`; sync
-      `src/styles/globals.css`; `npm run validate-tokens`
-- [ ] **M-D2:** `npx shadcn@latest init` — human-approved dependency
+1. Licence. This template is MIT-licensed, copyright abyssLabs; choose the
+   project's own licence with whoever owns the project.
+   - Open source: replace `LICENSE` with the chosen licence, your name or
+     company and the year, and set `"license"` in `package.json` to its SPDX
+     identifier, such as `"MIT"`.
+   - Closed source: replace `LICENSE` with your own terms, or delete it, and set
+     `"license": "UNLICENSED"` in `package.json`.
+   - Unless the project belongs to the template's holder, keep the template's
+     licence text: move it into `THIRD_PARTY_NOTICES.md` as the notice for the
+     template, and point the lines there that name `LICENSE` at it. Keep the
+     licence files in `.agents/skills/` either way.
+2. Names. In `package.json`, set `name` (kebab-case) and `description`, then run
+   `npm install` to update `package-lock.json`. Replace the template's title and
+   first paragraph in `README.md`, the app name in the values of `.env.example`
+   (names stay), the owners in `.github/CODEOWNERS` and the repository in
+   `.github/ISSUE_TEMPLATE/config.yml`. Find what is left with
+   `git grep -n -E 'your-org|your-project-name|\[(App Name|ORG|REPO)\]'`.
+3. Run `npm run verify`, commit (`chore: set up the project`), then open a pull
+   request into `staging` and promote `main` (`docs/git-and-ci.md`). This first
+   round trip shows that the rulesets and CI work.
 
-### M1 (engineering + design shell)
+Deploys stay off until phase 1 chooses a host (`infra/README.md`).
 
-- [ ] `src/app/layout.tsx` — import `src/styles/globals.css`, `<html lang="…">`,
-      skip-to-main link
-- [ ] `src/app/page.tsx` — token-based styles only; title + H1 copy defined
-- [ ] Harden `src/lib/api.ts` fetch wrapper (`response.ok`) if present
-- [ ] Security headers in `next.config` per
-      [tech/security.md](../tech/security.md)
+## 5. Start phase 0
 
-### M-SEO (publish)
-
-- [ ] Root `metadata` export; `robots.ts`; `sitemap.ts`
-- [ ] JSON-LD stub on home; `public/llms.txt` for technical products
-- [ ] See [tech/seo.md](../tech/seo.md)
-
-### M-OBS (observability)
-
-- [ ] Sentry + PostHog behind env vars — **no outbound telemetry if keys empty**
-- [ ] Structured server logging per [tech/security.md](../tech/security.md) §
-      Logging
-- [ ] `GET /api/health`; verify staging in Sentry / PostHog live view
-- [ ] [docs/runbooks/incident-response.md](runbooks/incident-response.md)
-- [ ] EU: document consent before enabling analytics
-      ([tech/security.md](../tech/security.md))
-
----
-
-## CI tiers (template phase → full gates)
-
-Adopter-facing names:
-
-| Tier                      | Command                               | When                                   |
-| ------------------------- | ------------------------------------- | -------------------------------------- |
-| **Template check (fast)** | `npm run ci:commit`                   | Every commit (lint-staged + typecheck) |
-| **Template push**         | format check; smoke optional until M3 | Pre-push while scaffold incomplete     |
-| **Full check (pre-PR)**   | `npm run ci:push`                     | After **M4** — full local parity       |
-| **Pre-PR extended**       | `npm run ci:pr`                       | Before opening PR to `staging`         |
-
-Gitleaks runs in **full** `ci:push` (Tier 2), not on every pre-commit hook.
-
-**Non-negotiable in every tier (including template):** ESLint zero warnings
-(`--max-warnings 0` via lint-staged on commit); **never** `--no-verify` on
-commit or push. Template phase defers full `ci:push`, not lint discipline.
-
-Optional future scripts (not required in template skeleton): `ci:template`,
-`ci:verify-template`, `.template-ci` marker — see
-[compliance-checklist.md](compliance-checklist.md) § Deferred.
-
----
-
-## Coverage vs product KPIs
-
-| Term          | Meaning                                                                 |
-| ------------- | ----------------------------------------------------------------------- |
-| **Coverage**  | Vitest line/branch/function % — CI gate ≥80% after **M2**               |
-| **Core KPIs** | Business metrics in `product/metrics.md` — PostHog etc. after **M-OBS** |
-
-Do not confuse test coverage with signup conversion or revenue.
-
----
-
-## Traceability (P0 flows)
-
-| User story | Test(s)               | Analytics event            |
-| ---------- | --------------------- | -------------------------- |
-| US-XXX     | `tests/e2e/….spec.ts` | `event_name` in metrics.md |
-
----
-
-## MCP security (one page)
-
-- One [connector card](../ai/mcp/connector-card-template.md) per MCP server
-- Never allow MCP actions outside the card's allowed list
-- Postgres MCP: disable by default until production DB policy is defined
-- Sanitize untrusted user content before it enters prompts
-
----
-
-## Teams using AI agents
-
-Mandatory: [development-plan.md §11](development-plan.md) — load domain skills
-before implementing; progressive context loading; search before reading whole
-trees. See [AGENTS.md](../AGENTS.md) Skill Routing.
-
----
-
-## FAQ
-
-**What is template phase?** Policy and docs are ready; app scaffold and full CI
-may not be. Use milestones until **Installed** catches **Approved**.
-
-**When do I run full CI?** After **M4** when tests, build, and dependencies
-support `npm run ci:push`.
-
-**When do I customize brand tokens?** **M-D1**, before brand-specific UI.
-
-**Can I change Layer A policy?** Only with team agreement and ADR — otherwise
-customize Layer B placeholders and build Layer C milestones.
-
-**Can I skip hooks when CI isn't fully green yet?** No. Never `--no-verify` on
-commit or push. Fix lint/typecheck failures; defer only the gates listed for
-M0–M3 (full `ci:push`), not ESLint zero warnings.
+Add the first entry to `docs/memory/progress.md` (format:
+`docs/context-and-memory.md`): setup done, next phase 0. Then start phase 0 in a
+fresh session: `docs/development-plan.md` and the `product/README.md` hub.

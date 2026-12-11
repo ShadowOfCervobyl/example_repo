@@ -23,7 +23,8 @@ changes.
 
 ## Branch flow
 
-1. A feature branch starts from `staging` (`docs/workflow.md`).
+1. A feature branch starts from `staging`, the default branch of a project's
+   repository (`docs/start-a-new-project.md`, `docs/workflow.md`).
 2. A pull request takes it into `staging`. CI must pass; the branch is squash
    merged, so the pull request title becomes the commit subject and follows the
    commit format.
@@ -100,10 +101,10 @@ secrets and the steps: `infra/README.md`.
 
 Version updates open pull requests against `staging` (`target-branch: staging`
 in `.github/dependabot.yml`), so they take the same path as any change. What is
-grouped and how often: `tech/security.md` (Dependencies). Dependabot's security
-updates always target the default branch, `main`, and would skip `staging`, so
-they stay off: a security alert is fixed on a branch from `staging`, like any
-change.
+grouped and how often: `tech/security.md` (Dependencies). Security updates
+always target the default branch: with `staging` as the default they take the
+same path. In a repository whose default is still `main`, they would skip
+`staging`, so leave them off there and fix an alert on a branch from `staging`.
 
 ## Branch protection
 
