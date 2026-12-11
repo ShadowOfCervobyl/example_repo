@@ -42,6 +42,6 @@ Always state which mode applies at session start.
 ## Related
 
 - [AGENTS.md](../AGENTS.md) — hard limits and skill routing
-- [docs/template-customization.md](template-customization.md) — adopter
-  milestones
+- [docs/start-a-new-project.md](start-a-new-project.md) — setting up a new
+  project
 - [ai/mcp/README.md](../ai/mcp/README.md) — MCP connector cards

@@ -56,13 +56,13 @@ rg '"lint".*max-warnings 0' package.json
 
 ## § Adopter (any fork)
 
-After M0:
+After setup:
 
 - [ ] `[Project Name]` replaced in Layer B files
-- [ ] Approved vs Installed table in
-      [template-customization.md](template-customization.md) reflects your repo
+- [ ] Steps in [start-a-new-project.md](start-a-new-project.md) done
 - [ ] Layer A kept unless stack changed (ADR)
-- [ ] Milestones M-P0, M-D0 complete before M1 UI work
+- [ ] Phase 0 signed off before any UI work
+      ([development-plan.md](development-plan.md))
 
 ---
 

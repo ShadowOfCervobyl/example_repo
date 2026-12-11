@@ -4,8 +4,8 @@
 > tests. AI agents: load this when tasked with writing or fixing tests.
 
 **Template status:** **Approved** — conventions and pyramid documented.
-**Installed** — Vitest/Playwright suites and ≥80% coverage at **M2–M3**. See
-`docs/template-customization.md`.
+**Installed** — Vitest/Playwright suites and ≥80% coverage grow with each slice
+in phase 2 (`docs/development-plan.md`).
 
 ---
 

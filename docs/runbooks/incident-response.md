@@ -1,7 +1,7 @@
 # Incident Response Runbook (Stub)
 
-> **Layer C — Adopter ops.** Customize contacts and URLs at **M-OBS**. Generic
-> procedure any project can fork.
+> **Layer C — Adopter ops.** Customize contacts and URLs in phase 1, when the
+> monitoring tools are chosen. Generic procedure any project can fork.
 
 ---
 
@@ -44,4 +44,4 @@
 
 - [tech/security.md](../../tech/security.md)
 - [pre-launch-checklist.md](../pre-launch-checklist.md)
-- [template-customization.md](../template-customization.md) § M-OBS
+- [infra/README.md](../../infra/README.md) § Monitoring
