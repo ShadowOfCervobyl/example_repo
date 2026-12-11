@@ -28,11 +28,11 @@ come back unseen. The skill `diagnosing-bugs` helps find the cause first.
 
 ## Kinds of test
 
-| Kind             | Where                                                        | Covers                                                                                              |
-| ---------------- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
-| Unit             | next to the code, in `src/` and `scripts/`                   | one function, hook or component and its edge cases                                                  |
-| Integration      | `tests/integration/`                                         | modules working together through their public APIs; route handlers and server actions; access rules |
-| End-to-end smoke | `tests/e2e/`, one spec per critical journey, tagged `@smoke` | the journey in a real browser, with axe inside                                                      |
+| Kind             | Where                                                                        | Covers                                                                                              |
+| ---------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Unit             | next to the code, in `src/`, `scripts/` and, for config files, the repo root | one function, hook or component and its edge cases                                                  |
+| Integration      | `tests/integration/`                                                         | modules working together through their public APIs; route handlers and server actions; access rules |
+| End-to-end smoke | `tests/e2e/`, one spec per critical journey, tagged `@smoke`                 | the journey in a real browser, with axe inside                                                      |
 
 - A unit test sits next to the file it tests, in a module or a shared folder
   alike (`tech/architecture.md`, Modules).

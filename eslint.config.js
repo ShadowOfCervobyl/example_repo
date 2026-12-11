@@ -7,6 +7,37 @@ import reactPlugin from "eslint-plugin-react";
 import reactHooksPlugin from "eslint-plugin-react-hooks";
 import jsxA11y from "eslint-plugin-jsx-a11y";
 
+// Import boundaries (tech/architecture.md, Boundaries and their checks). This one list holds
+// every pattern; eslint.config.test.ts has an import that must fail and one that must pass for each.
+const BARREL_MESSAGE =
+  "Shared folders have no barrel file: import the file itself, such as `@/components/ui/Button`.";
+
+const LUCIDE_PATTERN = {
+  regex: "^lucide-react(?:/|$)",
+  message:
+    "Icons come only from the registry: render `Icon` from `@/components/icons/Icon`, and add a new icon to `src/components/icons/icon-registry.ts`.",
+};
+
+const IMPORT_PATTERNS = [
+  {
+    regex: "^@/modules/[^/]+/",
+    message:
+      "Use another module only through `@/modules/<name>` (its index.ts), never a file inside it; inside a module, import with a relative path.",
+  },
+  {
+    // An index file named outright, by alias or relative path; a module's index.ts is its API.
+    regex: "^(?:@/(?!modules/)|\\.{1,2}/)(?:[^/]+/)*index(?:\\.[cm]?[jt]sx?)?$",
+    message: BARREL_MESSAGE,
+  },
+  {
+    // A shared folder imported as a whole: a top-level folder of src/ other than modules, a
+    // components folder, or a lib folder such as analytics. Add a new lib folder here.
+    regex: "^@/(?:(?!modules(?:/|$))[^/]+|components/[^/]+|lib/analytics)/?$",
+    message: BARREL_MESSAGE,
+  },
+  LUCIDE_PATTERN,
+];
+
 export default tseslint.config(
   // Base JS recommended
   js.configs.recommended,
@@ -55,34 +86,27 @@ export default tseslint.config(
       "no-console": ["warn", { allow: ["warn", "error"] }],
       "prefer-const": "error",
       "no-var": "error",
-
-      // No barrel file imports — import directly from source files, not from index re-exports.
-      // This prevents accidental full-module imports and keeps the dependency graph explicit.
-      // See CLAUDE.md § Architecture Rules.
-      "no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            {
-              regex: "^@\\/components\\/index$",
-              message: "Import directly from the component file, not from a barrel index.",
-            },
-            {
-              regex: "^@\\/lib\\/index$",
-              message: "Import directly from the lib file, not from a barrel index.",
-            },
-            {
-              regex: "^@\\/hooks\\/index$",
-              message: "Import directly from the hook file, not from a barrel index.",
-            },
-          ],
-        },
-      ],
     },
     settings: {
       react: {
         version: "detect",
       },
+    },
+  },
+
+  // Import boundaries for all code; the icons folder reuses the list without the lucide pattern.
+  {
+    rules: {
+      "no-restricted-imports": ["error", { patterns: IMPORT_PATTERNS }],
+    },
+  },
+  {
+    files: ["src/components/icons/**"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        { patterns: IMPORT_PATTERNS.filter((pattern) => pattern !== LUCIDE_PATTERN) },
+      ],
     },
   },
 

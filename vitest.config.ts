@@ -8,9 +8,11 @@ export default defineConfig({
     // Allow empty suites during early project setup; remove once tests exist.
     passWithNoTests: true,
 
-    // Unit tests sit next to their code in src/ and scripts/. tests/e2e belongs to Playwright.
+    // Unit tests sit next to their code: in src/, in scripts/, and at the root for the config
+    // files there. tests/e2e belongs to Playwright.
     include: [
       "{src,scripts}/**/*.{test,spec}.?(c|m)[jt]s?(x)",
+      "*.test.?(c|m)[jt]s",
       "tests/{unit,integration,accessibility}/**/*.{test,spec}.?(c|m)[jt]s?(x)",
     ],
 
