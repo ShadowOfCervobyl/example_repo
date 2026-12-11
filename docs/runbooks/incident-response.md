@@ -1,47 +1,46 @@
-# Incident Response Runbook (Stub)
+# Incident response
 
-> **Layer C — Adopter ops.** Customize contacts and URLs in phase 1, when the
-> monitoring tools are chosen. Generic procedure any project can fork.
-
----
+What to do when production breaks or data may be exposed. Phase 1 fills in the
+tools and contacts below when it chooses them (`infra/README.md`, Monitoring).
+An agent diagnoses and prepares the fix; a rollback, a deploy or a message to
+users waits for the user's yes (`AGENTS.md`).
 
 ## 1. Triage
 
-1. Check error tracking ([Sentry] or equivalent) for spike and affected release.
-2. Check deployment status (Vercel / your host).
-3. Classify: **P0** user data exposure or auth bypass · **P1** major outage ·
-   **P2** degraded · **P3** minor.
-
----
+1. Check the error tracking tool for a spike and the release it started with
+   (`infra/README.md`, Monitoring).
+2. Check the host's deploy status.
+3. Classify the incident:
+   - P0: user data exposed, or auth bypassed.
+   - P1: a critical journey is down for everyone.
+   - P2: degraded, or down for some users.
+   - P3: minor.
 
 ## 2. Contain
 
-- **Secrets leaked:** rotate via host env UI immediately; invalidate sessions if
-  auth keys affected ([tech/security.md](../../tech/security.md) § Secrets in
-  code and history).
-- **Bad deploy:** roll back to last known good deployment.
-- **Data issue:** stop writes if integrity is uncertain; notify owner.
-
----
+- A secret leaked: rotate it at the provider first, then update the host's
+  secret store and the GitHub environment secrets. If it signs sessions, end
+  every session. Tell the user; rewriting pushed history is their call
+  (`tech/security.md`, Secrets in code and history).
+- A bad deploy: roll back by running the production deploy with the previous tag
+  (`infra/README.md`, Releasing to production).
+- Data at risk: stop writes while its integrity is uncertain, and tell the
+  owner.
 
 ## 3. Communicate
 
-- Internal: [Slack channel / on-call — configure]
-- External: status page / support template — only after human approval
+- Inside the team: `<channel or on-call contact>`.
+- To users: `<status page or support template>`, only with a message the user
+  approved.
 
----
+## 4. Resolve and record
 
-## 4. Resolve and document
+1. Write a regression test that fails, then fix forward (`docs/testing.md`,
+   Bugs), or revert.
+2. The fix goes through `staging` like any change (`docs/git-and-ci.md`); run
+   `npm run verify:full` before its pull request.
+3. Record what happened, who was affected, the fix and how to prevent it: a
+   gotcha in `docs/memory/gotchas.md`, and an ADR if a decision changed.
 
-1. Fix forward or revert with tests.
-2. Run `npm run ci:pr` before hotfix merge to `staging`.
-3. Document in `docs/memory/gotchas.md` or an ADR: what happened, scope, fix,
-   prevention.
-
----
-
-## Related
-
-- [tech/security.md](../../tech/security.md)
-- [pre-launch-checklist.md](../pre-launch-checklist.md)
-- [infra/README.md](../../infra/README.md) § Monitoring
+Before the first release:
+[the pre-launch checklist](../checklists/pre-launch.md).
