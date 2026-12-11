@@ -9,6 +9,12 @@ export function formatFinding({ file, line, rule, message, fix }) {
   return `${place} ${rule}: ${message} Fix: ${fix}`;
 }
 
+/** Findings ordered by file (code-point order), then line; line-less findings first. Stable. */
+export function sortFindings(findings) {
+  const byFile = (a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : 0);
+  return [...findings].sort((a, b) => byFile(a, b) || (a.line ?? 0) - (b.line ?? 0));
+}
+
 /** Prints every finding and the summary line; returns the exit code (0 clean, 1 findings). */
 export function report(name, findings, stdout) {
   for (const finding of findings) stdout.write(`${formatFinding(finding)}\n`);

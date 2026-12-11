@@ -427,6 +427,15 @@ result.
   | `npx vitest run scripts/check-commit-msg scripts/lib` -> 5 files, 84 tests
   pass; `node scripts/check-commit-msg.mjs --range origin/main..HEAD` ->
   `check-commit-msg: ok`
+- 2026-12-11 | W2 | Red: check-ui edge cases (comments, file types, several
+  values per line), `sortFindings`, `scripts/lib/source.mjs` |
+  `npx vitest run scripts/check-ui scripts/lib` -> exit 1:
+  `Cannot find module './check-ui.mjs'` / `'./source.mjs'`,
+  `sortFindings is not a function`
+- 2026-12-11 | W2 | Green: `scripts/check-ui.mjs`, npm script `check:ui` |
+  `npx vitest run scripts/check-ui scripts/lib` -> 6 files, 84 tests pass;
+  `npm run check:ui` -> exit 1, 84 findings (82 in `src/styles/globals.css`,
+  missing voice guide, missing `src/content/strings.ts`)
 
 ## Decision log
 
@@ -591,3 +600,17 @@ reason.
   that fails the pattern gets one subject-format finding, a trailing period only
   when the pattern matches | git's own cleanup does the same; one finding per
   problem
+- 2026-12-11 | W2 | check-ui blanks comments before it scans
+  (`scripts/lib/source.mjs`: strings kept, positions kept), scans only `.ts`,
+  `.tsx`, `.css` as interfaces.md says, and reports one finding per raw value |
+  an issue number (`#123`) or a px note in a comment is not a raw value; one
+  finding per value tells the fixer how many to replace
+- 2026-12-11 | W2 | Banned phrases match case-insensitively at a word start and
+  end anywhere (`seamless` also catches `seamlessly`, `just` does not catch
+  `adjust`); the list is the top-level bullets under `## Banned phrases` up to
+  the next `#`/`##` heading; a bullet without backticks drops trailing
+  punctuation | interfaces.md says `found case-insensitively`; the word start
+  avoids hits inside other words
+- 2026-12-11 | W2 | Findings print sorted by file (code-point order), then line
+  (`sortFindings` in `scripts/lib/cli.mjs`) | stable output for diffs and the
+  verify to-do list

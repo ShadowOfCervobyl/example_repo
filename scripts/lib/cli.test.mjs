@@ -3,7 +3,15 @@ import { realpathSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
-import { checkName, formatFinding, isEntry, report, runIfEntry, usageError } from "./cli.mjs";
+import {
+  checkName,
+  formatFinding,
+  isEntry,
+  report,
+  runIfEntry,
+  sortFindings,
+  usageError,
+} from "./cli.mjs";
 import { makeTree, removeTrees } from "../test-support.mjs";
 
 afterAll(removeTrees);
@@ -26,6 +34,28 @@ describe("formatFinding", () => {
   it("leaves the line out when the finding has none", () => {
     const finding = { file: "a.md", rule: "naming", message: "Bad name.", fix: "Rename it." };
     expect(formatFinding(finding)).toBe("a.md naming: Bad name. Fix: Rename it.");
+  });
+});
+
+describe("sortFindings", () => {
+  it("orders by file, then line, with line-less findings first and ties kept in order", () => {
+    const at = (file, line, rule = "r") => ({ file, line, rule, message: "m", fix: "f" });
+    const findings = [at("b.md", 2), at("a.md", 9), at("b.md", undefined), at("a.md", 1, "x")];
+    findings.push(at("a.md", 1, "y"));
+    const sorted = sortFindings(findings);
+    expect(sorted.map((f) => `${f.file}:${f.line}:${f.rule}`)).toEqual([
+      "a.md:1:x",
+      "a.md:1:y",
+      "a.md:9:r",
+      "b.md:undefined:r",
+      "b.md:2:r",
+    ]);
+    expect(findings[0].file).toBe("b.md");
+  });
+
+  it("compares file names by code point, not locale", () => {
+    const at = (file) => ({ file, rule: "r", message: "m", fix: "f" });
+    expect(sortFindings([at("b"), at("B"), at("a")]).map((f) => f.file)).toEqual(["B", "a", "b"]);
   });
 });
 

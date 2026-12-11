@@ -21,6 +21,7 @@
     "test:a11y": "vitest run tests/accessibility",
     "validate-tokens": "node scripts/validate-tokens.js",
     "deadcode": "knip",
+    "check:ui": "node scripts/check-ui.mjs",
     "gitleaks": "node scripts/gitleaks-local.mjs",
     "test:e2e:smoke:optional": "node scripts/run-smoke-e2e-if-present.mjs",
     "ci:commit": "npx lint-staged && npm run typecheck",
