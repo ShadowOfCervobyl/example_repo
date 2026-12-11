@@ -28,7 +28,7 @@ previews use staging's settings and data.
 5. Copy `.env.example` to `.env.local` and fill in the values. The user does
    this; agents never read `.env.local` (`tech/security.md`).
 6. `npm run dev` starts the app on port 3000.
-7. `npm run verify` checks everything fast; the pre-push hook runs it.
+7. `npm run verify` runs the fast checks; the pre-push hook runs it too.
 
 Once phase 1 chooses a database, this section says how to run it locally and
 which npm scripts migrate and seed it.

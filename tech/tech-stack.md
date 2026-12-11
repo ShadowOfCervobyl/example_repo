@@ -13,7 +13,7 @@ supersedes them. Exact versions: `package.json`.
 | ------------------------ | --------------------------------------------------------------------------- | ----------------------------------- |
 | Framework                | Next.js 15 (App Router), React 19, TypeScript 5 (strict)                    | ADR-001                             |
 | Styling                  | Tailwind CSS 4 with `@tailwindcss/postcss`, on tokens from `design/tokens/` | ADR-002, `design/design-system.md`  |
-| Icons                    | `lucide-react`, used only through `src/components/icons`                    | `design/components.md`              |
+| Icons                    | `lucide-react`, used only through the icon registry                         | `design/components.md`              |
 | Unit and component tests | Vitest 4 with V8 coverage, Testing Library, jsdom                           | `docs/testing.md`                   |
 | E2E and accessibility    | Playwright with `@axe-core/playwright`                                      | the same, `design/accessibility.md` |
 | Lint and format          | ESLint 9 (typescript-eslint, React, hooks, jsx-a11y), Prettier 3            | `docs/coding-standards.md`          |
@@ -36,10 +36,10 @@ approval first (see Adding a package).
 | Auth                          | none                                                    | `tech/security.md`                              |
 | Hosting                       | none; the deploy step in the workflows is a placeholder | `infra/README.md`                               |
 | Error tracking and monitoring | none                                                    | `tech/architecture.md`, `tech/performance.md`   |
-| Product analytics provider    | typed events in `src/lib/analytics`, a no-op provider   | `docs/analytics.md`                             |
-| Email sending                 | templates in `src/emails/`                              | `infra/README.md` (staging sends no real email) |
+| Product analytics provider    | typed events and a provider that sends nothing          | `docs/analytics.md`                             |
+| Email sending                 | templates built from the tokens; no sender              | `infra/README.md` (staging sends no real email) |
 | Input validation library      | none; checks are written by hand                        | `tech/security.md`                              |
-| Component kit (optional)      | none; shared components in `src/components/ui`          | `design/components.md`                          |
+| Component kit (optional)      | none; the app's own shared components                   | `design/components.md`                          |
 | Dark mode (optional)          | one light theme                                         | `design/design-system.md`                       |
 | Client state or data fetching | React state and Server Components                       | add a library only with an ADR                  |
 

@@ -93,8 +93,8 @@ holds every pattern, with a fixture test per pattern: one import that must fail
 and one that must pass. The size rules are `max-lines-per-function`,
 `max-lines`, `complexity`, `max-depth` and `max-params`, all at error;
 `docs/coding-standards.md` gives the numbers and how to split code that hits
-them. `npm run verify` runs every check in the table except review, before each
-push and in CI.
+them. `npm run verify`, which the pre-push hook runs, covers every check in the
+table except review.
 
 ## Services
 
