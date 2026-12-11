@@ -78,7 +78,6 @@ One file owns each topic. Link to it; never repeat its content elsewhere.
 | MCP connector cards                                              | `ai/mcp/connector-card-template.md`  |
 | Product decisions                                                | `product/decisions/` (PDL-XXX)       |
 | Glossary (agent/process)                                         | `docs/glossary.md`                   |
-| Product glossary                                                 | `product/glossary.md`                |
 | Template customization                                           | `docs/template-customization.md`     |
 | Docs compliance                                                  | `docs/compliance-checklist.md`       |
 | Agent IDE matrix                                                 | `docs/agent-ide-matrix.md`           |

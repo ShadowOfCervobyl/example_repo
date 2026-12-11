@@ -5,6 +5,18 @@
 
 ---
 
+## Project terms
+
+The product's own words: its core entities (the nouns users see) and domain
+terms. Fill this table in phase 0, from the core entities in `product/prd.md`,
+and use each term the same way in UI copy, code names and docs.
+
+| Term     | Meaning in this product | Used in           |
+| -------- | ----------------------- | ----------------- |
+| `<term>` | `<what it is>`          | `<UI, code, API>` |
+
+---
+
 ## A
 
 **Agentic Coding** AI-driven development where an agent plans, executes, and
@@ -95,11 +107,19 @@ Prefer modifying existing patterns over introducing new ones. Defined in
 
 ---
 
+## N
+
+**North Star Metric (NSM)** The one number that best captures the value users
+get from the product. Defined, with its input and guardrail metrics, in
+`product/metrics.md`.
+
+---
+
 ## P
 
 **PDL (Product Decision Log)** A document recording a significant product
 decision, context, alternatives considered, and rationale. Stored in
-`product/decisions/`. Template: `PDL-001-template.md`.
+`product/decisions/`. Template: `product/decisions/pdl-000-template.md`.
 
 **Plan Mode** A Claude Code feature (`claude --plan`) that generates and
 displays a change plan for human review before any files are modified. Essential

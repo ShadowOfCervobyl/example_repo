@@ -579,7 +579,6 @@ unrelated things. Start fresh sessions often.
 | Template customization       | `docs/template-customization.md`     |
 | Docs compliance (maintainer) | `docs/compliance-checklist.md`       |
 | Agent/process glossary       | `docs/glossary.md`                   |
-| Product entity glossary      | `product/glossary.md`                |
 | Incident response (stub)     | `docs/runbooks/incident-response.md` |
 
 ---

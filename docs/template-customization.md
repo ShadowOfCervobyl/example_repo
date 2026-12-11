@@ -71,7 +71,7 @@ Complete **M-P0** and **M-D0** before **M1**. Complete **M-OBS** before **M5**
 - [ ] [product/metrics.md](../product/metrics.md) — North Star + Core Events
       table (names only)
 - [ ] [product/roadmap.md](../product/roadmap.md) — NOW items linked to US-IDs
-- [ ] [product/glossary.md](../product/glossary.md) — product entity terms
+- [ ] [docs/glossary.md](glossary.md) — project terms (product entities)
 
 ### M-D0–D2 (design)
 
