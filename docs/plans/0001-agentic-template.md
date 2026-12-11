@@ -399,6 +399,20 @@ result.
   `scripts/validate-tokens.js` included) |
   `npx vitest run scripts/build-tokens.test.mjs` -> exit 1, first failure
   `Error: Cannot find module './build-tokens.mjs'`, no tests collected
+- 2026-12-11 | W1 | Red tests for check-commit-msg (54 cases) |
+  `npx vitest run scripts/check-commit-msg.test.mjs` -> exit 1, first failure
+  `Error: Cannot find module './check-commit-msg.mjs'`, no tests collected
+- 2026-12-11 | W1 | Red suite totals | `npx vitest run scripts` -> exit 1, 5 of
+  5 files fail at load, no tests collected (0.9 s); `npm test` -> 5 files
+  failed, 2 passed (the existing `src/` tests, 5 cases)
+- 2026-12-11 | W1 | Test mechanics checked against throwaway no-op modules in
+  the session scratchpad, outside the repo and never committed |
+  `npx vitest run` there -> 262 cases collected, 93 pass (accept and ignore
+  cases), 155 fail on assertions, 14 skipped behind a failed `beforeAll`, no
+  helper errors, 2.8 s
+- 2026-12-11 | W1 | Privacy and secret checks | both privacy `git grep` commands
+  of wave-rules (with `--untracked`) -> no output; `gitleaks dir scripts` -> no
+  leaks found
 
 ## Decision log
 
@@ -541,3 +555,15 @@ reason.
   unknown `$type` is judged against the DTCG type list; two tokens on one CSS
   variable is token-name; W2 deletes `validate-tokens.js` and its npm entry |
   brief
+- 2026-12-11 | W1 | check-commit-msg API:
+  `checkMessage(text, { file = 'COMMIT_EDITMSG' })` and
+  `checkRange(range, { root })` (finding file = short SHA, line = line in that
+  message); `main` takes `<msg-file>` (relative to `io.cwd`) or
+  `--range <from>..<to>`; a missing file or an unknown range writes to stderr
+  and exits 2. Rule ids: subject-format, subject-length, blank-line | the hook
+  and CI forms in interfaces.md
+- 2026-12-11 | W1 | check-commit-msg readings: a trailing period, an empty or
+  comment-only message, `Merged ...` and an unquoted `Revert ...` are
+  subject-format; git's `Merge ...` and `Revert "..."` subjects skip the format
+  and length checks; trailers need no rule beyond the blank line after the
+  subject | git writes Revert subjects longer than 72 characters
