@@ -26,8 +26,9 @@ changes.
 1. A feature branch starts from `staging`, the default branch of a project's
    repository (`docs/start-a-new-project.md`, `docs/workflow.md`).
 2. A pull request takes it into `staging`. CI must pass; the branch is squash
-   merged, so the pull request title becomes the commit subject and follows the
-   commit format.
+   merged into one commit. Its subject is the pull request title, or the only
+   commit's subject when the branch has one commit, so both follow the commit
+   format.
 3. `staging` deploys after CI passes on it (`infra/README.md`).
 4. To release, `main` is promoted to the tested `staging` commit through a pull
    request from `staging` into `main`, merged with a merge commit, and the merge
@@ -35,8 +36,8 @@ changes.
 5. The tag deploys to production (`infra/README.md`).
 
 Promotion uses a merge commit, never squash or rebase: those copy the commits
-under new IDs, so `main` and `staging` drift apart and the next promotion
-conflicts. A fix for production takes the same path, through `staging`.
+under new IDs, so `main` and `staging` drift apart and later promotions can
+conflict. A fix for production takes the same path, through `staging`.
 
 ## Pull requests
 
