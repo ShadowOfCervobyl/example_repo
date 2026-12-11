@@ -114,8 +114,7 @@ Replace any found values with `var(--token-...)` from `design/tokens/`.
 
 ### 5. Update Component Library
 
-After shipping, update `design/component-library.md` with the new component
-status.
+After shipping, update `design/components.md` with the new component status.
 
 ---
 
@@ -177,4 +176,4 @@ git commit -m "design: redesign dashboard header (Pencil.dev)"
 - **MCP docs:** [ai/mcp/README.md](../ai/mcp/README.md)
 - **Design tokens:** [design/tokens/README.md](tokens/README.md)
 - **AI design workflow (overview):**
-  [design/ai-design-workflow.md](ai-design-workflow.md)
+  [design/design-workflow.md](design-workflow.md)

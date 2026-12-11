@@ -41,7 +41,7 @@ Before publishing a template release:
 rg "index\.ts" NAMING_CONVENTIONS.md docs/development-plan.md AGENTS.md CLAUDE.md
 rg "\bdevelop\b" infra/ tech/architecture.md CONTRIBUTING.md
 rg "app/" CLAUDE.md docs/development-plan.md README.md
-rg "--color-text-primary" design/design-system-central.md .cursor/rules/design.mdc
+rg "--color-text-primary" design/design-system.md .cursor/rules/design.mdc
 rg -i "token efficiency|skills-first" docs/development-plan.md AGENTS.md
 rg "Template status" README.md CLAUDE.md product/
 test -f docs/template-customization.md

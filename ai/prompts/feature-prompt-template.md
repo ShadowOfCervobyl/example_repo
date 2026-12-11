@@ -117,9 +117,9 @@ export type [FeatureNameProps] = {
 ## Design Reference
 
 - Design tokens: `design/tokens/tokens.json`
-- Component primitives: `design/design-system-central.md` (shadcn/UI primitives)
+- Component primitives: `design/design-system.md` (shadcn/UI primitives)
 - Accessibility: `design/accessibility.md`
-- Copy guidelines: `design/design-system-central.md` § Copy guidelines
+- Copy guidelines: `design/design-system.md` § Copy guidelines
 
 **Visual notes:** [Any specific UI direction — reference a wireframe file or
 describe]

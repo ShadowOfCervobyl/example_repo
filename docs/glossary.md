@@ -183,4 +183,4 @@ collaboration over manual implementation.
 
 **Vibe Designing** Extension of vibe coding to the design phase — defining the
 desired "feeling" and letting AI tools (v0, Figma AI, Midjourney) generate
-design options that are then iterated on. See `design/ai-design-workflow.md`.
+design options that are then iterated on. See `design/design-workflow.md`.

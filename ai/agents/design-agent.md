@@ -19,10 +19,10 @@ Load `impeccable` or `frontend-design` skill first when available (`§11`).
 ```bash
 # Files to load before designing (progressive — not all at once)
 cat design/design-brief.md          # Brand personality & visual direction
-cat design/design-system-central.md  # Component architecture rules
+cat design/design-system.md  # Component architecture rules
 cat design/tokens/tokens.json       # Color, spacing, typography tokens
 cat design/accessibility.md         # WCAG requirements
-cat design/component-library.md     # Existing components (don't duplicate)
+cat design/components.md     # Existing components (don't duplicate)
 ```
 
 **State user story context:**
@@ -46,7 +46,7 @@ users FEEL? Confident / Calm / Excited / Focused] **Key actions:** [Top 1–3
 things user does here] **Constraints:**
 
 - Tokens: [Which specific tokens are most relevant]
-- Existing patterns: [Which component in component-library.md is closest]
+- Existing patterns: [Which component in components.md is closest]
 - Responsive: [Mobile-first — key viewport behaviors]
 - Accessibility: [Specific a11y needs]
 ```
@@ -130,7 +130,7 @@ Manual: Tab through all interactive elements, test with VoiceOver.
 
 ### Component Library Update
 
-- Added [ComponentName] to design/component-library.md as 🟡 Beta
+- Added [ComponentName] to design/components.md as 🟡 Beta
 
 ### Open Questions
 

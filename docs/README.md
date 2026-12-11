@@ -27,7 +27,7 @@
 | ------------------------- | ------------------------------------------------------------------------- |
 | **Adopter (new fork)**    | `docs/template-customization.md` → M0 checklist                           |
 | **Engineer**              | `docs/development-plan.md` §14 → `tech/architecture.md`                   |
-| **Designer**              | `design/design-system-central.md` → `design/tokens/tokens.json`           |
+| **Designer**              | `design/design-system.md` → `design/tokens/tokens.json`                   |
 | **Product**               | `product/prd.md` → `product/user-stories.md` → `product/metrics.md`       |
 | **AI agent**              | `CLAUDE.md` → `docs/development-plan.md` §11 → `docs/agent-ide-matrix.md` |
 | **Maintainer (template)** | `docs/compliance-checklist.md`                                            |
@@ -48,16 +48,16 @@ One file owns each topic. Link to it; never repeat its content elsewhere.
 | Performance budgets                                              | `tech/performance.md`                |
 | Architecture decisions                                           | `tech/decisions/` (ADR-XXX)          |
 | Naming                                                           | `NAMING_CONVENTIONS.md`              |
-| **Design system (all surfaces)**                                 | `design/design-system-central.md`    |
+| **Design system (all surfaces)**                                 | `design/design-system.md`            |
 | Design tokens                                                    | `design/tokens/tokens.json`          |
 | Token naming and usage                                           | `design/tokens/README.md`            |
-| Component inventory                                              | `design/component-library.md`        |
+| Component inventory                                              | `design/components.md`               |
 | Accessibility                                                    | `design/accessibility.md`            |
 | **SEO and AEO**                                                  | `design/search-discovery.md`         |
 | Typography                                                       | `design/typography.md`               |
 | Color system                                                     | `design/color-palette.md`            |
 | UX flows                                                         | `design/ux-flows/`                   |
-| AI design workflow                                               | `design/ai-design-workflow.md`       |
+| AI design workflow                                               | `design/design-workflow.md`          |
 | Pencil design guide                                              | `design/pencil-guide.md`             |
 | Product requirements                                             | `product/prd.md`                     |
 | Roadmap                                                          | `product/roadmap.md`                 |

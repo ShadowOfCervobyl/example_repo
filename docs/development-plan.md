@@ -235,7 +235,7 @@ before modifying.
 
 ## 4. Centralized design system
 
-**Reference:** `design/design-system-central.md` — read before any UI change.
+**Reference:** `design/design-system.md` — read before any UI change.
 
 ### Single source of truth
 
@@ -277,7 +277,7 @@ that uses them.
 
 ## 5. Copy and content standards
 
-**Reference:** `design/design-system-central.md` § Copy guidelines.
+**Reference:** `design/design-system.md` § Copy guidelines.
 
 ### Applies when
 
@@ -567,7 +567,7 @@ unrelated things. Start fresh sessions often.
 | Security program             | `tech/security.md`                   |
 | API contracts                | `tech/api-spec.md`                   |
 | CI/CD                        | `.github/workflows/`                 |
-| Design system (all surfaces) | `design/design-system-central.md`    |
+| Design system (all surfaces) | `design/design-system.md`            |
 | Design tokens                | `design/tokens/tokens.json`          |
 | SEO and AEO                  | `design/search-discovery.md`         |
 | Testing practices            | `tests/README.md`                    |
@@ -638,8 +638,7 @@ exceptions.**
 - [NAMING_CONVENTIONS.md](../NAMING_CONVENTIONS.md) — naming rules
 - [tech/architecture.md](../tech/architecture.md) — system design
 - [tech/security.md](../tech/security.md) — security program
-- [design/design-system-central.md](../design/design-system-central.md) — design
-  system
+- [design/design-system.md](../design/design-system.md) — design system
 - [design/search-discovery.md](../design/search-discovery.md) — SEO and AEO
 - [docs/pre-launch-checklist.md](pre-launch-checklist.md) — pre-launch checklist
 - [tests/README.md](../tests/README.md) — testing guide

@@ -14,7 +14,7 @@ src/
 │   ├── layout.tsx    ← Root layout (fonts, providers)
 │   └── page.tsx      ← Home route
 │
-├── components/       ← Reusable UI components (see design/component-library.md)
+├── components/       ← Reusable UI components (see design/components.md)
 │   ├── ui/           ← Atomic primitives (Button, Input, Badge...)
 │   └── [feature]/    ← Feature-grouped components
 │

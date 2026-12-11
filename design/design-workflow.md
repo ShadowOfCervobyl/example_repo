@@ -116,7 +116,7 @@ If your team maintains a Figma design system:
 1. Add the component to Figma
 2. Name the frame: `Component/[Name]/[Variant]`
 3. Apply Figma Variables matching your CSS tokens (via Token Studio plugin)
-4. Add to the component inventory: `design/component-library.md`
+4. Add to the component inventory: `design/components.md`
 
 **Figma naming convention:**
 
@@ -144,7 +144,7 @@ For designs that start in Figma and come to code:
 
 ## Component Library Status Update
 
-After completing a component, update `design/component-library.md`:
+After completing a component, update `design/components.md`:
 
 ```markdown
 | ComponentName | 🟢 Stable | [Figma URL] | [Storybook URL] |

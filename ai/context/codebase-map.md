@@ -34,12 +34,12 @@ project-root/
 │   └── decisions/                ← Product Decision Logs (PDL-XXX)
 │
 ├── design/
-│   ├── design-system-central.md  ← Centralized design system (all surfaces)
+│   ├── design-system.md  ← Centralized design system (all surfaces)
 │   ├── search-discovery.md       ← SEO and AEO reference
 │   ├── tokens/
 │   │   └── tokens.json           ← Design tokens (W3C DTCG) — AI: read for UI work
 │   ├── accessibility.md          ← WCAG 2.2 AA requirements
-│   ├── component-library.md      ← Component inventory and status
+│   ├── components.md      ← Component inventory and status
 │   ├── typography.md             ← Type scale
 │   ├── color-palette.md          ← Color system
 │   └── ux-flows/                 ← User flow diagrams
@@ -94,19 +94,19 @@ project-root/
 
 ## Key Files by Task
 
-| Task                      | Files to load                                                                                                         |
-| ------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Any implementation        | `CLAUDE.md`, `docs/development-plan.md`, `ai/context/codebase-map.md`                                                 |
-| Writing a component       | `design/design-system-central.md`, `design/tokens/tokens.json`, `design/tokens/README.md`, `.cursor/rules/design.mdc` |
-| Building an API route     | `tech/api-spec.md`, `tech/security.md`, `tech/architecture.md`                                                        |
-| Auth or session changes   | `tech/security.md`, `tech/architecture.md` — get human approval first                                                 |
-| Writing tests             | `tests/README.md`, `docs/development-plan.md` § 9                                                                     |
-| Accessibility review      | `design/accessibility.md`, `design/tokens/tokens.json`                                                                |
-| Publish-facing changes    | `design/search-discovery.md`                                                                                          |
-| Architecture decisions    | `tech/architecture.md`, `tech/decisions/`                                                                             |
-| Debugging                 | `ai/context/gotchas.md`, relevant source file                                                                         |
-| Understanding the product | `product/prd.md`, `product/personas.md`                                                                               |
-| New dependency            | Stop — see `docs/development-plan.md` § 2 (get approval first)                                                        |
+| Task                      | Files to load                                                                                                 |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Any implementation        | `CLAUDE.md`, `docs/development-plan.md`, `ai/context/codebase-map.md`                                         |
+| Writing a component       | `design/design-system.md`, `design/tokens/tokens.json`, `design/tokens/README.md`, `.cursor/rules/design.mdc` |
+| Building an API route     | `tech/api-spec.md`, `tech/security.md`, `tech/architecture.md`                                                |
+| Auth or session changes   | `tech/security.md`, `tech/architecture.md` — get human approval first                                         |
+| Writing tests             | `tests/README.md`, `docs/development-plan.md` § 9                                                             |
+| Accessibility review      | `design/accessibility.md`, `design/tokens/tokens.json`                                                        |
+| Publish-facing changes    | `design/search-discovery.md`                                                                                  |
+| Architecture decisions    | `tech/architecture.md`, `tech/decisions/`                                                                     |
+| Debugging                 | `ai/context/gotchas.md`, relevant source file                                                                 |
+| Understanding the product | `product/prd.md`, `product/personas.md`                                                                       |
+| New dependency            | Stop — see `docs/development-plan.md` § 2 (get approval first)                                                |
 
 ---
 

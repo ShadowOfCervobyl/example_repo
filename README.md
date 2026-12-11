@@ -147,7 +147,7 @@ session.
 │   ├── pre-launch-checklist.md      # Pre-release verification checklist
 │   └── README.md                    # Documentation index and canonical owners table
 ├── design/
-│   ├── design-system-central.md     # Centralized design system (all surfaces)
+│   ├── design-system.md             # Centralized design system (all surfaces)
 │   ├── search-discovery.md          # SEO and AEO reference
 │   └── tokens/tokens.json           # Design tokens — single source of truth
 ├── src/

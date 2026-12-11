@@ -335,7 +335,7 @@ Rules:
 | Stable     | Production-ready; API frozen      |
 | Deprecated | Replaced — do not use in new code |
 
-Inventory: `design/component-library.md`
+Inventory: `design/components.md`
 
 ---
 
@@ -348,7 +348,7 @@ When changing a stable component's public API:
 3. Keep the old API working for one sprint (backward-compatible transition
    period)
 4. Remove the old API in the following sprint
-5. Update the component status in `design/component-library.md`
+5. Update the component status in `design/components.md`
 
 ---
 

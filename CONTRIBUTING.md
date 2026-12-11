@@ -116,7 +116,7 @@ If a hook fails, fix the underlying issue. Never bypass with `--no-verify`.
 
 - Full naming rules: `NAMING_CONVENTIONS.md`
 - Architecture rules: `tech/architecture.md`
-- Design rules: `design/design-system-central.md`
+- Design rules: `design/design-system.md`
 - Security rules: `tech/security.md`
 - Testing rules: `tests/README.md`
 
