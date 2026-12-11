@@ -21,7 +21,7 @@ Accessibility rules: [accessibility.md](accessibility.md). Code rules and names:
   [Icons](#icons)).
 - `src/modules/<name>/`: components that belong to one module, sections
   included. Other modules use them only through `@/modules/<name>`. Move a
-  component to `src/components/ui` when a second module needs it.
+  component to the shared ui folder when a second module needs it.
 - `src/app/`: routes only; a page composes sections and holds no logic.
 
 ## Contract
@@ -46,9 +46,8 @@ Every component:
 
 ## Icons
 
-- Icons come only through `src/components/icons`: add the icon to the registry,
-  then render it with `Icon`. Nothing else imports `lucide-react`; lint rejects
-  it.
+- Icons come only through the icons folder: add the icon to the registry, then
+  render it with `Icon`. Nothing else imports `lucide-react`; lint rejects it.
 - Three sizes: 16, 20 and 24 px, the spacing steps `size-4`, `size-5` and
   `size-6`. Use 16 next to small text, 20 next to body text, 24 on its own.
 - Icons take the text colour (`currentColor`), so `text-*` classes colour them.
@@ -64,7 +63,7 @@ Every component:
 
 A component kit such as shadcn/ui is a phase-1 choice, recorded in an ADR. Its
 packages are new dependencies, so the user approves them first. Kit components
-live in `src/components/ui`, follow the contract above and are restyled to the
+live in the shared ui folder, follow the contract above and are restyled to the
 tokens.
 
 ## Inventory
@@ -86,7 +85,7 @@ that adds, changes or retires the component.
 
 ## Add a component
 
-1. Look in the inventory and in `src/components/ui`; extend a component before
+1. Look in the inventory and in the shared ui folder; extend a component before
    adding a near copy.
 2. Choose the layer and the folder from the tables above.
 3. Design every state and write its copy first
