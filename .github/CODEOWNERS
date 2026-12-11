@@ -14,7 +14,6 @@
 # AI tooling configuration — team lead reviews changes to agent behavior
 CLAUDE.md           @your-org/team-lead
 AGENTS.md           @your-org/team-lead
-/ai/                @your-org/team-lead
 /.cursor/           @your-org/team-lead
 
 # CI/CD — devops / team lead
