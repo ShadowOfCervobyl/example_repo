@@ -63,8 +63,8 @@ Each phase starts after the previous gate; details: `docs/development-plan.md`.
 - Disable a lint rule, lower a threshold or weaken a check to get green.
 - Hard-code colours, px sizes or font stacks; edit the generated
   `src/styles/tokens.css` or `src/styles/tokens.ts`.
-- Read `.env`, `.env.local`, `.env.*.local` or `.env.production`, or commit a
-  secret. Variable names live in `.env.example`.
+- Read `.env`, `.env.local`, `.env.*.local`, `.env.production` or
+  `.env.staging`, or commit a secret. Variable names live in `.env.example`.
 
 ## Commands
 

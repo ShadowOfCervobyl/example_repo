@@ -5,6 +5,7 @@
       "Read(.env.local)",
       "Read(.env.*.local)",
       "Read(.env.production)",
+      "Read(.env.staging)",
       "Bash(git push --force *)",
       "Bash(git push * --force)",
       "Bash(git push * --force *)",

@@ -10,12 +10,12 @@ dist/
 build/
 .vercel/
 
-# environment variables — NEVER commit real .env files
+# secret env files: the same list as the deny list in .claude/settings.json and
+# tech/security.md; .env.example is the only committed env file
 .env
 .env.local
-.env.development.local
-.env.test.local
-.env.production.local
+.env.*.local
+.env.production
 .env.staging
 
 # logs
