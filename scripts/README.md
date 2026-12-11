@@ -13,6 +13,7 @@ it. Shared helpers live in `scripts/lib/`.
 | `check-ui.mjs`         | `npm run check:ui`                             | Raw colours, px lengths and font stacks in `src/`; banned phrases in the UI strings file                                                                                               |
 | `build-tokens.mjs`     | `npm run tokens:build`, `npm run tokens:check` | Builds `src/styles/tokens.css` and `src/styles/tokens.ts` from `design/tokens/`; the check reports drift only                                                                          |
 | `gitleaks-local.mjs`   | `npm run gitleaks`                             | Secrets in the git history and in tracked or unignored files (gitleaks); fails when gitleaks is not installed                                                                          |
+| `verify.mjs`           | `npm run verify`, `npm run verify:full`        | Runs every fast check in order and keeps going: one PASS or FAIL line with seconds per check, then the output of the failing ones; `--full` adds integration tests, e2e and the build  |
 
 ## Findings
 

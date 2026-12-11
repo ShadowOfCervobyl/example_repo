@@ -500,6 +500,17 @@ result.
   injectable runner | `npx vitest run scripts/gitleaks-local` -> 14 tests pass;
   `npm run gitleaks` -> `gitleaks-local: ok` in 0.9 s; an AWS key in an
   untracked probe file -> 1 finding, exit 1 (probe deleted)
+- 2026-12-11 | W2 | Red: `scripts/verify.test.mjs` (check lists, keeps going
+  after a failure, one summary line per check with seconds, failing output after
+  the summaries, closing line, e2e flag, `runScript` exit code, both streams and
+  extra arguments, `main` against a project of quick npm scripts, usage errors)
+  | `npx vitest run scripts/verify.test` -> exit 1,
+  `Cannot find module './verify.mjs'`
+- 2026-12-11 | W2 | Green: `scripts/verify.mjs`; npm scripts `verify` and
+  `verify:full` | `npx vitest run scripts/verify.test` -> 15 tests pass;
+  `npm run verify` -> 17.5 s, exit 1: 8 PASS, FAIL check:docs and check:ui (repo
+  content); `npm run verify:full` -> 32.9 s, exit 1, the same two failures,
+  test:integration, test:e2e and build PASS
 
 ## Decision log
 
@@ -758,3 +769,16 @@ reason.
   non-zero, writes anything to stderr, or leaves no report | gitleaks exits 0 on
   some errors (outside a git repo it only logs), so stderr is the reliable error
   signal; 2 means the check could not run, as in check-tests
+- 2026-12-11 | W2 | verify runs each check as `npm run --silent <script>`
+  (package.json stays the one place each command lives), with stdout and stderr
+  in one temp file so the output keeps its order, through `node $npm_execpath`
+  when npm started it (no shell on Windows), else `npm`. After the per-check
+  lines and the failing output it prints `verify: ok (N checks)` or
+  `verify: X of N checks failed: <names>` | one line to read after a long
+  failure log
+- 2026-12-11 | W2 | verify = lint, typecheck, format:check, test:coverage,
+  check:docs, check:tests, check:ui, tokens:check, deadcode, gitleaks.
+  verify:full = verify, then test:integration,
+  `test:e2e -- --pass-with-no-tests`, build | no e2e spec exists yet and
+  Playwright exits 1 without one; the flag mirrors Vitest's `passWithNoTests`
+  and W5 drops it when specs land
