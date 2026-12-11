@@ -1,130 +1,80 @@
-# API Specification
+# API spec
 
-> Document all API endpoints here. This is the contract between frontend and
-> backend. AI agents: load this before writing API route handlers or
-> data-fetching code.
+The contract for the app's HTTP endpoints and server actions: paths, input,
+output, errors and limits. Phase 1 adds the first entries; after that, update
+this file in the change that adds or changes an endpoint. A change to a contract
+that something outside the app calls needs the user's approval
+(`docs/guardrails.md`).
 
----
+## Where endpoints live
 
-## Base URL
+- Route handlers: `src/app/api/<path>/route.ts`. Use one when something outside
+  the app calls it: a webhook, a mobile app, another service. It reads and
+  validates the input, checks the session, calls a module's public API and
+  shapes the response; it holds no logic of its own (`tech/architecture.md`).
+- Server actions: in the module that owns the data, exported from its
+  `index.ts`. Use one for the app's own forms and buttons. Anyone can call a
+  server action with any arguments, so it checks input and session the same way
+  (`tech/security.md`).
 
-- **Development:** `http://localhost:3000/api`
-- **Production:** `https://yourapp.com/api`
+Base URL: `http://localhost:3000/api` locally, `https://<domain>/api` on staging
+and production.
 
-## Authentication
+## Conventions
 
-All protected endpoints require a valid session cookie (set by Auth.js).
+- JSON in and out; field names in camelCase; dates as ISO 8601 strings in UTC;
+  ids as strings.
+- Every response has the same envelope, typed as `ApiResponse` in
+  `src/types/shared.types.ts`; `src/lib/api.ts` reads it on the client:
 
-- Unauthenticated: `401 Unauthorized`
-- Unauthorized (wrong role): `403 Forbidden`
+  ```text
+  { "success": true, "data": {} }
+  { "success": false, "error": "Plain message for the user", "code": "NOT_FOUND" }
+  ```
 
-## Standard Response Envelope
+- `error` is a plain message from `src/content/strings.ts`, never a stack trace
+  or a database error.
 
-```typescript
-// Success
-{ "success": true, "data": T }
+## Error codes
 
-// Error
-{ "success": false, "error": "Human-readable message", "code": "MACHINE_CODE" }
-```
+| Code               | HTTP | When                                                  |
+| ------------------ | ---- | ----------------------------------------------------- |
+| `BAD_REQUEST`      | 400  | the body is not valid JSON                            |
+| `UNAUTHORIZED`     | 401  | no valid session                                      |
+| `FORBIDDEN`        | 403  | signed in, but not allowed                            |
+| `NOT_FOUND`        | 404  | no such record, or the caller may not know it exists  |
+| `VALIDATION_ERROR` | 422  | the input failed validation                           |
+| `RATE_LIMITED`     | 429  | too many requests; the `Retry-After` header says when |
+| `INTERNAL_ERROR`   | 500  | an unexpected error; details go to the server logs    |
 
-## Pagination (list endpoints)
+## Pagination
 
-```typescript
-{
-  "success": true,
-  "data": {
-    "items": T[],
-    "total": number,
-    "page": number,        // 1-indexed
-    "pageSize": number,    // default: 20, max: 100
-    "hasMore": boolean
-  }
-}
-```
+A list endpoint takes `page` (from 1) and `pageSize` (default 20, at most 100)
+and returns `PaginatedResponse` (`items`, `total`, `page`, `pageSize`,
+`hasMore`) as its `data`. No endpoint returns an unbounded list.
 
----
+## Rate limits
+
+Phase 1 sets the numbers with the host and auth choices.
+
+| Endpoints                        | Limit            | Counted per        |
+| -------------------------------- | ---------------- | ------------------ |
+| sign-in, sign-up, password reset | `<n per window>` | `<IP and account>` |
+| other public endpoints           | `<n per minute>` | `<IP>`             |
+| signed-in endpoints              | `<n per minute>` | `<user>`           |
+| uploads                          | `<n per hour>`   | `<user>`           |
 
 ## Endpoints
 
-### Authentication
+One entry per route handler or server action, grouped by module. Copy this
+block:
 
-| Method | Path                | Auth | Description                    |
-| ------ | ------------------- | ---- | ------------------------------ |
-| `GET`  | `/api/auth/session` | —    | Get current session            |
-| `POST` | `/api/auth/signin`  | —    | Sign in (delegated to Auth.js) |
-| `POST` | `/api/auth/signout` | ✅   | Sign out                       |
+### `<METHOD> /api/<path>` or `<module>.<actionName>`
 
----
-
-### Users
-
-| Method   | Path            | Auth     | Description                 |
-| -------- | --------------- | -------- | --------------------------- |
-| `GET`    | `/api/users/me` | ✅       | Get current user profile    |
-| `PATCH`  | `/api/users/me` | ✅       | Update current user profile |
-| `DELETE` | `/api/users/me` | ✅       | Delete account              |
-| `GET`    | `/api/users`    | 🔑 Admin | List all users              |
-
-#### `GET /api/users/me`
-
-**Response:**
-
-```json
-{
-  "success": true,
-  "data": {
-    "id": "usr_abc123",
-    "name": "Jane Smith",
-    "email": "jane@example.com",
-    "image": "https://...",
-    "role": "user",
-    "createdAt": "2026-01-15T10:00:00Z",
-    "updatedAt": "2026-03-01T12:00:00Z"
-  }
-}
-```
-
-#### `PATCH /api/users/me`
-
-**Request body (all optional):**
-
-```json
-{ "name": "Jane Smith", "image": "https://..." }
-```
-
----
-
-### [Feature Resource — Replace with your entities]
-
-| Method   | Path                   | Auth | Description      |
-| -------- | ---------------------- | ---- | ---------------- |
-| `GET`    | `/api/[resources]`     | ✅   | List (paginated) |
-| `POST`   | `/api/[resources]`     | ✅   | Create           |
-| `GET`    | `/api/[resources]/:id` | ✅   | Get by ID        |
-| `PATCH`  | `/api/[resources]/:id` | ✅   | Update           |
-| `DELETE` | `/api/[resources]/:id` | ✅   | Delete           |
-
----
-
-## Error Codes
-
-| Code               | HTTP Status | Meaning                     |
-| ------------------ | ----------- | --------------------------- |
-| `UNAUTHORIZED`     | 401         | No session                  |
-| `FORBIDDEN`        | 403         | Insufficient permissions    |
-| `NOT_FOUND`        | 404         | Resource doesn't exist      |
-| `VALIDATION_ERROR` | 422         | Input failed Zod validation |
-| `RATE_LIMITED`     | 429         | Too many requests           |
-| `INTERNAL_ERROR`   | 500         | Unexpected server error     |
-
----
-
-## Rate Limiting
-
-| Endpoint Group                  | Limit                |
-| ------------------------------- | -------------------- |
-| Auth endpoints                  | 10 requests / 15 min |
-| API endpoints (authenticated)   | 100 / min            |
-| API endpoints (unauthenticated) | 10 / min             |
-| File upload                     | 20 / hour            |
+- Purpose: `<one line>`
+- Who may call it: `<public, signed in or admin>`; for which records: `<rule>`
+- Input: `<fields with type and rules>`
+- Output: `<the shape of data>`
+- Errors: `<codes from the table>`
+- Module: `@/modules/<name>`
+- Tests: `<the integration test file>`

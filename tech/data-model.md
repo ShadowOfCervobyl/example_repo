@@ -1,108 +1,64 @@
-# Data Model — Entity Relationships
+# Data model
 
-> Describes all database entities, their fields, and relationships. AI agents:
-> load this before writing database queries or ORM schemas. Implemented via
-> Drizzle ORM in `src/lib/db/schema.ts`.
-
----
-
-## Entity Overview
-
-```
-┌──────────┐     ┌──────────────┐     ┌──────────┐
-│  User    │─────│  [Resource]  │─────│  [Tag]   │
-│          │ 1:N │              │ N:M │          │
-└──────────┘     └──────────────┘     └──────────┘
-```
-
----
+The entities the app stores, the module that owns each, their fields,
+relationships, access rules and personal data. Phase 1 fills this in when it
+chooses the database and ORM (`tech/tech-stack.md`); after that, update it in
+the change that changes the schema. A schema change needs the user's approval
+(`AGENTS.md`).
 
 ## Entities
 
-### User
+One row per entity, starting from the core entities in `product/prd.md`. Each
+entity belongs to one module (`tech/architecture.md`); other modules read or
+change it only through that module's public API.
 
-| Column      | Type                   | Constraints              | Description       |
-| ----------- | ---------------------- | ------------------------ | ----------------- |
-| `id`        | `text`                 | PK, CUID2                | Unique identifier |
-| `name`      | `text`                 | NOT NULL                 | Display name      |
-| `email`     | `text`                 | UNIQUE NOT NULL          | Auth email        |
-| `image`     | `text`                 | NULLABLE                 | Avatar URL        |
-| `role`      | `enum('user','admin')` | NOT NULL, default 'user' | Access level      |
-| `createdAt` | `timestamp`            | NOT NULL, default now()  |                   |
-| `updatedAt` | `timestamp`            | NOT NULL, auto-update    |                   |
+| Entity   | Module   | Purpose      | Personal data             |
+| -------- | -------- | ------------ | ------------------------- |
+| `<name>` | `<name>` | `<one line>` | `<none, or which fields>` |
 
-### Account (Auth.js OAuth accounts)
+## Fields
 
-| Column              | Type      | Constraints          |
-| ------------------- | --------- | -------------------- |
-| `id`                | `text`    | PK                   |
-| `userId`            | `text`    | FK → User.id         |
-| `provider`          | `text`    | google, github, etc. |
-| `providerAccountId` | `text`    |                      |
-| `access_token`      | `text`    | NULLABLE             |
-| `refresh_token`     | `text`    | NULLABLE             |
-| `expires_at`        | `integer` | NULLABLE             |
+One table per entity. Name tables and columns as `docs/naming.md` says. Rules
+are the constraints the database enforces: required, unique, default, range.
 
-### Session (Auth.js sessions)
+### `<entity>`
 
-| Column         | Type        | Constraints  |
-| -------------- | ----------- | ------------ |
-| `id`           | `text`      | PK           |
-| `sessionToken` | `text`      | UNIQUE       |
-| `userId`       | `text`      | FK → User.id |
-| `expires`      | `timestamp` | NOT NULL     |
+| Field     | Type     | Rules       | Meaning              |
+| --------- | -------- | ----------- | -------------------- |
+| `id`      | `<type>` | primary key | `<how ids are made>` |
+| `<field>` | `<type>` | `<rules>`   | `<what it holds>`    |
 
----
+## Relationships
 
-## Drizzle Schema Conventions
+An N:M relationship gets a join table. Say what happens to the children when a
+parent is deleted; restrict is the default.
 
-```typescript
-// src/lib/db/schema.ts
-import { pgTable, text, timestamp, pgEnum } from "drizzle-orm/pg-core";
-import { createId } from "@paralleldrive/cuid2";
+| From       | To         | Kind                | On delete                         |
+| ---------- | ---------- | ------------------- | --------------------------------- |
+| `<entity>` | `<entity>` | `<1:1, 1:N or N:M>` | `<restrict, cascade or set null>` |
 
-const userRoleEnum = pgEnum("user_role", ["user", "admin"]);
+## Access
 
-export const users = pgTable("users", {
-  id: text("id")
-    .primaryKey()
-    .$defaultFn(() => createId()),
-  name: text("name").notNull(),
-  email: text("email").notNull().unique(),
-  image: text("image"),
-  role: userRoleEnum("role").notNull().default("user"),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-  updatedAt: timestamp("updated_at")
-    .notNull()
-    .$onUpdate(() => new Date()),
-});
-```
+Who may read and change each entity. Every rule here has the two-user
+integration test from `tech/security.md`.
 
----
+| Entity     | Read                        | Change  |
+| ---------- | --------------------------- | ------- |
+| `<entity>` | `<owner, members or admin>` | `<who>` |
 
-## Naming Conventions (Database)
+## Personal data
 
-- Tables: `snake_case`, plural (`users`, `projects`, `api_keys`)
-- Columns: `snake_case`
-- Enums: `snake_case` with descriptive name (`user_role`, `project_status`)
-- Foreign keys: `[referenced_table_singular]_id` (e.g., `user_id`)
-- Indexes: `[table]_[column(s)]_idx`
-- Unique constraints: `[table]_[column]_unique`
+- Store only the personal data a feature in `product/prd.md` needs; list each
+  such field in the Entities table.
+- Say how long each kind is kept and how a user deletes their account and data.
+- Never log these fields (`tech/security.md`).
 
----
+## Migrations
 
-## Migration Strategy
-
-```bash
-# Generate migration from schema changes
-npm run db:generate
-
-# Apply migration
-npm run db:migrate
-
-# View current state (Drizzle Studio)
-npm run db:studio
-```
-
-Migrations live in `drizzle/migrations/`. Always commit migrations with the
-schema change that triggered them in the same PR.
+- The ORM's migration commands become npm scripts in `package.json` when phase 1
+  chooses it.
+- A schema change and its migration go in the same commit.
+- Never edit a migration that has run on staging or production; add a new one.
+- While old code still runs against the database, change in two releases: first
+  add the new column or table and copy the data, then remove the old one.
+- Migrations run on staging before production (`infra/README.md`).

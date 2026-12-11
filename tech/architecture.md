@@ -19,10 +19,11 @@ browser -> middleware (session check, once auth exists)
         -> data store and external services (chosen in phase 1)
 ```
 
-Pages render on the server by default and call module functions there; client
-components get data as props or call a module's server actions. Every request
-that changes data checks the session and validates its input on the server
-(`tech/security.md`).
+Pages render on the server by default and call module functions there. A client
+component gets its data, and the server actions it calls, as props from the
+server component that renders it, so client code never imports another module.
+Every request that changes data checks the session and validates its input on
+the server (`tech/security.md`).
 
 ## Folders
 
