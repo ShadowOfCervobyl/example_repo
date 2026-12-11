@@ -381,6 +381,14 @@ result.
 - 2026-12-11 | W0 | Vendored skills restored to the seeded bytes and excluded
   from Prettier | `git diff de6f92c --stat -- .agents/skills` -> empty;
   `npm run format:check`, `npm run lint`, `sh .husky/pre-push` -> exit 0
+- 2026-12-11 | W1 | Vitest collects `{src,scripts}/**` and
+  `tests/{unit,integration,accessibility}/**` test files (scripts/ tests in the
+  node environment); shared helpers in `scripts/test-support.mjs` |
+  `npm run typecheck`, `npm run lint`,
+  `npx prettier --check scripts vitest.config.ts` -> exit 0 each
+- 2026-12-11 | W1 | Red tests for check-docs (96 cases) |
+  `npx vitest run scripts/check-docs.test.mjs` -> exit 1, first failure
+  `Error: Cannot find module './check-docs.mjs'`, no tests collected
 
 ## Decision log
 
@@ -435,3 +443,45 @@ reason.
   (`.prettierignore`) so they stay byte-identical to their pinned upstream
   commits | re-wrapping makes upstream drift checks noisy and modifies
   Apache-2.0 files
+- 2026-12-11 | W1 | Vitest `include` lists `{src,scripts}/**` and
+  `tests/{unit,integration,accessibility}/**` test files, so `tests/e2e` stays
+  with Playwright; every `scripts/*.test.mjs` starts with
+  `// @vitest-environment node` | Vitest 4 has no `environmentMatchGlobs`, and
+  `projects` would restructure the config W2 edits for coverage
+- 2026-12-11 | W1 | Shared CLI contract of the five checks: `main(argv, io)`
+  returns a promise of the exit code; `io` is `{ cwd, env, stdout, stderr }`
+  (streams need only `write`); findings and the summary go to stdout; a usage
+  error writes text containing `usage` to stderr and returns 2; the summary is
+  `<check>: ok` or `<check>: <n> finding(s)`, `<check>` being the script's
+  basename; finding paths are root-relative with `/`, lines 1-based; `main`
+  reads variables from `io.env`, never `process.env` | tests call `main`
+  in-process for coverage and also spawn the CLI
+- 2026-12-11 | W1 | Tests import each script statically, so the red failure is
+  `Cannot find module` at load; temp trees, temp git repos (no `GIT_*` or
+  `CHECK_*` variables, no user or system git config) and CLI runs live in
+  `scripts/test-support.mjs` | the brief's expected red failure; git hooks
+  export `GIT_INDEX_FILE`, and user config may sign commits
+- 2026-12-11 | W1 | check-docs API: `checkDocs({ root, gate })`, where
+  `gate: 'product'` turns on rule 10; `main` accepts only `--gate=product`. Rule
+  ids: entry-size, pointer, path, npm-script, link, skill, skill-budget,
+  skill-link, naming, dod, home-path, phase-0 | one id per interfaces.md rule,
+  the skills rule split in three
+- 2026-12-11 | W1 | check-docs readings: a missing input is reported by the rule
+  that needs it; the combined size finding is filed under `AGENTS.md`, the
+  budget finding under `.agents/skills`; `context.fileName` may be a string or
+  an array; invalid JSON, or a SKILL.md without frontmatter, gives one finding
+  and nothing more for that file; `.` and `..` are not top-level names, so `./x`
+  and `../x` targets are left to the link rule; `@/` is mapped before the
+  first-segment test; `npm run <placeholder>` is ignored; home paths count
+  inside code blocks too, `/home/<name>` placeholders do not; symlinks are not
+  followed, so nothing is reported twice through `.claude/skills`; the tests
+  stay neutral on ponytail's `argument-hint` (W6) | closest reading of
+  interfaces.md
+- 2026-12-11 | W1 | check-docs dod: the PR template may be
+  `pull_request_template.md` or `PULL_REQUEST_TEMPLATE.md` (if both are missing,
+  the finding names the lower-case file); the list is the first list in the
+  heading's section, which ends at the next heading of the same or higher level;
+  only top-level items count; at most one finding per file: missing file,
+  heading or list, wrong count, else the first differing position (1-based)
+  against `docs/definition-of-done.md` (else the first file with 14 items) |
+  today's template is upper-case; one finding per file keeps the report readable

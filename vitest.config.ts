@@ -6,8 +6,14 @@ export default defineConfig({
     // Allow empty suites during early project setup; remove once tests exist.
     passWithNoTests: true,
 
+    // Unit tests sit next to their code in src/ and scripts/. tests/e2e belongs to Playwright.
+    include: [
+      "{src,scripts}/**/*.{test,spec}.?(c|m)[jt]s?(x)",
+      "tests/{unit,integration,accessibility}/**/*.{test,spec}.?(c|m)[jt]s?(x)",
+    ],
+
     // Test environment — jsdom for React component tests.
-    // Switch to 'node' for pure logic / API handler tests that don't need a DOM.
+    // Tests without a DOM (all of scripts/) start with a `// @vitest-environment node` comment.
     environment: "jsdom",
 
     // Path alias — mirrors tsconfig "paths" so @/ resolves correctly in tests.
