@@ -47,11 +47,10 @@ We follow the **Testing Pyramid**:
 
 ---
 
-## Local CI tiers
+## Local checks and CI
 
-See [`docs/development-plan.md`](../docs/development-plan.md) §9 for the full
-tier matrix. Template-phase forks use `npm run ci:template` while `.template-ci`
-is present (removed at **M4**).
+The git hooks, `npm run verify`, `npm run verify:full` and the CI jobs are in
+[`docs/git-and-ci.md`](../docs/git-and-ci.md).
 
 ---
 
