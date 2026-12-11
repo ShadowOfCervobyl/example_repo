@@ -1,9 +1,8 @@
-# Glossary — Vibe Coding Terminology
+# Glossary
 
-> Terms and definitions used across this project and the broader vibe coding
-> community. Alphabetically sorted.
-
----
+The words this project uses, so that people and agents mean the same thing by
+them. Project terms come first: the product's own language. Then the terms of
+this repository, each with the doc that owns it.
 
 ## Project terms
 
@@ -15,172 +14,123 @@ and use each term the same way in UI copy, code names and docs.
 | -------- | ----------------------- | ----------------- |
 | `<term>` | `<what it is>`          | `<UI, code, API>` |
 
----
+## Repository terms
 
-## A
+**Acceptance criterion.** A condition a story or plan must meet, written so a
+test can check it. Each one gets tests for its happy path and edge cases
+(`docs/testing.md`).
 
-**Agentic Coding** AI-driven development where an agent plans, executes, and
-iterates on code autonomously with minimal human intervention. Contrast with
-_pair programming mode_ where human directs each step. See: Claude Code Plan
-Mode, Cursor Agent mode.
+**ADR.** Architecture decision record: one technical decision, its reasons and
+its consequences, in `tech/decisions/` with the ID `ADR-<nnn>`
+([naming.md](naming.md#records-and-ids)).
 
-**Agent Workflow** A defined sequence of steps an AI agent follows to complete a
-task type. See `ai/agents/` for this project's workflow definitions.
+**`AGENTS.md`.** The one entry file: the rules every agent follows. The other
+tools' entry files point to it ([agent-tools.md](agent-tools.md)).
 
-**Architecture Decision Record (ADR)** A document capturing a significant
-architectural choice, its context, and consequences. Stored in
-`tech/decisions/`. Template: `adr-000-template.md`.
+**Barrel file.** An index file that only re-exports other files. Shared folders
+have none; a module's `index.ts` is its public API, not a barrel
+(`tech/architecture.md`).
 
----
+**Context window.** The text a model can hold at once: instructions, files, tool
+output and the conversation. `docs/context-and-memory.md` says how to keep it
+small.
 
-## C
+**Critical journey.** One of the one to three paths that must always work, such
+as signing up or paying, listed in `product/prd.md`. Each has a smoke spec.
 
-**CLAUDE.md** A markdown file read by Claude Code (and compatible tools) at the
-start of each session. Acts as persistent AI memory — contains project overview,
-architecture map, common commands, conventions, and pointers to deeper docs.
-Analogous to `README.md` but optimized for AI agents, not humans.
+**Definition of done (DoD).** The 14 items that hold before work is called done
+(`docs/definition-of-done.md`).
 
-**Context Engineering** The practice of curating and structuring information fed
-to an AI agent to maximize output quality. Includes CLAUDE.md, XML tags,
-progressive disclosure, and sub-agent architectures.
+**Design token.** A named design value, such as a colour, a space, a font size
+or a duration, kept as JSON in `design/tokens/`. `npm run tokens:build` writes
+it as a CSS variable and as a TypeScript value (`design/tokens/README.md`). Not
+the same as the tokens a model counts.
 
-**Context Window** The maximum number of tokens an LLM can process in a single
-interaction. Relevant for long coding sessions — see `docs/vibe-coding-guide.md`
-for context management strategies.
+**DTCG.** The Design Tokens Community Group, whose JSON format, with `$value`
+and `$type`, the token files follow (`design/tokens/README.md`, Format).
 
-**Token Efficiency (LLM)** Discipline for preserving context window: progressive
-doc loading, targeted `grep`/`read`, skills-first routing — not duplicating
-policy in prompts. Canonical: `docs/development-plan.md` §11. **Not** the same
-as design tokens.
+**Event.** A product analytics event, named `object_action` in the past tense,
+such as `invoice_sent` ([analytics.md](analytics.md)).
 
-**Skill Routing** Mandatory practice of loading domain skills
-(`$HOME/.agents/skills/` or Cursor plugins) before implementation when a skill
-might apply. See `AGENTS.md` § Skill Routing and `docs/development-plan.md` §11.
+**Gate.** The condition that ends a phase, such as the user's sign-off
+(`docs/development-plan.md`).
 
-**CRAFT Framework** A prompting structure: Context, Role, Action, Format, Tone &
-Constraints. Used as the baseline for feature prompts in this project. See
-`ai/prompts/feature-prompt-template.md`.
+**Gotcha.** A trap someone fell into, written down in `docs/memory/gotchas.md`
+so the next session avoids it.
 
----
+**Guardrail metric.** A number that must not get worse while the North Star
+grows, such as the error rate (`product/metrics.md`).
 
-## D
+**Handoff note.** The state of unfinished work, written so another session can
+go on (`docs/context-and-memory.md`).
 
-**Design Token** A named design decision stored as a variable (color, spacing,
-radius, font). The single source of truth for visual values across design tools
-(Figma) and code (CSS custom properties `--token-*`). Format in this project:
-W3C DTCG JSON. See `design/tokens/README.md`. Distinct from **token efficiency**
-(LLM context).
+**Input metric.** A number the team can move within weeks, each a lever on the
+North Star (`product/metrics.md`).
 
-**Describe–Test–Refine Loop** The core iteration cycle of vibe coding: describe
-intent → AI generates → human tests and reviews → refine and repeat. Each loop
-should take < 5 minutes.
+**MCP.** Model Context Protocol: an open protocol that connects agents to
+outside tools and data. Rules for adding a server:
+[agent-tools.md](agent-tools.md#mcp-servers).
 
-**DTCG (Design Token Community Group)** W3C working group that defines the
-standard JSON format for design tokens. Format used in
-`design/tokens/tokens.json`.
+**Mode.** How much process a request needs: Answer, Small change or Planned
+change (`docs/workflow.md`).
 
----
+**Module.** One feature in `src/modules/<name>/`: its logic, data and tests,
+used by other code only through its `index.ts` (`tech/architecture.md`).
 
-## F
-
-**Feature-Sliced Design (FSD)** A frontend architecture methodology organizing
-code by feature/domain rather than technical type. Used as inspiration for
-`src/` folder organization.
-
-**Few-Shot Prompting** Providing the AI with 2–5 examples of desired behavior
-before asking it to perform the task. Reliably improves output consistency and
-format. Use `<example>` XML tags.
-
----
-
-## M
-
-**MCP (Model Context Protocol)** An open standard by Anthropic for connecting AI
-agents to external tools, databases, and services. Config:
-`ai/mcp/mcp-config.json`. Docs:
-[modelcontextprotocol.io](https://modelcontextprotocol.io).
-
-**Minimal Footprint Principle** Agent behavior guideline: do the minimum
-necessary to complete the task. Prefer targeted edits over file-wide rewrites.
-Prefer modifying existing patterns over introducing new ones. Defined in
-`AGENTS.md`.
-
----
-
-## N
-
-**North Star Metric (NSM)** The one number that best captures the value users
-get from the product. Defined, with its input and guardrail metrics, in
+**North Star metric.** The one number that best captures the value users get
+from the product. Defined, with its input and guardrail metrics, in
 `product/metrics.md`.
 
----
+**PDL.** Product decision log: one product decision, the options and the reason,
+in `product/decisions/` with the ID `PDL-<nnn>`.
 
-## P
+**Phase.** One of six stages, from 0 Define to 5 Launch and learn, each ending
+at a gate (`docs/development-plan.md`).
 
-**PDL (Product Decision Log)** A document recording a significant product
-decision, context, alternatives considered, and rationale. Stored in
-`product/decisions/`. Template: `product/decisions/pdl-000-template.md`.
+**Plan file.** The spec, task list and record of one Planned change, in
+`docs/plans/` (`docs/plans/README.md`).
 
-**Plan Mode** A Claude Code feature (`claude --plan`) that generates and
-displays a change plan for human review before any files are modified. Essential
-for multi-file agentic changes.
+**Pointer file.** A tool's own entry file that only sends it to `AGENTS.md`,
+such as `.github/copilot-instructions.md` ([agent-tools.md](agent-tools.md)).
 
-**PRD (Product Requirements Document)** A document defining what a product or
-feature should do and for whom. In vibe coding, evolves into an **AI-first PRD**
-that also serves as structured context for AI code generation. See
-`product/prd.md`.
+**PRD.** Product requirements document: what the product does, for whom, and
+what is in and out of scope (`product/prd.md`).
 
-**Progressive Disclosure** Context loading strategy: load minimal high-level
-context first (CLAUDE.md), and load specific deep-context files
-(tech/security.md, design/tokens/tokens.json) only when the task requires them.
-Prevents context window overflow.
+**Progress file.** `docs/memory/progress.md`: what was done, what is next and
+what is open, read at the start of every session.
 
-**Prompt Engineering** The discipline of designing inputs to AI systems to
-reliably produce high-quality outputs. Covers clarity, structure, constraints,
-examples, and context management.
+**Public API.** The exports of a module's `index.ts`: the only part of a module
+that other code may use.
 
----
+**Regression test.** A test that reproduces a bug and fails before the fix
+([testing.md](testing.md#bugs)).
 
-## R
+**Server Component.** A React component that renders on the server and sends no
+JavaScript to the browser; the default in the Next.js App Router
+([coding-standards.md](coding-standards.md#react-and-nextjs)).
 
-**RAG (Retrieval-Augmented Generation)** Architecture where an AI retrieves
-relevant information from a knowledge base before generating a response. Used in
-AI assistants that need to answer questions from large document sets.
+**Skill.** A procedure an agent loads when a task needs it: a folder in
+`.agents/skills/` with a `SKILL.md`. `AGENTS.md` (Skills) says which skill fits
+which task.
 
-**Rules File** IDE-specific configuration that automatically loads conventions,
-constraints, and instructions for AI assistants. In Cursor:
-`.cursor/rules/*.mdc`.
+**Smoke spec.** A Playwright spec in `tests/e2e/`, tagged `@smoke`, that walks
+one critical journey and runs axe ([testing.md](testing.md)).
 
----
+**Subagent.** A separate agent session that does a broad search or a review and
+returns a short summary, so the main context stays small.
 
-## S
+**Trust boundary.** A place where input reaches the server, such as a route
+handler or a server action; input is validated there (`tech/security.md`).
 
-**Server Component** A React component that runs on the server (no browser
-JavaScript). Default in Next.js App Router — preferred for data fetching,
-layout, and static content. Add `'use client'` only when state/effects are
-needed.
+**Two-user access test.** An integration test in which user B asks for user A's
+record and gets 403 or 404 (`tech/security.md`, Access control).
 
-**System Prompt** Instructions given to an AI model that shape its behavior for
-all interactions in a session. In this project: `ai/prompts/system-prompt.md`.
+**User story.** One thing a user needs, with acceptance criteria, in
+`product/user-stories.md` with the ID `US-<nnn>`.
 
----
+**Verify.** `npm run verify` runs every fast check, one line each, and must
+pass; `npm run verify:full` adds the slow ones (`docs/git-and-ci.md`).
 
-## T
-
-**Thinking Mode** A Claude feature (Extended Thinking) where Claude reasons
-step-by-step before answering. Enabled with `"thinking": {"type": "enabled"}` in
-API calls, or `claude --think` in Claude Code. Best for architecture planning
-and complex debugging.
-
----
-
-## V
-
-**Vibe Coding** Term coined by Andrej Karpathy (February 2025). A development
-approach where the developer describes intent in natural language, AI generates
-code, and the developer tests/refines. Emphasizes speed, iteration, and AI
-collaboration over manual implementation.
-
-**Vibe Designing** Extension of vibe coding to the design phase — defining the
-desired "feeling" and letting AI tools (v0, Figma AI, Midjourney) generate
-design options that are then iterated on. See `design/design-workflow.md`.
+**Vertical slice.** One user story built end to end, from screen to data, with
+its copy, events and tests, so it works on its own (`docs/development-plan.md`,
+Phase 2).
