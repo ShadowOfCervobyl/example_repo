@@ -444,6 +444,19 @@ result.
 - 2026-12-11 | W2 | Green: `scripts/check-tests.mjs`, npm script `check:tests` |
   `npx vitest run scripts/check-tests` -> 2 files, 46 tests pass;
   `npm run check:tests` -> exit 0, `check-tests: ok`
+- 2026-12-11 | W2 | Red: build-tokens edge cases (font stacks, weight keywords,
+  numbers, curves, camelCase groups, rem and % dimensions, bad values per type,
+  composite types, bare values, empty groups, reference chains, group and
+  cross-type references, broken references reported once, duplicate paths, empty
+  `design/tokens/`, non-object top level, unchanged files left alone, check mode
+  on bad input) | `npx vitest run scripts/build-tokens` -> exit 1, both files
+  fail at load with `Cannot find module './build-tokens.mjs'`
+- 2026-12-11 | W2 | Green: `scripts/build-tokens.mjs` with
+  `scripts/lib/token-{tree,values,refs,output}.mjs`; npm scripts `tokens:build`,
+  `tokens:check`; `scripts/validate-tokens.js` and its npm script deleted,
+  `scripts/setup.sh` runs `tokens:check`; generated files excluded from
+  Prettier, ESLint and coverage | `npx vitest run scripts/build-tokens` -> 2
+  files, 72 tests pass
 
 ## Decision log
 
@@ -637,3 +650,20 @@ reason.
   `--base=<ref>` is accepted; the base is passed after `--end-of-options`;
   outside a git repo the CLI exits 2 with git's error | a comment is not a
   threshold or a call; a ref is never read as a git option
+- 2026-12-11 | W2 | build-tokens writes `@theme` (Tailwind v4 namespaces) and
+  supports the simple DTCG types color (hex), dimension (px, rem, em, %),
+  duration (ms, s), fontWeight (1-1000 or a DTCG keyword, written as its
+  number), fontFamily (quoted where needed), number and cubicBezier; the
+  composite types (strokeStyle, border, transition, shadow, gradient,
+  typography) are token-type findings that say to split them or extend the
+  script | today's tokens use only simple types; a value the script cannot write
+  correctly must fail loudly, not produce bad CSS
+- 2026-12-11 | W2 | Semantic and component colors must be references
+  (`token-value`), as validate-tokens warned; a reference must name a token (not
+  a group) of the same `$type`; a token that only points at a broken token gets
+  no finding of its own; the same path in two files is a token-name finding on
+  the later file | one finding per root cause
+- 2026-12-11 | W2 | `scripts/validate-tokens.js` and the `validate-tokens` npm
+  script are gone although `.github/workflows/ci.yml:79` still runs
+  `npm run validate-tokens` | the orchestrator asked for the deletion and W5
+  owns workflows; listed for W5

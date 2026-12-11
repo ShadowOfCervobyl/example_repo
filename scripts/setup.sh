@@ -29,9 +29,9 @@ else
   echo "✅ .env.local already exists"
 fi
 
-# Validate design tokens
-echo "🎨 Validating design tokens..."
-node scripts/validate-tokens.js && echo "✅ Design tokens valid" || echo "⚠️  Token validation issues (non-blocking)"
+# Check design tokens and the files generated from them
+echo "🎨 Checking design tokens..."
+npm run --silent tokens:check && echo "✅ Design tokens valid" || echo "⚠️  Token issues (non-blocking): see above"
 
 # Run type check
 echo "📐 Running type check..."

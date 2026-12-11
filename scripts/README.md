@@ -1,36 +1,29 @@
 # Scripts
 
-Developer utility scripts for setup, validation, and maintenance.
+Repository checks and tools. Each `.mjs` script uses Node built-ins only,
+exports its logic and `main(argv, io)` for tests, and has a test file next to
+it. Shared helpers live in `scripts/lib/`.
 
-## Available Scripts
+| Script                 | Command                                        | What it does                                                                                                  |
+| ---------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `setup.sh`             | `bash scripts/setup.sh`                        | One-command dev environment setup                                                                             |
+| `check-commit-msg.mjs` | commit-msg hook, or `--range <from>..<to>`     | Conventional commit subject, subject length, blank line before the body                                       |
+| `check-tests.mjs`      | `npm run check:tests`                          | Deleted, skipped or focused tests and lowered coverage thresholds since the merge-base with `origin/main`     |
+| `check-ui.mjs`         | `npm run check:ui`                             | Raw colours, px lengths and font stacks in `src/`; banned phrases in the UI strings file                      |
+| `build-tokens.mjs`     | `npm run tokens:build`, `npm run tokens:check` | Builds `src/styles/tokens.css` and `src/styles/tokens.ts` from `design/tokens/`; the check reports drift only |
 
-| Script              | Command                           | Description                                                 |
-| ------------------- | --------------------------------- | ----------------------------------------------------------- |
-| **Setup**           | `bash scripts/setup.sh`           | One-command dev environment setup                           |
-| **Validate Tokens** | `node scripts/validate-tokens.js` | Validates design/tokens/tokens.json against W3C DTCG format |
+## Findings
 
-## Adding New Scripts
+A check prints one line per finding,
+`<file>[:<line>] <rule>: <message> Fix: <fix>`, then `<check>: ok` or
+`<check>: <n> finding(s)`. Exit codes: 0 clean, 1 findings, 2 usage error.
 
-- Use `bash` for shell scripts (`.sh`), `node` for JS scripts (`.js`) or
-  `ts-node` for TypeScript
-- Add executable permissions: `chmod +x scripts/your-script.sh`
-- Document the script in this README table
-- Add an `npm run` alias in `package.json` scripts for frequently-used scripts
-- Scripts should be idempotent where possible (safe to run multiple times)
+## Adding a script
 
-## Script Conventions
-
-```bash
-#!/bin/bash
-set -e          # Exit on any error
-set -u          # Treat unset variables as errors
-
-echo "✅ Description of what's happening..."
-```
-
-```javascript
-#!/usr/bin/env node
-// scripts/your-script.js
-// Description: what this script does
-// Usage: node scripts/your-script.js [--flag]
-```
+- Write the test first (`scripts/<name>.test.mjs`, starting with
+  `// @vitest-environment node`) and watch it fail.
+- Use ESM (`.mjs`) and Node built-ins. A new dependency needs human approval.
+- Export the logic and `main(argv, io)`; end the file with
+  `await runIfEntry(import.meta.url, main)` from `scripts/lib/cli.mjs`.
+- Every finding says how to fix it.
+- Add an npm script and a row to the table above.

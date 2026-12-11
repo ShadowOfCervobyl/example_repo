@@ -39,6 +39,8 @@ export default defineConfig({
         "**/*.config.*",
         "**/*.d.ts",
         "src/types/**",
+        // Generated data (npm run tokens:build); tokens:check guards it.
+        "src/styles/tokens.ts",
       ],
     },
 
