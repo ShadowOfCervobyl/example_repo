@@ -528,6 +528,39 @@ result.
   skill-link, 1 skill); check:ui 84 (45 raw-color, 37 raw-px, 2 banned-phrase) |
   `npm run verify` -> exit 1,
   `verify: 2 of 10 checks failed: check:docs, check:ui`
+- 2026-12-11 | W3 | Rewrote `AGENTS.md` (what the repo is, session start and
+  end, three modes, phases 0-5 with one-line gates, MUST and MUST NOT, commands,
+  the 14 DoD titles, docs index, index of the 17 skills) and `CLAUDE.md`
+  (`@AGENTS.md`, then three Claude Code notes) | `wc -l -c AGENTS.md CLAUDE.md`
+  -> `145 7441 AGENTS.md`, `11 493 CLAUDE.md` (pair 7,934 bytes; limits 150
+  lines, 9,216 and 10,240 bytes); `node scripts/check-docs.mjs` -> 0 entry-size
+  findings (W2 baseline 4)
+- 2026-12-11 | W3 | Pointers `.cursor/rules/agents.mdc` (alwaysApply),
+  `.github/copilot-instructions.md` and `.gemini/settings.json`
+  (`context.fileName` lists AGENTS.md); deleted the other seven Cursor rule
+  files and the Cursor hook state folder | check-docs -> 0 pointer findings
+  (baseline 3)
+- 2026-12-11 | W3 | `.claude/settings.json` deny list (four secret env files,
+  force pushes, `git reset --hard`); `.claude/skills` committed as a relative
+  symlink to `.agents/skills`; `knip.json` project excludes `.claude/**` |
+  `git ls-files -s .claude/skills` -> mode 120000; check-docs -> 0 skill-link
+  findings (baseline 1); a probe file under `.agents/skills` was reported twice
+  by knip before the exclusion and once after; Prettier, ESLint and tsc scanned
+  it once with no change
+- 2026-12-11 | W3 | Definition of done in three places with the same 14 titles
+  in the same order: `AGENTS.md`, new `docs/definition-of-done.md` (what each
+  item needs and its evidence), the DoD section of
+  `.github/PULL_REQUEST_TEMPLATE.md` | check-docs -> 0 dod findings (baseline 3)
+- 2026-12-11 | W3 | `docs/memory/progress.md` and `docs/memory/gotchas.md`: one
+  heading each, no entries (AC-7) | `cat` -> `# Progress`, `# Gotchas`
+- 2026-12-11 | W3 | Final checks | `npm run lint`, `npm run format:check`,
+  `npm run typecheck` -> exit 0; both privacy greps -> no output; five commits
+  passed pre-commit and commit-msg; `npm run verify` -> exit 1,
+  `verify: 2 of 10 checks failed: check:docs, check:ui`; check:docs 137 (91
+  path, 40 npm-script, 5 naming, 1 skill; 0 entry-size, pointer, dod,
+  skill-link); the W3 files hold only path findings for paths W4 and W5 create
+  (35 in AGENTS.md, 4 in the DoD doc); the Cursor deletions added 5 path
+  findings in files W4 and W5 own; check:ui 84, unchanged
 
 ## Decision log
 
@@ -808,3 +841,55 @@ reason.
 - 2026-12-11 | W2 | pre-push runs `npm run verify`, so every push fails until
   the check:docs and check:ui findings (content of later waves) are fixed | the
   brief sets this hook; this wave never pushes
+- 2026-12-11 | W3 | W3 owns the wording of the 14 DoD items in `AGENTS.md`,
+  `docs/definition-of-done.md` and the PR template; W4 must not change the
+  titles: Built to plan; Conventions followed; Tests first; Verify passes; Clean
+  and lean; Works on the real path; Docs updated; Events and budgets hold;
+  Secure; Independently reviewed; Memory updated; Signed off; Committed, not
+  pushed; Evidence for every claim | orchestrator ruling; plan section 5 gives
+  sentences, so W3 condensed each to a short title that fits one AGENTS.md line,
+  and check:docs compares the three lists
+- 2026-12-11 | W3 | Gates for phases 2-5: Build, each slice meets the DoD;
+  Verify, `npm run verify:full`, the real path and a fresh review all pass;
+  Sign-off and commit, the user signs off and the work is committed; Launch and
+  learn, release when the user says, metrics reviewed | the plan sets gates for
+  phases 0 and 1 only; `docs/development-plan.md` (W4) must match
+- 2026-12-11 | W3 | `AGENTS.md` names the approval categories once and points to
+  `docs/guardrails.md` for the full list | keeps the entry file short; the full
+  list from the old CLAUDE.md goes to W4 in the hand-off
+- 2026-12-11 | W3 | `AGENTS.md` describes the end state: docs W4 creates, `src/`
+  paths W5 creates, and Lighthouse inside `verify:full` (W5b) | the entry file
+  should not need a rewrite after each wave; the 35 path findings this causes
+  are listed in the W3 report
+- 2026-12-11 | W3 | Deny list: `--force`, `-f`, `--force-with-lease` and
+  `--force-with-lease=` at the start, middle and end of `git push`, plus
+  `+refspec` pushes; `git reset --hard` in any position; no pattern of the form
+  `*-f*` | prefix matching per the Claude Code docs; a `-f` substring would also
+  catch `--follow-tags`; combined short flags, `git -C` and scripts still get
+  past it, so the repository ruleset remains the enforcement
+- 2026-12-11 | W3 | `.env.staging` is gitignored but not denied | the plan lists
+  four patterns, and `Read(.env.*)` would also block `.env.example`; asked the
+  owner in the W3 report
+- 2026-12-11 | W3 | `knip.json` project gains `!.claude/**` | knip follows the
+  skills symlink and reported files twice; the real path `.agents/skills` is
+  still scanned
+- 2026-12-11 | W3 | Memory files hold one heading and no entries | AC-7; the
+  entry format belongs to `docs/context-and-memory.md` (W4)
+- 2026-12-11 | W3 | PR template rewritten beyond its DoD section: Summary, How
+  it was verified, Definition of done, Notes for the reviewer | the old sections
+  named removed scripts, the old `ai/` folder and relative links that break on
+  PR pages; the DoD covers their checks
+- 2026-12-11 | W3 | `CLAUDE.md` holds three Claude-only notes: the skills
+  symlink and `core.symlinks` on Windows, plan mode does not replace the plan
+  file, the deny list is a guard and not a security boundary | everything else
+  comes from `AGENTS.md` through the import
+- 2026-12-11 | W3 | Skills index lists all 17 skills, one line each, and names
+  the folder pattern `.agents/skills/<name>/SKILL.md` once; `tech/seo.md` is in
+  the docs index | orchestrator rulings (W6 writes nine of the skills; SEO is
+  its own tech doc)
+- 2026-12-11 | W3 | Old AGENTS.md, CLAUDE.md and Cursor rule content that is
+  still true went to W4, W5 and W6 as a hand-off with a target doc per item;
+  dropped items are listed there with reasons (READ-ONLY declaration and
+  checkpoint commits contradict the modes; external skill paths, the old `ai/`
+  folder, removed scripts, unconfigured lint rules and missing helpers are gone)
+  | each rule lives in AGENTS.md once; detail belongs in the docs
