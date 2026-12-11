@@ -1,151 +1,86 @@
-# Pre-Launch Checklist
+# Pre-launch checklist
 
-> Run this checklist before every production release. Every item must be
-> explicitly verified — not assumed. "I think it's fine" is not a valid response
-> to any item on this list.
+Work through this list in phase 3, before the first production release
+(`docs/development-plan.md`). Tick an item only when you have seen the evidence,
+not because you expect it to hold. Write the evidence next to the item, or "not
+needed" with the reason. Each item names the doc that says how; the numbers and
+rules live there, not here.
 
----
+## Product and legal
 
-## Data Layer
+- [ ] The readiness items in `product/go-to-market.md` exist: terms of service,
+      a privacy policy, the tracking consent prompt, and a support address with
+      its owner.
+- [ ] With consent given, the events in the metric-to-event map of
+      `product/metrics.md` reach the analytics provider; without consent,
+      nothing is sent (`docs/analytics.md`).
 
-- [ ] Correct data is being saved and retrieved — spot-check with real test data
-- [ ] No test data, placeholder content, or `lorem ipsum` in production build
-- [ ] All entities have correct relationships and constraints in the schema
-- [ ] Migrations run successfully on a staging environment that mirrors
-      production
-- [ ] `npm run db:migrate` documented and tested — no manual SQL needed for
-      deploy
-- [ ] Sensitive fields (PII, tokens) are encrypted at rest
+## Checks and review
+
+- [ ] `npm run verify:full` exits 0 on the release commit, and CI is green on
+      `staging` (`docs/git-and-ci.md`).
+- [ ] Every critical journey in `product/prd.md` has a smoke spec, and was
+      walked by hand on the production build (`docs/development-plan.md`, Phase
+      3).
+- [ ] The independent review answered the review question in `tech/security.md`
+      (Review); each finding is fixed or recorded.
 
 ## Security
 
-- [ ] `.env` and all secret files are in `.gitignore` — verified with
-      `git status`
-- [ ] No hardcoded secrets, tokens, or API keys anywhere in the codebase — run
-      `npm run gitleaks` or Gitleaks CI job passes
-- [ ] `npm audit` passes with no high or critical CVEs
-- [ ] Row-Level Security (RLS) manually tested with two separate user accounts
-      in incognito windows
-- [ ] Auth checks present on every protected route and server action
-- [ ] All protected routes return 401 / 403 (not 200 or redirect to data) for
-      unauthenticated requests
-- [ ] Error messages in the UI do not expose stack traces, DB errors, or
-      internal IDs
-- [ ] Rate limiting active on all user-facing API endpoints
-- [ ] HTTP security headers configured: CSP, HSTS, X-Frame-Options,
-      X-Content-Type-Options
-- [ ] CORS explicitly configured — no wildcard `*` for credentialed requests
-- [ ] SAST scan passed (Gitleaks + npm audit minimum; Snyk/CodeQL for
-      production)
+- [ ] gitleaks finds no secret in the history or the files, and
+      `npm audit --audit-level=high` reports no high or critical advisory
+      (`tech/security.md`).
+- [ ] Every protected endpoint has its two-user access test (`tech/security.md`,
+      Access control).
+- [ ] Headers, CORS, rate limits and session cookies are set as
+      `tech/security.md` says; read the response headers on the staging URL.
+- [ ] Payments and webhooks, if the product has them: each case in
+      `tech/security.md` (Webhooks and payments) was tested in the provider's
+      test mode.
 
-## Authentication
+## Data
 
-- [ ] OAuth flows tested end-to-end (login, logout, session expiry)
-- [ ] Session invalidation works — logging out one session does not affect
-      others
-- [ ] Account recovery (password reset, magic link) tested end-to-end
-- [ ] Admin routes inaccessible to non-admin users
-- [ ] No information leakage on "account exists" flows
+- [ ] The migrations ran on staging through the project's migration script, with
+      no SQL typed by hand (`tech/data-model.md`, Migrations).
+- [ ] Each kind of personal data has a retention period and a way for the user
+      to delete it (`tech/data-model.md`, Personal data).
+- [ ] The production database is backed up, and one restore has been tested.
+      Write down how to restore in `infra/README.md`.
+- [ ] Production holds no test data, made-up content or placeholder text.
 
-## Payments and Webhooks (if applicable)
+## Performance and search
 
-- [ ] Webhook signatures verified before processing any payload
-- [ ] Every webhook handler has structured logging with: event type, idempotency
-      key, outcome
-- [ ] Idempotent handling of duplicate webhook delivery tested
-- [ ] Payment test checklist completed:
-  - [ ] Payment created (success)
-  - [ ] Payment failed (card declined)
-  - [ ] Payment cancelled
-  - [ ] Refund issued
-- [ ] Production webhook endpoint configured (not test/staging)
-- [ ] Financial calculations tested with edge cases (zero, fractional, max
-      values)
+- [ ] The budgets in `tech/performance.md` hold on the production build, and the
+      monitoring tool records field data once the site is live
+      (`tech/performance.md`, Measuring).
+- [ ] Every public page meets `tech/seo.md` (Every public page), the site setup
+      is in place (Site setup), and the checks in its Checking section pass.
 
-## Performance
+## Accessibility and copy
 
-- [ ] Core Web Vitals measured with Lighthouse CI:
-  - [ ] LCP ≤ 2.5s
-  - [ ] CLS ≤ 0.1
-  - [ ] INP ≤ 200ms
-- [ ] No images missing `sizes` prop (Next.js `<Image>` requirement)
-- [ ] Images in WebP or AVIF format
-- [ ] No render-blocking scripts
-- [ ] Bundle size within target (check with `npm run build` output)
-
-## SEO and AEO
-
-- [ ] Every public page has a unique `<title>` (50–60 chars)
-- [ ] Every public page has a unique `<meta name="description">` (120–160 chars)
-- [ ] `<link rel="canonical">` present on all pages
-- [ ] Open Graph tags on all public pages: `og:title`, `og:description`,
-      `og:image`, `og:url`
-- [ ] Twitter Card meta present
-- [ ] JSON-LD structured data validated with Google Rich Results Test
-- [ ] `sitemap.xml` up-to-date and submitted to search consoles
-- [ ] `robots.txt` correctly allows / disallows crawlers
-- [ ] `hreflang` tags correct for all active locales
-- [ ] Core Web Vitals pass (see Performance section)
-
-## Accessibility
-
-- [ ] Automated accessibility tests pass (`npm run test:a11y`)
-- [ ] Manual keyboard navigation tested for all critical flows
-- [ ] Screen reader tested for core flows (VoiceOver / NVDA)
-- [ ] Color contrast verified for light and dark modes
-- [ ] Focus management correct in all modals and dialogs
-
-## Tests and Quality
-
-- [ ] All CI checks green: secrets scan, audit, lint, typecheck, unit tests,
-      integration tests, E2E
-- [ ] Test coverage ≥ 80% (all metrics: lines, branches, functions)
-- [ ] No `test.only`, `describe.only`, or `test.skip` in committed code
-- [ ] E2E tests cover all critical user flows
-- [ ] No placeholder TODO comments shipped to production
-
-## Content and Copy
-
-- [ ] All customer-facing strings reviewed against brand voice guidelines
-- [ ] No placeholder text (`lorem ipsum`, `[placeholder]`, `TBD`) anywhere
-- [ ] All error messages follow the pattern: what happened + what to do next
-- [ ] All empty states have helpful messaging and a clear call to action
-- [ ] Page titles, meta descriptions, and OG content match final copy
+- [ ] The smoke specs with axe pass, and each critical journey was checked by
+      hand as `design/accessibility.md` (How it is checked) lists.
+- [ ] User-facing copy follows `product/voice-and-tone.md`, and
+      `npm run check:ui` passes. Error messages and empty states follow
+      `design/ux-guidelines.md` (States, Feedback).
 
 ## Infrastructure
 
-- [ ] Environment variables set correctly in production (not staging values)
-- [ ] Database connection using production credentials and connection pool
-- [ ] Monitoring and error tracking active (Sentry configured, alerts set)
-- [ ] Analytics configured and verified sending events
-- [ ] Backup and recovery procedure documented and tested
-- [ ] CDN and caching configured correctly (no stale content risk)
-- [ ] SSL certificate valid and auto-renewal configured
+- [ ] Production variables are set in the host's secret store and the GitHub
+      environment secrets, with production values (`infra/README.md`, Secrets).
+- [ ] The monitoring tools in `infra/README.md` (Monitoring) receive errors and
+      Web Vitals from production, and alerts reach their owner.
+- [ ] The domain serves HTTPS with a valid certificate that renews itself.
+- [ ] Whoever releases knows the steps and the rollback in `infra/README.md`
+      (Releasing to production) and the runbook in
+      `docs/runbooks/incident-response.md`.
 
-## Documentation
+## Docs
 
-- [ ] `tech/tech-stack.md` reflects all production dependencies
-- [ ] `tech/architecture.md` reflects any infrastructure changes
-- [ ] The docs index in `AGENTS.md` names every doc, and nothing else
-- [ ] `CLAUDE.md` reflects current stack and commands
-- [ ] `ai/context/codebase-map.md` is current
-- [ ] All ADRs written for decisions made during this release
+- [ ] `tech/tech-stack.md`, the module map in `tech/architecture.md` and
+      `infra/README.md` describe what runs in production.
+- [ ] Each decision made for this release is an ADR in `tech/decisions/` or a
+      product decision in `product/decisions/`, and `npm run check:docs` passes.
 
----
-
-## Sign-Off
-
-| Area                | Verified by | Date |
-| ------------------- | ----------- | ---- |
-| Security            |             |      |
-| Data / DB           |             |      |
-| QA / Tests          |             |      |
-| Product / Analytics |             |      |
-| SEO / Content       |             |      |
-| Infrastructure      |             |      |
-| Final approval      |             |      |
-
----
-
-_This checklist is a floor, not a ceiling. Add project-specific items as the
-product evolves._
+Record the result in the plan file, or in `docs/memory/progress.md`, and give
+the user every open item before the sign-off in phase 4.

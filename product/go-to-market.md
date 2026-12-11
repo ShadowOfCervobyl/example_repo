@@ -54,8 +54,7 @@ TODO(phase-0): before launch, launch day, and the first 30 days.
 
 What must exist before the public can sign up or pay: terms of service, a
 privacy policy, the tracking consent prompt (`docs/analytics.md`), a support
-address and its owner, and the checks in `docs/compliance-checklist.md` and
-`docs/pre-launch-checklist.md`.
+address and its owner, and the checks in `docs/checklists/pre-launch.md`.
 
 TODO(phase-0): each item with its owner, or "not needed" with the reason.
 
