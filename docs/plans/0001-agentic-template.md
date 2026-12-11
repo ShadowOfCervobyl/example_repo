@@ -482,6 +482,14 @@ result.
   `/index` | red: 1 failed (2 findings, expected 1); green:
   `npx vitest run scripts/check-docs` -> 119 tests pass; `npm run check:docs` ->
   86 findings, all repo content
+- 2026-12-11 | W2 | Coverage measures every code file in `src/` and `scripts/`
+  (tests, the test helper, type-only files and the generated
+  `src/styles/tokens.ts` excluded), thresholds stay 80/80/80/80, no sharding;
+  `allowOnly: !process.env.CI`; JSX compiled for tests so untested `.tsx` files
+  are counted | `npm run test:coverage` -> 16 files, 385 tests pass; lines
+  96.25%, branches 93.58%, functions 98.34%, statements 96.21%; a probe test
+  with `.only` -> exit 1 under `CI=1` (`Unexpected .only modifier`), exit 0
+  without
 
 ## Decision log
 
@@ -717,3 +725,13 @@ reason.
   and trailing punctuation are stripped from the name, names with `<>{}[]$*|`
   are placeholders; a missing or invalid package.json is one finding on
   package.json | one finding per cause
+- 2026-12-11 | W2 | `coverage.include` names code extensions
+  (`src/**/*.{ts,tsx,js,jsx,mjs,cjs}`, `scripts/**/*.{ts,js,mjs,cjs}`); the
+  exclude list drops `**/*.config.*` (it also hid `src/config/app.config.ts`)
+  and the `node_modules`, `.next` and `tests` globs that no longer match
+  anything | the brief names src/** and scripts/**; extensions keep README, CSS
+  and shell files out of the report
+- 2026-12-11 | W2 | vitest.config.ts sets `oxc.jsx.runtime: "automatic"` |
+  tsconfig keeps JSX (`preserve`) for Next.js, so the v8 provider could not
+  parse untested `.tsx` files and left `src/app/layout.tsx` and
+  `src/app/page.tsx` out of the report without failing

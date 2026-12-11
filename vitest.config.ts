@@ -2,6 +2,8 @@ import { defineConfig } from "vitest/config";
 import path from "path";
 
 export default defineConfig({
+  // Compile JSX for tests and coverage; tsconfig keeps it ("preserve") for Next.js.
+  oxc: { jsx: { runtime: "automatic" } },
   test: {
     // Allow empty suites during early project setup; remove once tests exist.
     passWithNoTests: true,
@@ -21,10 +23,15 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"),
     },
 
+    // `.only` passes locally but fails the run when CI is set, so a focused test never merges.
+    allowOnly: !process.env.CI,
+
     // Coverage via v8 (fast, no instrumentation). Istanbul is also supported.
     coverage: {
       provider: "v8",
       reporter: ["text", "json", "json-summary", "lcov"],
+      // Every source file in the app and the repo checks counts, tested or not.
+      include: ["src/**/*.{ts,tsx,js,jsx,mjs,cjs}", "scripts/**/*.{ts,js,mjs,cjs}"],
       // 80% floor on all metrics — matches the CI coverage gate.
       thresholds: {
         lines: 80,
@@ -33,10 +40,10 @@ export default defineConfig({
         statements: 80,
       },
       exclude: [
-        "node_modules/**",
-        ".next/**",
-        "tests/**",
-        "**/*.config.*",
+        // Test files and the shared test helper are not product code.
+        "**/*.{test,spec}.*",
+        "scripts/test-support.mjs",
+        // Type-only files hold no runtime code.
         "**/*.d.ts",
         "src/types/**",
         // Generated data (npm run tokens:build); tokens:check guards it.
