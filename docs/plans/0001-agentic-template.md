@@ -580,6 +580,34 @@ result.
   findings; check:ui 84 -> 83 (voice-file finding gone); lint, format:check and
   typecheck exit 0; privacy greps no output
 
+- 2026-12-11 | W4 | Design: renamed with `git mv`
+  `design/design-system-central.md` -> `design-system.md`,
+  `component-library.md` -> `components.md`, `ai-design-workflow.md` ->
+  `design-workflow.md`, and fixed every path that named them except in
+  `design/search-discovery.md` (tech) | check-docs 132 -> 129: 3 AGENTS.md and 1
+  `product/brand.md` forward-reference findings gone, 1 added at
+  `design/search-discovery.md:182`
+- 2026-12-11 | W4 | Design: tokens: `duration.normal` 250 -> 200 ms, new
+  `lineHeight` (tight, normal, relaxed) and `easing` (`out`, `inOut`) groups,
+  status colours -> the 700 steps and `border.strong` -> neutral 500 for AA,
+  tier descriptions rewritten; generated files rebuilt in the same commit |
+  `npm run tokens:build` and `npm run tokens:check` -> `build-tokens: ok`;
+  `npx vitest run scripts/build-tokens` -> 72 tests passed
+- 2026-12-11 | W4 | Design: merged `color-palette.md` and `typography.md` into
+  `design-system.md` (token flow, real CSS and Tailwind names, colour roles with
+  AA pairs, type, space, radius, shadow, motion, modes, add a colour) and
+  deleted them; rewrote `tokens/README.md`, `components.md` and
+  `accessibility.md`; made `design-workflow.md` tool-neutral and deleted
+  `pencil-guide.md`; added `ux-guidelines.md`; updated both `ux-flows/`
+  templates | check-docs 129 -> 123; `design/` holds 6 forward-reference
+  findings plus `search-discovery.md:182`; no `--token-*`, `validate-tokens`,
+  `test:a11y`, `.pen` or milestone label left in the design files
+- 2026-12-11 | W4 | Design: final checks | `npm run verify` -> exit 1,
+  `verify: 2 of 10 checks failed: check:docs, check:ui` (check:docs 123,
+  check:ui 83 unchanged, all in `src/`); lint, typecheck, format:check,
+  test:coverage, check:tests, tokens:check, deadcode and gitleaks pass; both
+  privacy greps -> no output; AGENTS.md unchanged
+
 ## Decision log
 
 One line per assumption or choice made without the owner: date, wave, decision,
@@ -961,3 +989,53 @@ reason.
   `docs/compliance-checklist.md` and `docs/pre-launch-checklist.md`, not
   `docs/checklists/` | no finding now; docs-eng updates both paths when it moves
   the files
+- 2026-12-11 | W4 | Design: motion values are tokens (`duration.normal` 200 ms
+  by default, `easing.out` for elements that enter or leave, `easing.inOut` for
+  elements that stay and move); the rules live in `design-system.md`, reduced
+  motion in `accessibility.md` | the old design brief's motion rules, handed
+  over by the product agent; one home per rule
+- 2026-12-11 | W4 | Design: line heights became `lineHeight` tokens; font
+  families did not: phase 1 adds `fontFamily` tokens from the brand's type
+  intent, and W5a decides the scaffold's font loading | a font token depends on
+  how the font loads, which is W5a's call
+- 2026-12-11 | W4 | Design: no shadow tokens; the first shadow first needs
+  `scripts/build-tokens.mjs` to learn the composite `shadow` type, test first |
+  the build rejects composite types today
+- 2026-12-11 | W4 | Design: one light theme; a dark mode is a phase-1 choice (a
+  dark set of semantic colours, a build change test first, an ADR) | the build
+  writes one `@theme`; the old `.dark` block in `globals.css` has no token
+  source
+- 2026-12-11 | W4 | Design: status colours point at the 700 steps (the 500s
+  measured 2.2 to 3.8:1 on white) and `border.strong` at neutral 500 (3:1 for
+  control outlines); `design-system.md` lists the pairs that pass AA | the old
+  values failed WCAG 2.2 AA
+- 2026-12-11 | W4 | Design: shared primitives and composed components live in
+  `src/components/ui`, sections in their module, icons only behind
+  `src/components/icons`; shadcn/ui is an optional phase-1 kit that needs the
+  user's approval, not the stack; the `cn` helper is gone | plan layout and D8;
+  Radix, clsx and tailwind-merge are not installed
+- 2026-12-11 | W4 | Design: icon sizes 16, 20 and 24 px are the spacing steps 4,
+  5 and 6; stroke and style come from the brand's icon intent, not a fixed 1.5
+  px | one source per value
+- 2026-12-11 | W4 | Design: the design workflow is nine tool-neutral steps; v0,
+  Cursor-rule, Figma and Pencil instructions are dropped; design files are
+  committed under `design/` or linked from the flow file | plan target layout
+  (tool-neutral); `.cursor/rules/design.mdc` was deleted in W3
+- 2026-12-11 | W4 | Design: axe runs inside each critical journey's `@smoke`
+  spec in `tests/e2e/` with the wcag2a to wcag22aa tags; the design docs no
+  longer name `tests/accessibility/` or `npm run test:a11y` | W5b folds
+  `tests/accessibility/` into e2e and removes the script
+- 2026-12-11 | W4 | Design: the flow format lives in `ux-guidelines.md`; the
+  template flows say to replace them in phase 1 | one file per topic; no README
+  in `design/ux-flows/`
+- 2026-12-11 | W4 | Design: forward references kept in `design/`:
+  `src/components/ui`, `src/components/icons`, `src/content/strings.ts`,
+  `src/emails/` (W5a), `docs/coding-standards.md` and `docs/naming.md` (W4
+  docs-eng), each named once | the plan layout fixes each path; 6 check-docs
+  findings until they exist
+- 2026-12-11 | W4 | Design: fixed incoming references in files other areas own
+  (`docs/README.md` rows, the copy pointers in `docs/development-plan.md` and
+  `ai/prompts/feature-prompt-template.md`, the Pencil pointers in `ai/mcp/` and
+  `docs/ai-tools-comparison.md`, the `ai/context/codebase-map.md` tree); left
+  `design/search-discovery.md:182` to tech | product-agent precedent; that file
+  is tech's and becomes `tech/seo.md`
