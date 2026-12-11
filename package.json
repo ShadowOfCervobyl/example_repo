@@ -22,6 +22,7 @@
     "tokens:build": "node scripts/build-tokens.mjs",
     "tokens:check": "node scripts/build-tokens.mjs --check",
     "deadcode": "knip",
+    "check:docs": "node scripts/check-docs.mjs",
     "check:tests": "node scripts/check-tests.mjs",
     "check:ui": "node scripts/check-ui.mjs",
     "gitleaks": "node scripts/gitleaks-local.mjs",

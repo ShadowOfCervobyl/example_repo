@@ -4,13 +4,14 @@ Repository checks and tools. Each `.mjs` script uses Node built-ins only,
 exports its logic and `main(argv, io)` for tests, and has a test file next to
 it. Shared helpers live in `scripts/lib/`.
 
-| Script                 | Command                                        | What it does                                                                                                  |
-| ---------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `setup.sh`             | `bash scripts/setup.sh`                        | One-command dev environment setup                                                                             |
-| `check-commit-msg.mjs` | commit-msg hook, or `--range <from>..<to>`     | Conventional commit subject, subject length, blank line before the body                                       |
-| `check-tests.mjs`      | `npm run check:tests`                          | Deleted, skipped or focused tests and lowered coverage thresholds since the merge-base with `origin/main`     |
-| `check-ui.mjs`         | `npm run check:ui`                             | Raw colours, px lengths and font stacks in `src/`; banned phrases in the UI strings file                      |
-| `build-tokens.mjs`     | `npm run tokens:build`, `npm run tokens:check` | Builds `src/styles/tokens.css` and `src/styles/tokens.ts` from `design/tokens/`; the check reports drift only |
+| Script                 | Command                                        | What it does                                                                                                                                                                           |
+| ---------------------- | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `setup.sh`             | `bash scripts/setup.sh`                        | One-command dev environment setup                                                                                                                                                      |
+| `check-commit-msg.mjs` | commit-msg hook, or `--range <from>..<to>`     | Conventional commit subject, subject length, blank line before the body                                                                                                                |
+| `check-docs.mjs`       | `npm run check:docs`, `-- --gate=product`      | Entry file sizes, tool pointers, repo paths, npm scripts, links, skills, file names, the Definition of done list, home paths; the gate adds open `TODO(phase-0)` markers in `product/` |
+| `check-tests.mjs`      | `npm run check:tests`                          | Deleted, skipped or focused tests and lowered coverage thresholds since the merge-base with `origin/main`                                                                              |
+| `check-ui.mjs`         | `npm run check:ui`                             | Raw colours, px lengths and font stacks in `src/`; banned phrases in the UI strings file                                                                                               |
+| `build-tokens.mjs`     | `npm run tokens:build`, `npm run tokens:check` | Builds `src/styles/tokens.css` and `src/styles/tokens.ts` from `design/tokens/`; the check reports drift only                                                                          |
 
 ## Findings
 

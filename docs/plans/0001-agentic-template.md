@@ -463,6 +463,25 @@ result.
   `npm run tokens:check` -> exit 0; `npx tsc --noEmit`,
   `npx eslint . --max-warnings 0`, `npx prettier --check .`, `npx knip` -> exit
   0
+- 2026-12-11 | W2 | Red: check-docs edge cases (CRLF, double-backtick code,
+  closing hashes, `~~~` and longer closing fences, unclosed fence, reference
+  definitions, root-relative and `%20` link targets, links in inline code, a
+  broken link in a root file reported once, flags after `npm run`, a bare
+  `npm run`, missing package.json, frontmatter forms, unclosed frontmatter,
+  missing name, folder without SKILL.md, missing AGENTS.md, `.claude/skills` as
+  a file, DoD reference fallback, item without a bold title, heading without a
+  list) | `npx vitest run scripts/check-docs` -> exit 1, both files fail at load
+  with `Cannot find module './check-docs.mjs'`
+- 2026-12-11 | W2 | Green: `scripts/check-docs.mjs` with
+  `scripts/lib/{markdown,frontmatter,doc-entry,doc-refs,doc-skills,doc-dod}.mjs`;
+  npm script `check:docs` | `npx vitest run scripts/check-docs` -> 2 files, 117
+  tests pass
+- 2026-12-11 | W2 | False positive found on the repo run: `@/types/shared.types`
+  (an import specifier) was flagged though `src/types/shared.types.ts` exists.
+  Red test added, then fixed: `@/` tokens may leave out the extension or
+  `/index` | red: 1 failed (2 findings, expected 1); green:
+  `npx vitest run scripts/check-docs` -> 119 tests pass; `npm run check:docs` ->
+  86 findings, all repo content
 
 ## Decision log
 
@@ -673,3 +692,28 @@ reason.
   script are gone although `.github/workflows/ci.yml:79` still runs
   `npm run validate-tokens` | the orchestrator asked for the deletion and W5
   owns workflows; listed for W5
+- 2026-12-11 | W2 | check-docs path rule reads backticked tokens only; relative
+  link targets go to the link rule alone, resolved from the file's folder |
+  interfaces.md names both, but then a broken link in a root file gives two
+  findings for one cause
+- 2026-12-11 | W2 | A `@/` token is an import specifier: it passes when
+  `src/<x>` exists with or without `.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, `.json`
+  or `/index.{ts,tsx,js}`; any other path must name the exact file. A link that
+  resolves outside the repo is a link finding | false positive on
+  `src/README.md`; links outside the repo break for everyone else
+- 2026-12-11 | W2 | Placeholder characters stay as interfaces.md lists them (`<`
+  `>` `*` `{` `}` `$`, space); `[name]` and `…` are not placeholders, since
+  Next.js folders such as `[slug]` are real paths. Branch names such as
+  `docs/kebab-name` read as paths because `docs` is a top-level folder | the
+  docs should write `<name>`; listed for W3/W4
+- 2026-12-11 | W2 | Skill frontmatter is read by a small YAML subset (plain,
+  single- and double-quoted, folded and literal scalars, nested blocks,
+  comments). A valid name is words of lowercase letters and digits joined by
+  single hyphens, at most 64 characters (Agent Skills spec). `argument-hint`
+  (ponytail) stays a finding for W6 to settle. `.claude/skills` passes when its
+  real path equals that of `.agents/skills` | no YAML dependency allowed; the
+  spec forbids leading, trailing and double hyphens
+- 2026-12-11 | W2 | npm-script rule: flags after `npm run` are skipped, quotes
+  and trailing punctuation are stripped from the name, names with `<>{}[]$*|`
+  are placeholders; a missing or invalid package.json is one finding on
+  package.json | one finding per cause
