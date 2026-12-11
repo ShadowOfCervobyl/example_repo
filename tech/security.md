@@ -71,7 +71,8 @@ At each boundary:
   strings.
 - Never pass input to `eval`, `new Function`, a shell command or a file path.
 - Render input as React text. Use `dangerouslySetInnerHTML` only with HTML
-  cleaned by a sanitiser the user approved.
+  cleaned by a sanitiser the user approved, or for JSON-LD as `tech/seo.md`
+  shows.
 - Redirect only to a relative path or an origin on an allowlist.
 - Uploads: check the size, and the type by content, not by file name; store them
   under generated names, outside the app's code.
