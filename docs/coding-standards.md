@@ -61,7 +61,9 @@ code a finding points at; never switch the rule off (`AGENTS.md`).
   then `@/`, then relative. Check: review.
 - Use another module only through `@/modules/<name>`; shared folders have no
   barrel files; only the icons folder imports `lucide-react`. Check: ESLint
-  `no-restricted-imports` (`tech/architecture.md`, Boundaries and their checks).
+  `no-restricted-imports` for the imports, and `no-restricted-syntax` for index
+  files, where only `src/modules/<name>/index.ts` may exist
+  (`tech/architecture.md`, Boundaries and their checks).
 - Shared folders never import a module or a route, and `src/lib/` imports no
   component (`tech/architecture.md`, Folders). A new top-level folder in `src/`
   changes the architecture and needs an ADR. Check: review.

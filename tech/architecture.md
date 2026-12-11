@@ -80,20 +80,23 @@ A barrel file is an index that only re-exports other files. Shared folders have
 none: code imports the file it needs (`@/components/ui/<file>`). A module's
 `index.ts` is its public API, not a barrel.
 
-| Boundary                                      | Check                                         |
-| --------------------------------------------- | --------------------------------------------- |
-| Other modules only through `@/modules/<name>` | ESLint `no-restricted-imports`, see below     |
-| No barrel files in shared folders             | the same rule                                 |
-| `lucide-react` only inside the icons folder   | the same rule                                 |
-| Size and complexity limits                    | ESLint size rules, see below                  |
-| Design values only from tokens                | `npm run check:ui` and `npm run tokens:check` |
-| No unused files, exports or dependencies      | `npm run deadcode` (knip)                     |
-| Dependency direction; a module owns its data  | review (skill `independent-review`)           |
+| Boundary                                      | Check                                                   |
+| --------------------------------------------- | ------------------------------------------------------- |
+| Other modules only through `@/modules/<name>` | ESLint `no-restricted-imports`, see below               |
+| `lucide-react` only inside the icons folder   | the same rule                                           |
+| No barrel files in shared folders             | ESLint `no-restricted-syntax` on index files, see below |
+| Size and complexity limits                    | ESLint size rules, see below                            |
+| Design values only from tokens                | `npm run check:ui` and `npm run tokens:check`           |
+| No unused files, exports or dependencies      | `npm run deadcode` (knip)                               |
+| Dependency direction; a module owns its data  | review (skill `independent-review`)                     |
 
 The import rule is one `no-restricted-imports` entry in `eslint.config.js` that
-holds every pattern, with a fixture test per pattern: one import that must fail
-and one that must pass. The size rules are `max-lines-per-function`,
-`max-lines`, `complexity`, `max-depth` and `max-params`, all at error;
+holds every import pattern. The barrel rule checks the file, not the import: an
+`index` file anywhere under `src/` is an error, except
+`src/modules/<name>/index.ts`. `eslint.config.test.ts` holds fixtures for both:
+for each pattern, and for the barrel rule, code that must fail and code that
+must pass. The size rules are `max-lines-per-function`, `max-lines`,
+`complexity`, `max-depth` and `max-params`, all at error;
 `docs/coding-standards.md` gives the numbers and how to split code that hits
 them. `npm run verify`, which the pre-push hook runs, covers every check in the
 table except review.

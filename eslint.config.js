@@ -8,10 +8,8 @@ import reactHooksPlugin from "eslint-plugin-react-hooks";
 import jsxA11y from "eslint-plugin-jsx-a11y";
 
 // Import boundaries (tech/architecture.md, Boundaries and their checks). This one list holds
-// every pattern; eslint.config.test.ts has an import that must fail and one that must pass for each.
-const BARREL_MESSAGE =
-  "Shared folders have no barrel file: import the file itself, such as `@/components/ui/Button`.";
-
+// every import pattern; eslint.config.test.ts has an import that must fail and one that must pass
+// for each.
 const LUCIDE_PATTERN = {
   regex: "^lucide-react(?:/|$)",
   message:
@@ -23,17 +21,6 @@ const IMPORT_PATTERNS = [
     regex: "^@/modules/[^/]+/",
     message:
       "Use another module only through `@/modules/<name>` (its index.ts), never a file inside it; inside a module, import with a relative path.",
-  },
-  {
-    // An index file named outright, by alias or relative path; a module's index.ts is its API.
-    regex: "^(?:@/(?!modules/)|\\.{1,2}/)(?:[^/]+/)*index(?:\\.[cm]?[jt]sx?)?$",
-    message: BARREL_MESSAGE,
-  },
-  {
-    // A shared folder imported as a whole: a top-level folder of src/ other than modules, a
-    // components folder, or a lib folder such as analytics. Add a new lib folder here.
-    regex: "^@/(?:(?!modules(?:/|$))[^/]+|components/[^/]+|lib/analytics)/?$",
-    message: BARREL_MESSAGE,
   },
   LUCIDE_PATTERN,
 ];
@@ -106,6 +93,23 @@ export default tseslint.config(
       "no-restricted-imports": [
         "error",
         { patterns: IMPORT_PATTERNS.filter((pattern) => pattern !== LUCIDE_PATTERN) },
+      ],
+    },
+  },
+
+  // No barrel files: a barrel can only be an index file, so every index file in src/ is an error
+  // except a module's index.ts, its public API. Checked on the file, not on the imports.
+  {
+    files: ["src/**/index.{ts,tsx,js,jsx,mts,cts,mjs,cjs}"],
+    ignores: ["src/modules/*/index.ts"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "Program",
+          message:
+            "Shared folders have no barrel file: delete this index file and import the file you need, such as `@/components/ui/Button`; only `src/modules/<name>/index.ts` may exist.",
+        },
       ],
     },
   },
