@@ -17,8 +17,8 @@
 ## 2. Contain
 
 - **Secrets leaked:** rotate via host env UI immediately; invalidate sessions if
-  auth keys affected ([tech/security.md](../../tech/security.md) § Incident
-  response).
+  auth keys affected ([tech/security.md](../../tech/security.md) § Secrets in
+  code and history).
 - **Bad deploy:** roll back to last known good deployment.
 - **Data issue:** stop writes if integrity is uncertain; notify owner.
 
