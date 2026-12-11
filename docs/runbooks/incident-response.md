@@ -35,7 +35,8 @@
 
 1. Fix forward or revert with tests.
 2. Run `npm run ci:pr` before hotfix merge to `staging`.
-3. Document in `docs/00-context/` or ADR: what happened, scope, fix, prevention.
+3. Document in `docs/memory/gotchas.md` or an ADR: what happened, scope, fix,
+   prevention.
 
 ---
 

@@ -136,7 +136,7 @@ bloated one."_
 
 ## Related Documents
 
-- PRD: [`../../product/PRD.md`](../../product/PRD.md)
+- PRD: [`prd.md`](prd.md)
 - Assumptions: [`assumptions.md`](assumptions.md)
 - Open Questions: [`open-questions.md`](open-questions.md)
 

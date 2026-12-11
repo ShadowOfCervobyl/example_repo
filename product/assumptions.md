@@ -84,9 +84,9 @@ _Update this when assumptions change status._
 
 ## Related Documents
 
-- Vision: [`vision.md`](vision.md)
+- Vision: [`vision-and-strategy.md`](vision-and-strategy.md)
 - Open Questions: [`open-questions.md`](open-questions.md)
-- PRD: [`../../product/PRD.md`](../../product/PRD.md)
+- PRD: [`prd.md`](prd.md)
 
 ---
 

@@ -6,7 +6,7 @@
 Criteria (AC):** Specific, testable conditions that define "done" **Story
 Points:** Fibonacci scale (1, 2, 3, 5, 8, 13)
 
-See `product/user-personas.md` for persona definitions. See `product/PRD.md` for
+See `product/personas.md` for persona definitions. See `product/prd.md` for
 scope and priority.
 
 ---

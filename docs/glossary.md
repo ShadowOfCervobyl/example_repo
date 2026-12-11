@@ -108,7 +108,7 @@ for multi-file agentic changes.
 **PRD (Product Requirements Document)** A document defining what a product or
 feature should do and for whom. In vibe coding, evolves into an **AI-first PRD**
 that also serves as structured context for AI code generation. See
-`product/PRD.md`.
+`product/prd.md`.
 
 **Progressive Disclosure** Context loading strategy: load minimal high-level
 context first (CLAUDE.md), and load specific deep-context files

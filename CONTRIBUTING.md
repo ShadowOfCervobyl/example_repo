@@ -137,8 +137,8 @@ If a hook fails, fix the underlying issue. Never bypass with `--no-verify`.
   `docs/development-plan.md` § 13 for the canonical owner table.
 - Link to canonical files rather than duplicating content.
 - Update docs **after** behavior ships and CI is green — not before.
-- Never create parallel implementation logs — use
-  `docs/00-context/open-questions.md` for in-flight decisions.
+- Never create parallel implementation logs — use `product/open-questions.md`
+  for in-flight decisions.
 - Keep `CLAUDE.md` current with any stack or convention changes.
 
 ---

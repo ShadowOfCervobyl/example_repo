@@ -3,7 +3,7 @@
 **Mandatory for every implementation** — human or AI. Read before writing any
 code.
 
-- Product scope: `product/PRD.md`
+- Product scope: `product/prd.md`
 - Security binding: `tech/security.md` — read before auth, data, API, env, or CI
   changes
 - Doc index: `docs/README.md`
@@ -45,8 +45,8 @@ Before implementation, create or reference three artifacts:
 | `design.md`   | Wireframe reference, token plan, component plan, copy notes |
 | `tasks.md`    | Step-by-step breakdown — one task = one focused prompt      |
 
-Store these in `docs/00-context/` or `product/decisions/` for the relevant
-story. Link from the PR.
+Store these in `docs/plans/` or `product/decisions/` for the relevant story.
+Link from the PR.
 
 ### Interface-first rule
 

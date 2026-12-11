@@ -33,7 +33,7 @@ Capture this in a prompt:
 
 ```
 Design a [component] for a [context].
-It should feel [adjectives from design-brief.md].
+It should feel [adjectives from product/brand.md].
 Primary color: var(--token-color-brand-default)
 Background: var(--token-color-bg-subtle)
 Must have: keyboard navigation, focus states, dark mode support.

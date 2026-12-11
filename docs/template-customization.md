@@ -32,7 +32,7 @@ See also: [compliance-checklist.md](compliance-checklist.md) ·
 ## M0 — Rename and orient (every fork)
 
 1. Replace `[Project Name]` / `[App Name]` in `CLAUDE.md`, `README.md`,
-   `product/*`, `docs/00-context/vision.md`, and your local env files (see
+   `product/*`, `product/vision-and-strategy.md`, and your local env files (see
    `.env.example` for variable names — never commit secrets).
 2. Update `ai/context/codebase-map.md` **Implemented** table for your repo.
 3. Confirm branch strategy matches [CONTRIBUTING.md](../CONTRIBUTING.md):
@@ -64,8 +64,8 @@ Complete **M-P0** and **M-D0** before **M1**. Complete **M-OBS** before **M5**
 
 ### M-P0 (product)
 
-- [ ] [product/PRD.md](../product/PRD.md) — problem, NSM, P0 scope, out-of-scope
-- [ ] [product/user-personas.md](../product/user-personas.md) — primary persona
+- [ ] [product/prd.md](../product/prd.md) — problem, NSM, P0 scope, out-of-scope
+- [ ] [product/personas.md](../product/personas.md) — primary persona
 - [ ] [product/user-stories.md](../product/user-stories.md) — ≥1 P0 story with
       error-state AC
 - [ ] [product/metrics.md](../product/metrics.md) — North Star + Core Events
@@ -75,8 +75,8 @@ Complete **M-P0** and **M-D0** before **M1**. Complete **M-OBS** before **M5**
 
 ### M-D0–D2 (design)
 
-- [ ] [design/design-brief.md](../design/design-brief.md) — voice and references
-- [ ] [docs/00-context/vision.md](00-context/vision.md)
+- [ ] [product/brand.md](../product/brand.md) — voice and references
+- [ ] [product/vision-and-strategy.md](../product/vision-and-strategy.md)
 - [ ] **M-D1:** Customize `design/tokens/tokens.json`; sync
       `src/styles/globals.css`; `npm run validate-tokens`
 - [ ] **M-D2:** `npx shadcn@latest init` — human-approved dependency

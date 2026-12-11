@@ -265,7 +265,8 @@ Operational runbook: `docs/runbooks/incident-response.md`.
 2. Invalidate all active sessions if auth is involved
 3. Assess impact using logs and audit trail
 4. Patch and deploy
-5. Document in `docs/00-context/` — what happened, affected scope, fix applied
+5. Document in `docs/memory/gotchas.md` — what happened, affected scope, fix
+   applied
 6. Review and tighten the control that allowed the issue
 
 ---

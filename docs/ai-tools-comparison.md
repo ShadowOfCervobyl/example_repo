@@ -122,7 +122,7 @@ filesystem, GitHub, Postgres, Pencil.dev) → `ai/prompts/system-prompt.md`
 
 ### Workflow with This Project
 
-1. Describe component using `design/design-brief.md` as reference
+1. Describe component using `product/brand.md` as reference
 2. Copy output → `src/components/[feature]/`
 3. Token-align: replace hard-coded colors with `var(--token-*)`
 

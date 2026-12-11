@@ -12,8 +12,8 @@
 | 1    | `docs/development-plan.md`       | **Required before any implementation** — the binding contract |
 | 2    | `CLAUDE.md`                      | AI session memory, stack, commands                            |
 | 3    | `ai/context/codebase-map.md`     | Directory navigation map                                      |
-| 4    | `docs/00-context/vision.md`      | Why we're building this                                       |
-| 5    | `product/PRD.md`                 | What we're building                                           |
+| 4    | `product/vision-and-strategy.md` | Why we're building this                                       |
+| 5    | `product/prd.md`                 | What we're building                                           |
 | 6    | `NAMING_CONVENTIONS.md`          | All naming rules                                              |
 | 7    | `CONTRIBUTING.md`                | How to contribute                                             |
 | 8    | `docs/template-customization.md` | **Adopter guide** — M0–M6 milestones                          |
@@ -28,7 +28,7 @@
 | **Adopter (new fork)**    | `docs/template-customization.md` → M0 checklist                           |
 | **Engineer**              | `docs/development-plan.md` §14 → `tech/architecture.md`                   |
 | **Designer**              | `design/design-system-central.md` → `design/tokens/tokens.json`           |
-| **Product**               | `product/PRD.md` → `product/user-stories.md` → `product/metrics.md`       |
+| **Product**               | `product/prd.md` → `product/user-stories.md` → `product/metrics.md`       |
 | **AI agent**              | `CLAUDE.md` → `docs/development-plan.md` §11 → `docs/agent-ide-matrix.md` |
 | **Maintainer (template)** | `docs/compliance-checklist.md`                                            |
 
@@ -59,9 +59,9 @@ One file owns each topic. Link to it; never repeat its content elsewhere.
 | UX flows                                                         | `design/ux-flows/`                   |
 | AI design workflow                                               | `design/ai-design-workflow.md`       |
 | Pencil design guide                                              | `design/pencil-guide.md`             |
-| Product requirements                                             | `product/PRD.md`                     |
+| Product requirements                                             | `product/prd.md`                     |
 | Roadmap                                                          | `product/roadmap.md`                 |
-| User personas                                                    | `product/user-personas.md`           |
+| User personas                                                    | `product/personas.md`                |
 | User stories                                                     | `product/user-stories.md`            |
 | Testing practices (unit, integration, E2E, regression, sharding) | `tests/README.md`                    |
 | CI/CD                                                            | `.github/workflows/`                 |
@@ -111,5 +111,5 @@ window quality.
   content.
 - **Doc-after-code.** Update canonical files only after behavior ships and CI is
   green.
-- **No implementation logs.** Use `docs/00-context/open-questions.md` for
-  in-flight decisions only.
+- **No implementation logs.** Use `product/open-questions.md` for in-flight
+  decisions only.

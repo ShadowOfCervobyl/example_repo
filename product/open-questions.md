@@ -72,10 +72,10 @@ _Should be resolved soon — will affect upcoming decisions._
 ## Related Documents
 
 - Assumptions: [`assumptions.md`](assumptions.md)
-- Architecture decisions: [`../../tech/decisions/`](../../tech/decisions/)
-- PRD: [`../../product/PRD.md`](../../product/PRD.md)
+- Architecture decisions: [`../tech/decisions/`](../tech/decisions/)
+- PRD: [`prd.md`](prd.md)
 - Template milestones:
-  [`../template-customization.md`](../template-customization.md)
+  [`../docs/template-customization.md`](../docs/template-customization.md)
 
 ---
 

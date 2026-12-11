@@ -10,7 +10,7 @@
 | Layer                 | Purpose                         | Examples                                                    |
 | --------------------- | ------------------------------- | ----------------------------------------------------------- |
 | **A — Policy**        | Generic rules any fork inherits | `development-plan.md`, `AGENTS.md`, `NAMING_CONVENTIONS.md` |
-| **B — Placeholders**  | Adopter replaces at M0          | `product/PRD.md`, `[Project Name]`                          |
+| **B — Placeholders**  | Adopter replaces at M0          | `product/prd.md`, `[Project Name]`                          |
 | **C — Adopter guide** | How to customize                | `template-customization.md`                                 |
 
 ---

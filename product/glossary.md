@@ -20,4 +20,4 @@
 ## Related
 
 - Process/agent terms: [`docs/glossary.md`](../docs/glossary.md)
-- Requirements: [`product/PRD.md`](PRD.md)
+- Requirements: [`product/prd.md`](prd.md)

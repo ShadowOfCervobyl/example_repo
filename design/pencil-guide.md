@@ -69,12 +69,12 @@ artifacts.
 
 ### 1. Start from the Design Brief
 
-Open `design/design-brief.md` and load as context in Pencil:
+Open `product/brand.md` and load as context in Pencil:
 
 ```
 # Prompt for Pencil.dev AI:
 Design a [screen/component] following this brief:
-Brand: [adjectives from design-brief.md]
+Brand: [adjectives from product/brand.md]
 Colors: use CSS custom properties from design/tokens/tokens.json
 Font: Inter, weights 400/500/600
 Accessibility: WCAG 2.2 AA — include focus states
@@ -137,7 +137,7 @@ Then in a Claude Code session:
 
 ```
 "Open design/pencil/screens/onboarding.pen and create a new signup step
- matching the design-brief.md aesthetic with our token system"
+ matching the product/brand.md aesthetic with our token system"
 ```
 
 ---

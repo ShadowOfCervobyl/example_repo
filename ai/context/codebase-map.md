@@ -105,7 +105,7 @@ project-root/
 | Publish-facing changes    | `design/search-discovery.md`                                                                                          |
 | Architecture decisions    | `tech/architecture.md`, `tech/decisions/`                                                                             |
 | Debugging                 | `ai/context/gotchas.md`, relevant source file                                                                         |
-| Understanding the product | `product/PRD.md`, `product/user-personas.md`                                                                          |
+| Understanding the product | `product/prd.md`, `product/personas.md`                                                                               |
 | New dependency            | Stop — see `docs/development-plan.md` § 2 (get approval first)                                                        |
 
 ---

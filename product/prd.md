@@ -58,7 +58,7 @@ Projects per User_
 
 ## 3. Target Users & Personas
 
-See `product/user-personas.md` for full persona profiles.
+See `product/personas.md` for full persona profiles.
 
 **Primary:** [Persona Name] — [1-line description] **Secondary:** [Persona Name]
 — [1-line description]
@@ -132,7 +132,7 @@ See `design/ux-flows/` for detailed flow diagrams.
 - **Dark mode:** Required
 - **Responsive:** Mobile-first, breakpoints: 375px / 768px / 1024px / 1440px
 - **Design system:** Follow `design/design-system-central.md`
-- **Brand:** Follow `design/design-brief.md`
+- **Brand:** Follow `product/brand.md`
 
 ---
 
