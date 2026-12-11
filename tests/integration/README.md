@@ -6,7 +6,6 @@ Tests that validate the interaction between multiple components — typically:
 - Authentication flows
 - Data transformation pipelines end-to-end
 
-**Setup:** Uses a separate test database. See `infra/environments/local.md` for
-DB setup.
+**Setup:** Uses a separate test database. See `infra/README.md` for DB setup.
 
 **Naming:** `feature.integration.test.ts`
