@@ -376,8 +376,11 @@ result.
   linted; `validateToken` split to meet complexity 10 | `npm run lint` -> exit
   0, 0 warnings
 - 2026-12-11 | W0 | Gates | `npm run typecheck`, `npm test`,
-  `npm run format:check`, `npm run ci:push`, `sh .husky/pre-push` -> see final
-  check below
+  `npm run format:check`, `npm run ci:push`, `sh .husky/pre-push` -> exit 0 each
+  (commit f428395)
+- 2026-12-11 | W0 | Vendored skills restored to the seeded bytes and excluded
+  from Prettier | `git diff de6f92c --stat -- .agents/skills` -> empty;
+  `npm run format:check`, `npm run lint`, `sh .husky/pre-push` -> exit 0
 
 ## Decision log
 
@@ -428,3 +431,7 @@ reason.
 - 2026-12-11 | W0 | Ran `prettier --write` on the seeded `.agents/skills`,
   `docs/research`, `THIRD_PARTY_NOTICES.md` and this plan | `format:check`
   failed on them; formatting only
+- 2026-12-11 | W0 | Vendored skills are excluded from Prettier
+  (`.prettierignore`) so they stay byte-identical to their pinned upstream
+  commits | re-wrapping makes upstream drift checks noisy and modifies
+  Apache-2.0 files
