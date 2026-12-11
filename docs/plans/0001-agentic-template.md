@@ -732,6 +732,48 @@ result.
   W6 skills; check:ui 83, all in `src/`); `npm run lint` and
   `npm run format:check` exit 0; both privacy greps -> no output; `AGENTS.md`
   unchanged (145 lines, 7,457 B)
+- 2026-12-11 | W5 | W5a: installed `tailwindcss` and `@tailwindcss/postcss`
+  4.3.5 (dev) and `lucide-react` 1.90.0; added `postcss.config.mjs`; rewrote
+  `src/styles/globals.css` (Tailwind and `tokens.css` imports, namespace resets,
+  motion defaults, focus ring, scans `src/` only) | `npm run build` -> exit 0;
+  the built CSS holds token utilities only (no `bg-white`, `shadow-*`,
+  `font-sans`, and none of the docs' examples)
+- 2026-12-11 | W5 | W5a: set `"type": "module"` in `package.json` | Prettier,
+  ESLint, Vitest and `playwright test --list` -> 0 MODULE_TYPELESS_PACKAGE_JSON
+  warnings; `npm run build` and `next start` -> exit 0, HTTP 200
+- 2026-12-11 | W5 | W5a: added the icon registry and `Icon`, `Button`,
+  `src/content/strings.ts`, `src/lib/analytics` (event list, consent gate,
+  silent provider), `WelcomeEmail` with `renderEmail`, module `feedback`, and
+  the demo page and layout on them, each with tests | `npx vitest run src` ->
+  pass; mutating the code (consent check removed, `track` call removed,
+  `aria-hidden` inverted, a hex and a px literal in the email) -> 7 tests red
+  for those reasons, green again after restoring
+- 2026-12-11 | W5 | W5a: one `no-restricted-imports` pattern list in
+  `eslint.config.js` and `eslint.config.test.ts` (11 fixtures) |
+  `npx vitest run eslint.config.test.ts` -> 11 passed; widening the module regex
+  and dropping the lucide pattern -> 2 red
+- 2026-12-11 | W5 | W5a: knip finds entries with its Next and Vitest plugins |
+  `npx knip` -> exit 0; a probe unused export and an orphan file in `src/` ->
+  both reported, then removed
+- 2026-12-11 | W5 | W5a: deleted `src/README.md`, `src/config/app.config.ts` and
+  `src/config/app.config.test.ts`; `shared.types.ts` keeps `ApiResponse`;
+  tsconfig keeps `@/*` only | `npm run check:tests` -> ok; `git grep` for the
+  removed names and aliases -> only a check-ui test fixture
+- 2026-12-11 | W5 | W5a: React Native path: the Mobile app section of
+  `tech/tech-stack.md` already says how to use `tokens.ts` (px strings through
+  `parseFloat`, ms durations, line-height multipliers, easing arrays) and
+  matches the generated file; no change | read against `src/styles/tokens.ts`
+- 2026-12-11 | W5 | W5a: token and copy checks | `npm run tokens:check` -> exit
+  0; `npm run check:ui` -> `check-ui: ok`
+- 2026-12-11 | W5 | W5a: real path | `npm run build`, `next start -p 3123`,
+  `curl /` -> 200; the HTML holds "Your project starts here", "Skip to main
+  content", "Give a thumbs up", `<title>Project template</title>` and 3 `<svg>`
+  (layers, thumbs-up, thumbs-down, `aria-hidden`); server stopped
+- 2026-12-11 | W5 | W5a: final checks | `npm run verify` -> exit 1, 9 of 10
+  pass; check:docs has 5 findings, none W5a's: `tests/e2e/README.md:8,9` (W5b),
+  `.agents/skills/diagnosing-bugs/SKILL.md:35,64` and the ponytail
+  `argument-hint` (W6b); coverage 98.75% statements, 95.12% branches; both
+  privacy greps -> no output; `AGENTS.md` unchanged
 
 ## Decision log
 
@@ -1344,3 +1386,65 @@ reason.
   `staging` to `main` through a pull request, so their `main` matches the tree
   of `staging`, not its SHA | GitHub merges create new commits and project
   rulesets forbid direct pushes
+- 2026-12-11 | W5 | W5a: Tailwind namespace resets in `globals.css`: color,
+  spacing (also the bare-number multiplier), font, text, font-weight, leading,
+  tracking, radius, shadow, inset-shadow, drop-shadow, text-shadow, ease,
+  animate; breakpoint, container, aspect, perspective and blur keep their
+  defaults; a bare `transition-*` takes `--duration-normal` and `--ease-in-out`
+  | AGENTS.md makes colour, space, type, radius, shadow and motion token-only;
+  no token group covers layout; `duration-<n>` cannot be turned off, so the docs
+  keep `duration-(--duration-<name>)`
+- 2026-12-11 | W5 | W5a: no font loading yet: pages use the system stack from
+  Tailwind's base styles until phase 1 adds `fontFamily` tokens; a token named
+  `sans` becomes the default (`design/design-system.md`, Type) | no `fontFamily`
+  token exists; the typeface is phase 1's brand choice
+- 2026-12-11 | W5 | W5a: Tailwind scans `src/` only (`source("../")`) |
+  automatic detection read the docs and built `bg-[#3b82f6]`, `p-[13px]` and
+  `w-[12px]` from their counter-examples
+- 2026-12-11 | W5 | W5a: `lucide-react` goes in `dependencies`, the Tailwind
+  pair in `devDependencies` | the app imports icons at runtime; Tailwind runs at
+  build time
+- 2026-12-11 | W5 | W5a: analytics names: `AnalyticsEvents` (event list),
+  `createAnalytics(provider)` returning `track` (the one send function) and
+  `setConsent`, consent withheld at start, `SILENT_PROVIDER` default,
+  `BROWSER_ANALYTICS` for client components, `ANALYTICS_EVENT_NAMES` for the
+  name test, kept equal to the list by a type test | a factory, not module
+  state, lets server code gate per user and request; the core is plain
+  TypeScript for mobile
+- 2026-12-11 | W5 | W5a: example module `feedback`: `FeedbackPrompt`, the only
+  client component, sends `feedback_sent` (`is_helpful: boolean`); the page
+  passes its copy as a prop; buttons "Give a thumbs up" and "Give a thumbs
+  down"; rows added to the module map and the metric map as demo rows | buttons
+  are a verb and an object; components hold no text
+- 2026-12-11 | W5 | W5a: `src/components/ui` holds `Button` only, the one
+  primitive the demo uses; `design/components.md` and `tech/architecture.md`
+  stay as written | W4 hand-off: no empty or placeholder file
+- 2026-12-11 | W5 | W5a: `no-restricted-imports` patterns: `^@/modules/[^/]+/`
+  (deep module import); an index file by alias or relative path, modules
+  excepted; a shared folder imported whole (a top-level `src/` folder other than
+  `modules`, `components/<folder>`, `lib/analytics`); `^lucide-react(?:/|$)`;
+  the icons folder reuses the list without the last | a regex cannot tell a
+  folder from a file under `lib/`, so lib folders are listed in the pattern
+- 2026-12-11 | W5 | W5a: the fixture test is `eslint.config.test.ts` next to the
+  config; Vitest includes root `*.test.*` files; `docs/testing.md` says so | a
+  unit test sits next to the file it tests
+- 2026-12-11 | W5 | W5a: `knip.json` drops `entry: src/**` (every file was an
+  entry, so unused exports in `src/` went unreported), adds `css` to `project`
+  for the Tailwind plugin, drops stale ignores, and scopes one exception to the
+  generated `Tokens` type | plan section 4 names knip with its Next and Vitest
+  plugins; the generated file is outside lint and coverage too
+- 2026-12-11 | W5 | W5a: props interfaces stay unexported until a caller needs
+  them | knip reports unused exported types
+- 2026-12-11 | W5 | W5a: deleted `src/README.md` (outdated folder map citing
+  removed rule files), `src/config/app.config.ts` and its test (nothing imported
+  them; placeholder routes, URLs and flags) and the unused types in
+  `shared.types.ts`; `tech/api-spec.md` describes the pagination shape instead
+  of `PaginatedResponse` | no role; `tech/architecture.md` holds the folder map
+- 2026-12-11 | W5 | W5a: `.env.example` left as is although
+  `NEXT_PUBLIC_APP_NAME`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_APP_ENV` and both
+  `NEXT_PUBLIC_FEATURE_*` are no longer read | changing environment variables
+  needs the owner (R10)
+- 2026-12-11 | W5 | W5a: `"type": "module"` set | it ends the warnings and every
+  tool loads its config as before (Vitest still resolves `__dirname`)
+- 2026-12-11 | W5 | W5a: `page.tsx` and `layout.tsx` have no unit test | route
+  files only compose; W5b's smoke spec covers them
