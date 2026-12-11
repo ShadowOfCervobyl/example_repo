@@ -120,7 +120,9 @@ colour change ([accessibility.md](accessibility.md#contrast)).
   `clamp(var(--text-5xl), 6vw, var(--text-6xl))`; check it at 200% zoom.
 - Typefaces are `fontFamily` tokens, which become `--font-<name>` and the
   `font-<name>` class. Phase 1 chooses them from the type intent in
-  `product/brand.md` and loads them with the framework's font loader.
+  `product/brand.md` and loads them with the framework's font loader. Until then
+  pages use the system font stack from Tailwind's base styles; a token named
+  `sans` becomes the page default.
 
 ## Space, radius, shadow
 
@@ -146,6 +148,8 @@ Motion shows a change of state (opened, moved, saved), never decoration.
   page transitions; `slower` only with a stated reason.
 - Easing: `--ease-out` for elements that enter or leave the screen,
   `--ease-in-out` for elements that stay on screen and move or resize.
+- A `transition` class with no duration or easing class takes
+  `--duration-normal` and `--ease-in-out`.
 - Reduced motion: [accessibility.md](accessibility.md#motion).
 
 ## Modes

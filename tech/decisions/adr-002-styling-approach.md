@@ -17,8 +17,10 @@ values. `npm run tokens:build` generates `src/styles/tokens.css`, a Tailwind v4
 `@theme` block, and `src/styles/tokens.ts`, the same values typed for email and
 mobile. Components style with Tailwind CSS v4 utility classes built from those
 tokens, or with `var(--<name>)` in CSS. Tailwind runs through its PostCSS plugin
-(`@tailwindcss/postcss`), and its default values are turned off where a token
-group replaces them, so the utilities that exist are the token ones.
+(`@tailwindcss/postcss`). `src/styles/globals.css` turns off its default values
+for colour, space, type, radius, shadow and motion, so the utilities in those
+groups are the token ones; breakpoints, container widths, aspect ratios and blur
+keep Tailwind's defaults, as no token group covers them.
 
 ## Options considered
 
