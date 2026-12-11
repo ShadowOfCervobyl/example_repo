@@ -778,6 +778,22 @@ result.
   public API, data, events, modules used) | `npm run check:docs` -> the same 5
   findings, none under `src/`; `npm run verify` -> 9 of 10 pass, check:docs as
   above
+- 2026-12-11 | W5 | W5a fix round 1 (R12): barrel-file fixtures added to
+  `eslint.config.test.ts` and run against the old config |
+  `npx vitest run eslint.config.test.ts` -> 5 failed, 7 passed, for the right
+  reasons: the shared-folder pattern rejected `@/env` and `@/components/Header`,
+  and the 3 index files got no message
+- 2026-12-11 | W5 | W5a: `eslint.config.js` gets a `no-restricted-syntax` block
+  for index files; the two barrel import patterns and their fixtures are deleted
+  | `npx vitest run eslint.config.test.ts` -> 12 passed; with the module
+  `ignores` removed -> 1 failed (the module index fixture), restored -> 12
+  passed; a real `src/lib/payments/index.ts` -> `npx eslint` reports
+  `no-restricted-syntax` at 1:1, file deleted after
+- 2026-12-11 | W5 | W5a: `tech/architecture.md` (Boundaries and their checks)
+  and `docs/coding-standards.md` name both checks as they now are |
+  `npm run lint` -> clean; `npm run verify` -> 9 of 10 pass, check:docs the same
+  5 findings (`tests/e2e/README.md:8,9`; W6b's `diagnosing-bugs` 35 and 64,
+  `ponytail` argument-hint); both privacy greps -> no output
 
 ## Decision log
 
@@ -1452,3 +1468,26 @@ reason.
   tool loads its config as before (Vitest still resolves `__dirname`)
 - 2026-12-11 | W5 | W5a: `page.tsx` and `layout.tsx` have no unit test | route
   files only compose; W5b's smoke spec covers them
+- 2026-12-11 | W5 | orchestrator ruling R12: "no barrel files in shared folders"
+  is checked on the file, not the import: an index file under `src/` other than
+  `src/modules/<name>/index.ts` is an error (`no-restricted-syntax`, selector
+  `Program`, files `src/**/index.{ts,tsx,js,jsx,mts,cts,mjs,cjs}`) | a barrel
+  can only be an index file; the import patterns missed barrels in other
+  second-level folders (`@/lib/payments`, `@/content/legal`) and rejected files
+  directly under `src/` or `src/components/` (`@/env`, `@/components/Header`)
+- 2026-12-11 | W5 | W5a: supersedes the earlier W5a line on the
+  `no-restricted-imports` patterns, including its hand-kept list of lib folders:
+  both barrel patterns (an index file named outright; a shared folder imported
+  whole) are deleted, and the one entry keeps `^@/modules/[^/]+/` and
+  `^lucide-react(?:/|$)`; the icons folder still reuses it without the lucide
+  pattern | after R12 neither catches anything: an index file outside a module
+  is an error itself, and the module pattern already rejects
+  `@/modules/<name>/index`
+- 2026-12-11 | W5 | W5a: the fixtures lint with
+  `tseslint.configs.disableTypeChecked` as override and fail on any parse error
+  | the TypeScript project service opens only files on disk, so a fixture that
+  names a new file needs no type information; the rules under test need none
+- 2026-12-11 | W5 | W5a: R12's `ignores` is taken as written, so a nested index
+  inside a module or a module `index.tsx` is an error too | the message and both
+  docs say only `src/modules/<name>/index.ts` may exist; widening it is the
+  owner's call
