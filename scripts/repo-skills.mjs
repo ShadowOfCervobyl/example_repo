@@ -22,7 +22,9 @@ const lock = "docs/skills-lock.json";
 const read = (path) => readFileSync(path, "utf8");
 const body = (name) =>
   read(".agents/skills/" + name + "/SKILL.md")
-    .split("\n---\n")[1]
+    .split("\n---\n")
+    .slice(1)
+    .join("\n---\n")
     .trim();
 
 export function contract() {

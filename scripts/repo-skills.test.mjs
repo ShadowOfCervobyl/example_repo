@@ -135,7 +135,7 @@ describe("GAM context boundaries", () => {
     const lean = packet(["--brief", task]);
     const full = packet(["--load", task]);
     expect(lean.startsWith(contract())).toBe(true);
-    expect(lean.length).toBeLessThan(full.length);
+    expect(Buffer.byteLength(lean)).toBeLessThan(0.8 * Buffer.byteLength(full));
     for (const name of route(task)) {
       const path = ".agents/skills/" + name + "/SKILL.md";
       expect(lean).toContain(path);
@@ -158,4 +158,11 @@ describe("GAM context boundaries", () => {
       expect(packet(["--brief", ...args])).not.toContain(guide);
     }
   });
+});
+
+it("keeps instructions beyond internal Markdown separators", () => {
+  const text = readFileSync(".agents/skills/grilling/SKILL.md", "utf8");
+  const end = text.trim().split("\n").at(-1);
+  expect(packet(["--load", "--skill=grilling"])).toContain(end);
+  expect(packet(["--brief", "--skill=grilling"])).toContain(end);
 });

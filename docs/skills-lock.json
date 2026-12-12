@@ -123,7 +123,7 @@
   "scripts/platforms/apple.py": "git:sha1:47dc89eeee8e532abe411272ddc7a20c4e8066be",
   "scripts/platforms/bindings.py": "git:sha1:99e22cdfdc2df832c284873f092ed8b1775edd2c",
   "scripts/platforms/profile.py": "git:sha1:b8cc6709777abb179839c5d8ff33a70781e99444",
-  "scripts/repo-skills.mjs": "git:sha1:80feeba001b6646a1d48a78656315cf404e09147",
+  "scripts/repo-skills.mjs": "git:sha1:76fa6734bd7eb0d671e5bf7759f5f5ed83a64b1d",
   "src/components/icons/Icon.tsx": "git:sha1:8382bb8eb2bd25be959772136cf977f37e2cdbb3",
   "src/components/patterns/Introduction.tsx": "git:sha1:cf2b76da32771e05b256d4037cdc4d5c73dd4545",
   "src/components/patterns/PageFrame.tsx": "git:sha1:c3c7e9f4898567eb63df2984c718adf1869dc3bc",
