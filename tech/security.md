@@ -41,8 +41,9 @@ which variables exist.
   with the gitleaks command-line tool. It runs in `npm run verify`, so before
   every push, and the secrets job in CI scans again. Without the tool installed
   the check fails (`infra/README.md` says how to install it).
-- A false positive: add the fingerprint the check prints to `.gitleaksignore`
-  and give the reason in the commit message. Never turn the scan off.
+- A false positive: show the user the finding and, with their yes, add the
+  fingerprint the check prints to `.gitleaksignore` at the repository root and
+  give the reason in the commit message. Never turn the scan off.
 - A secret that reached a commit is compromised, pushed or not. Rotate it at the
   provider first, then tell the user: removing it from pushed history is their
   call. Steps: `docs/runbooks/incident-response.md`.

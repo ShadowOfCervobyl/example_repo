@@ -116,6 +116,18 @@ describe("scanSecrets", () => {
     expect(findings[1].fix).toContain(DIR_LEAK.Fingerprint);
   });
 
+  it("adds an ignore entry only with the user's yes, at the root, with a reason", () => {
+    const { run } = fakeRun({ reports: { git: [GIT_LEAK], dir: [DIR_LEAK] } });
+    const { findings } = scanSecrets({ root: repo(), run });
+    expect(findings).toHaveLength(2);
+    for (const { fix } of findings) {
+      expect(fix).toContain("show the user this finding");
+      expect(fix).toContain("with their yes");
+      expect(fix).toContain(".gitleaksignore at the repository root");
+      expect(fix).toContain("give the reason in the commit message");
+    }
+  });
+
   it("fails with install hints when gitleaks is not installed", () => {
     const missing = Object.assign(new Error("spawnSync gitleaks ENOENT"), { code: "ENOENT" });
     const { run, calls } = fakeRun({ results: { git: { error: missing } } });

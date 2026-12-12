@@ -43,7 +43,10 @@ function readReport(path) {
 
 function toFinding(mode, leak) {
   const line = Number.isInteger(leak.StartLine) && leak.StartLine > 0 ? leak.StartLine : undefined;
-  const ignore = `if it is a false positive, add \`${leak.Fingerprint}\` to .gitleaksignore.`;
+  const ignore =
+    "if it is a false positive, show the user this finding and, with their yes, add " +
+    `\`${leak.Fingerprint}\` to .gitleaksignore at the repository root and give the reason in ` +
+    "the commit message.";
   if (mode === "git") {
     const message = `possible secret (${leak.RuleID}) committed in ${String(leak.Commit).slice(0, 7)}.`;
     const fix = `Rotate the secret, delete it and purge it from the history; ${ignore}`;
