@@ -60,7 +60,7 @@ def native_files(root, target):
 
 Only {target} is selected. This profile supersedes the web starter, Node package commands and web examples in generic guides.
 Use Xcode and Python 3 for the product. Node 24 runs the standalone skill resolver without any packages.
-Run `node scripts/repo-skills.mjs --start "task paths"` on entry, or read the mandatory skills manually.
+Run `node scripts/repo-skills.mjs --start` on entry, or read the mandatory skills manually.
 After reviewing rule changes use `node scripts/repo-skills.mjs --sync`.
 Run `python3 -B scripts/platforms/apple.py verify`, `node scripts/repo-skills.mjs --check`,
 `python3 -B -m unittest discover -s scripts/ci` and `python3 -B scripts/ci/advisories.py`.
@@ -126,7 +126,7 @@ def verify(lint=False):
                 raise ValueError("Wrong target jobs")
             run(dest,"python3","-B","-m","unittest","discover","-s","scripts/ci")
             entry = subprocess.check_output(
-                ["node","scripts/repo-skills.mjs","--start","lookup"],cwd=dest,text=True)
+                ["node","scripts/repo-skills.mjs","--start"],cwd=dest,text=True)
             token = re.search(r"--close=[0-9a-f]{64}",entry)
             if not token or "adr-002-styling-approach.md" not in entry:
                 raise ValueError("Incomplete first session")

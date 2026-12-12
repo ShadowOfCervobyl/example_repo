@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 const core = [
@@ -33,76 +33,19 @@ export function contract() {
     .join("\n\n");
 }
 
-const rules = {
-  "product-management": /prd|roadmap|prioriti|persona|market fit|product|stories|backlog|issues/i,
-  "product-definition": /phase 0|new product|product\//i,
-  grilling: /ambigui|clarif|grill/i,
-  "plan-a-change": /plan|proposal|migration|feature/i,
-  "diagnosing-bugs": /bug|repair|\bfix|broken|slow|regress|failure|retr(?:y|ies)|time(?:d )?out/i,
-  "codebase-design": /architecture|\badr\b|decisions\/|module|api|refactor/i,
-  "project-architecture": /tech\/|architecture|module|\badr\b|api/i,
-  "project-stack": /stack|package\.json|framework|runtime|platform|dependency/i,
-  "project-design":
-    /design(?!ers?\b|\s+(?:an?\s+)?(?:authenticated\s+)?api\b)|component|page|screen|brand|ui\b|src\/app/i,
-  "analytics-tracking": /tracking|analytics|metric|event|funnel/i,
-  "design-system":
-    /design(?!ers?\b|\s+(?:an?\s+)?(?:authenticated\s+)?api\b)|component|page|screen|token|theme|ui\b|src\/app/i,
-  "visual-design": /redesign|brand|layout|visual|identity|typography/i,
-  accessibility: /accessib|component|page|screen|ui\b|wcag|src\/app/i,
-  platforms: /\bios\b|android|macos|\bnative\b|mobile|landing page|swift|kotlin/i,
-  "data-systems": /storage|cache|database|schema|migration|sql|redis|retrieval/i,
-  delivery:
-    /\b(?:delivery|staging|promot\w*|hotfix|audit|vulnerabil\w*)\b|deploy|reliability|observability|telemetry|ci\b|workflows\/|infra\/|release/i,
-  assurance:
-    /analytics|event|\bauth(?:enticat|ori[sz]|\b)|vulnerabil|audit|payment|security|privacy|tracking|consent|personal data|telemetry|schema|migration/i,
-  engineering: /api|refactor|performance|src\/|implement|feature/i,
-  knowledge: /memory|context|documentation|learning|skill/i,
-  discovery: /research|evidence|competitive|competitor|compare/i,
-  growth: /pricing|launch|conversion|seo|acquisition|competitor/i,
-  media: /\b(?:motion|audio|video|image|animation)/i,
-  tdd: /repair|retr(?:y|ies)|time(?:d )?out|component|tracking|analytics|event|test|implement|\bfix|feature|src\/|scripts\/|behavior|behaviour/i,
-  "independent-review": /review|sign.off/i,
-  "repo-memory": /handoff|memory/i,
-  "context-budget": /compact|context|long task/i,
-  "frontend-design": /phase 1|design direction/i,
-};
-export function route(task) {
-  const lookup =
-    /--intent=lookup\b|\b(which file|where is|look up|locate)\b/i.test(task) &&
-    !rules["diagnosing-bugs"].test(task) &&
-    !/\b(plan|verification|pricing|accessibility|change|update|implement|test|review|add|replace|refactor|debug|retry|timeout)\b/i.test(
-      task,
-    );
-  const optionalForLookup = [
-    "tdd",
-    "engineering",
-    "project-design",
-    "design-system",
-    "accessibility",
-  ];
-  return Object.keys(rules).filter(
-    (name) => rules[name].test(task) && !(lookup && optionalForLookup.includes(name)),
-  );
-}
-
+// The caller chooses from the project catalog. Never classify conversation text here.
 export function resolveSkills(args) {
   const explicit = args.filter((arg) => arg.startsWith("--skill=")).map((arg) => arg.slice(8));
-  const task = args
-    .filter((arg) => !arg.startsWith("--skill="))
-    .join(" ")
-    .replaceAll("\\", "/");
-  const names = new Set([...core, ...route(task), ...explicit]);
-  return [...names].map((name) => {
-    const required = core.includes(name);
-    if (!required && !Object.hasOwn(rules, name)) throw new Error("Unknown skill " + name);
+  const catalog = new Set(
+    readdirSync(".agents/skills", { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name),
+  );
+  return [...new Set([...core, ...explicit])].map((name) => {
+    if (!catalog.has(name)) throw new Error("Unknown skill " + name);
     const path = ".agents/skills/" + name + "/SKILL.md";
-    if (!existsSync(path)) throw new Error("Missing " + path);
-    const reason = required
-      ? "mandatory"
-      : explicit.includes(name)
-        ? "explicit"
-        : "matched " + rules[name].source;
-    return { name, path, reason };
+    if (invalidSkill(name)) throw new Error("Missing or empty " + path);
+    return { name, path, reason: core.includes(name) ? "mandatory" : "explicit" };
   });
 }
 

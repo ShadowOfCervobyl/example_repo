@@ -65,5 +65,5 @@ class GamTests(unittest.TestCase):
 
     @patch("gam.subprocess.check_output")
     def test_task_cannot_be_a_sync_flag(self, execute):
-        gam.brief("--sync")
-        self.assertEqual(execute.call_args.args[0][-2:],["--brief","Query --sync"])
+        gam.brief(["--sync"])
+        self.assertEqual(execute.call_args.args[0][-2:],["--brief","--skill=--sync"])

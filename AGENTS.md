@@ -3,9 +3,11 @@
 ## Session
 
 Every agent and reviewer starts here, including after compaction. First call:
-`npm run --silent agent -- --start "intent symptoms paths"`. Only for factual
-lookups add `--intent=lookup` before the quote. Reuse returned skills and
-context. Open applicable guides and missing specialties. Check current phase in
+`npm run --silent agent -- --start`, appending one `--skill=ID` per relevant
+specialty below. Decide from the whole conversation, desired outcome, risks and
+project state. Never match words or pass the prompt. Simple lookups need only
+the core. Reuse returned skills and context. Open applicable guides. Reassess as
+evidence changes and read additional skills directly. Check current phase in
 `docs/development-plan.md` and latest `docs/memory/progress.md` if incomplete.
 
 Without a runner read the first thirteen skills and both documents, check status
@@ -79,8 +81,7 @@ prompt initiator.
 
 ## Skills
 
-Read SKILL.md in each applicable folder under `.agents/skills/`. The command
-suggests specialties. The mandatory skills govern conflicts.
+First thirteen mandatory. Choose others by purpose. Mandatory rules prevail.
 
 - `gam`
 - `repo-skills`
