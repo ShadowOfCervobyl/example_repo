@@ -1,6 +1,6 @@
 ---
 name: ux-writing
-description: Create user-centered, accessible interface copy (microcopy) for digital products including buttons, labels, error messages, notifications, forms, onboarding, empty states, success messages, and help text. Use when writing or editing any text that appears in apps, websites, or software interfaces, designing conversational flows, establishing voice and tone guidelines, auditing product content for consistency and usability, reviewing UI strings, or improving existing interface copy. Applies UX writing best practices based on four quality standards — purposeful, concise, conversational, and clear. Includes accessibility guidelines, research-backed benchmarks (sentence length, comprehension rates, reading levels), expanded error patterns, tone adaptation frameworks, and comprehensive reference materials.
+description: Create user-centered, accessible interface copy (microcopy) for buttons, labels, error messages, notifications, forms, onboarding, empty states, success messages, and help text. Use when writing or editing text in apps, websites, or software interfaces, designing conversational flows, establishing voice and tone, auditing product content for consistency and usability, or reviewing UI strings.
 ---
 
 # UX Writing
@@ -8,8 +8,6 @@ description: Create user-centered, accessible interface copy (microcopy) for dig
 Write clear, concise, user-centered interface copy (UX text/microcopy) for digital products and experiences. This skill provides frameworks, patterns, and best practices for creating text that helps users accomplish their goals.
 
 **Compatible with:** Claude, Codex, Cursor, and other agents that support the agent skills specification.
-
-**Note:** This skill works with Codex CLI/IDE, not ChatGPT. ChatGPT cannot install or use skills.
 
 ## When to Use This Skill
 
@@ -164,7 +162,7 @@ Voice is the consistent personality of the product. Establish voice using:
 - **Voice characteristics**: Descriptive adjectives for each concept
 - **Do/Don't examples**: Concrete examples showing voice in action
 
-See references/voice-chart-template.md for creating a voice chart.
+This product's voice chart is the Voice table in `product/voice-and-tone.md`.
 
 ### Tone (Adaptive to Context)
 Tone is how voice adapts to specific situations. While voice remains constant, tone shifts based on user context and emotional state.
@@ -405,13 +403,6 @@ Use these research-backed metrics to create effective UX text.
 
 ## Resources
 
-This skill includes:
-- **references/accessibility-guidelines.md**: Comprehensive guide to writing accessible UX text for all users
-- **references/voice-chart-template.md**: Template for creating a product voice chart
-- **references/content-usability-checklist.md**: Comprehensive checklist for evaluating UX text quality
-- **references/patterns-detailed.md**: Extended examples of UX text patterns in different voices
-- **examples/real-world-improvements.md**: Before/after transformations with detailed analysis and scoring
-- **templates/error-message-template.md**: Fillable template for writing effective error messages
-- **templates/empty-state-template.md**: Guide for creating helpful empty states
-- **templates/onboarding-flow-template.md**: Framework for designing clear onboarding experiences
-- **docs/figma-integration.md**: Guide for using this skill with Figma MCP (Claude Code, Codex, and Cursor)
+In this repository:
+- `product/voice-and-tone.md`: the product's voice chart, tone by situation, copy rules, and the banned phrases that `npm run check:ui` rejects
+- `design/accessibility.md`: the accessibility rules that labels, link text, icon names, and error messages must meet
