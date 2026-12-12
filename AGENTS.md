@@ -144,7 +144,7 @@ disagrees with this file or the docs indexed here, this file and those docs win.
 - `design-system`: changing tokens, icons or components; adding a colour.
 - `accessibility`: any UI change; WCAG 2.2 AA and the axe smoke specs.
 - `analytics-tracking`: adding or changing an analytics event.
-- `frontend-design`: proposing a visual direction for the user (phase 1,
-  `product/brand.md`); `design-system` turns the result into tokens.
+- `frontend-design`: phase 1; propose type, palette and layout options for the
+  direction in `product/brand.md`; `design-system` turns the choice into tokens.
 - `ux-writing`: writing interface copy: labels, errors, empty states.
 - `orwell-writing`: writing docs or prose in plain, concrete English.

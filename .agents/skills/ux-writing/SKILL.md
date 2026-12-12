@@ -1,6 +1,6 @@
 ---
 name: ux-writing
-description: Create user-centered, accessible interface copy (microcopy) for buttons, labels, error messages, notifications, forms, onboarding, empty states, success messages, and help text. Use when writing or editing text in apps, websites, or software interfaces, designing conversational flows, establishing voice and tone, auditing product content for consistency and usability, or reviewing UI strings.
+description: Create accessible interface copy for buttons, labels, error messages, notifications, forms, onboarding, empty states, success messages, and help text. Use when writing or editing text in apps, websites, or software interfaces, designing conversational flows, applying the voice in `product/voice-and-tone.md`, auditing product content for consistency and usability, or reviewing UI strings.
 ---
 
 # UX Writing

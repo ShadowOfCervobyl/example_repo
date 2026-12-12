@@ -117,7 +117,7 @@ Write the regression test **before the fix** (`AGENTS.md`), at a **correct seam*
 
 A correct seam is one where the test exercises the **real bug pattern** as it occurs at the call site. If the only available seam is too shallow (single-caller test when the bug needs multiple callers, unit test that can't replicate the chain that triggered the bug), a regression test there gives false confidence.
 
-**If no correct seam exists, that itself is the finding.** The codebase architecture is preventing the bug from being locked down. Stop and ask the user (`docs/guardrails.md`, When you are blocked); fix without a test only if the user agrees, and record it.
+**If no correct seam exists, that itself is the finding.** The codebase architecture is preventing the bug from being locked down. Stop and ask the user (`docs/guardrails.md`, When you are blocked); the fix waits until there is a seam for its regression test.
 
 If a correct seam exists:
 

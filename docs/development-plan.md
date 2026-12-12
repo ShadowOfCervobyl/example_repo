@@ -69,7 +69,9 @@ Artifacts:
   with `npm run tokens:build`), the contrast pairs in `design/design-system.md`
   are rechecked, the first shared components exist (`design/components.md`), and
   each critical journey in `product/prd.md` has a flow in `design/ux-flows/`.
-  Skill `design-system`.
+  Skill `frontend-design` proposes type, palette and layout options for the
+  direction in `product/brand.md`, the user chooses, and skill `design-system`
+  turns the choice into tokens.
 - Tracking plan: the metric-to-event map in `product/metrics.md`, checked
   against the chosen analytics provider and its consent rules
   (`docs/analytics.md`, skill `analytics-tracking`).
