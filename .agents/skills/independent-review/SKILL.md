@@ -1,6 +1,6 @@
 ---
 name: independent-review
-description: Get a fresh-context review of a change from a subagent or a new session that sees only the plan and the diff, checking correctness, requirement gaps, test quality and security, then fix or record every finding. Use before sign-off (definition of done item 10), after deslop, for a release in phase 3, or when asked to review a diff or get a second opinion.
+description: Get a fresh-context review of a change from a subagent or a fresh session that sees only the plan and the diff, checking correctness, requirement gaps, test quality and security, then fix or record every finding. Use before sign-off (definition of done item 10), after deslop, for a release in phase 3, or when asked to review a diff or get a second opinion.
 license: MIT
 ---
 
@@ -14,7 +14,7 @@ change loop it comes after `deslop` (`docs/workflow.md`, Change loop, step 6).
 ## Set it up
 
 1. Commit or stage every new file: the diff leaves out untracked files.
-2. Start a reviewer with no history: a subagent, or a new session on the same
+2. Start a reviewer with no history: a subagent, or a fresh session on the same
    branch. Never the session that wrote the code, even after a compaction.
 3. Give it the prompt below and nothing else. Fill in the plan: the plan file's
    path, or for a small change its one sentence and its acceptance test. The
