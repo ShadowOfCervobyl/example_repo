@@ -1,10 +1,21 @@
 // @vitest-environment node
 // Edge cases W1 did not cover.
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { checkDocs } from "./check-docs.mjs";
-import { byRule, expectWellFormed, makeSymlink, makeTree, removeTrees } from "./test-support.mjs";
+import {
+  byRule,
+  expectWellFormed,
+  initRepo,
+  isolateEnv,
+  makeSymlink,
+  removeTrees,
+} from "./test-support.mjs";
 
-afterAll(removeTrees);
+beforeAll(isolateEnv);
+afterAll(() => {
+  removeTrees();
+  vi.unstubAllEnvs();
+});
 
 const md = (...lines) => `${lines.join("\n")}\n`;
 const TITLES = Array.from({ length: 14 }, (_, index) => `Item ${index + 1}`);
@@ -29,7 +40,7 @@ const BASE = {
 
 function root(overrides = {}, { link = "../.agents/skills" } = {}) {
   const files = Object.entries({ ...BASE, ...overrides }).filter(([, text]) => text !== null);
-  const tree = makeTree(Object.fromEntries(files));
+  const tree = initRepo(Object.fromEntries(files));
   if (link !== null) makeSymlink(tree, ".claude/skills", link);
   return tree;
 }
@@ -130,7 +141,12 @@ describe("npm scripts", () => {
 });
 
 describe("skill frontmatter", () => {
+  /** AGENTS.md names the skill in its Skills list, which check-docs compares with the folders. */
+  const listed = (dir) => ({
+    "AGENTS.md": `${BASE["AGENTS.md"]}${md("", "## Skills", "", `- \`${dir}\`: for this test.`)}`,
+  });
   const skill = (dir, ...front) => ({
+    ...listed(dir),
     [`.agents/skills/${dir}/SKILL.md`]: md("---", ...front, "---", "", "# Skill"),
   });
 
@@ -145,7 +161,10 @@ describe("skill frontmatter", () => {
   });
 
   it("flags a frontmatter that never closes", async () => {
-    const files = { ".agents/skills/open/SKILL.md": md("---", "name: open", "description: x") };
+    const files = {
+      ...listed("open"),
+      ".agents/skills/open/SKILL.md": md("---", "name: open", "description: x"),
+    };
     expect(await check(files)).toMatchObject([{ rule: "skill" }]);
   });
 
@@ -155,8 +174,10 @@ describe("skill frontmatter", () => {
     ]);
   });
 
-  it("ignores a skills folder without SKILL.md", async () => {
-    expect(await check({ ".agents/skills/notes/readme.txt": "notes\n" })).toEqual([]);
+  it("flags a skills folder without SKILL.md", async () => {
+    expect(await check({ ".agents/skills/notes/readme.txt": "notes\n" })).toMatchObject([
+      { rule: "skill", file: ".agents/skills/notes" },
+    ]);
   });
 });
 

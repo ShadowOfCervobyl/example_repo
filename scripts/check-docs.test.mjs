@@ -1,10 +1,14 @@
 // @vitest-environment node
-import { afterAll, describe, expect, it } from "vitest";
+import { basename, join } from "node:path";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { checkDocs, main } from "./check-docs.mjs";
 import {
   FINDING_LINE,
   byRule,
   expectWellFormed,
+  git,
+  initRepo,
+  isolateEnv,
   lastLine,
   makeSymlink,
   makeTree,
@@ -14,7 +18,11 @@ import {
   runMain,
 } from "./test-support.mjs";
 
-afterAll(removeTrees);
+beforeAll(isolateEnv);
+afterAll(() => {
+  removeTrees();
+  vi.unstubAllEnvs();
+});
 
 /** Joins lines into file content that ends with a newline. */
 const md = (...lines) => `${lines.join("\n")}\n`;
@@ -66,6 +74,14 @@ const agentsMd = (dod = dodList("ordered"), heading = "## Definition of done") =
     "## After the list",
     "",
     "- Not an item of the list above.",
+    "",
+    "## Skills",
+    "",
+    "Read `.agents/skills/<name>/SKILL.md` for the skill that fits the task.",
+    "",
+    "- `sample-skill`: a skill that does nothing; see `folded-skill` too.",
+    "- `folded-skill`: a skill with a folded description that wraps onto",
+    "  a second line naming `docs/guide.md`.",
   );
 
 const prTemplate = (dod = dodList("checklist")) =>
@@ -136,10 +152,10 @@ const BASE_FILES = {
   ),
 };
 
-/** A temp tree that meets every rule, changed by `overrides` (null deletes a file). */
+/** A temp git repo that meets every rule, changed by `overrides` (null deletes a file). */
 function docsRoot(overrides = {}, { skillsLink = "../.agents/skills" } = {}) {
   const merged = Object.entries({ ...BASE_FILES, ...overrides });
-  const root = makeTree(Object.fromEntries(merged.filter(([, content]) => content !== null)));
+  const root = initRepo(Object.fromEntries(merged.filter(([, content]) => content !== null)));
   if (skillsLink !== null) makeSymlink(root, ".claude/skills", skillsLink);
   return root;
 }
@@ -258,6 +274,25 @@ describe("rule pointer", () => {
     expect(await checkRule("pointer", { ".github/copilot-instructions.md": copilot })).toEqual([]);
   });
 
+  it.each([
+    ["always", "Always read AGENTS.md first."],
+    ["should", "You should read AGENTS.md first."],
+    ["only", "AGENTS.md is the only rule book."],
+    ["required", "Reading AGENTS.md is required."],
+    ["do not", "Do not skip AGENTS.md."],
+    ["don't", "Don't skip AGENTS.md."],
+    ["don’t", "Don’t skip AGENTS.md."],
+  ])("flags the rule word %s in a pointer", async (word, text) => {
+    const findings = await checkRule("pointer", { ".github/copilot-instructions.md": md(text) });
+    expect(findings).toMatchObject([{ rule: "pointer", file: ".github/copilot-instructions.md" }]);
+    expect(findings[0].message.toLowerCase()).toContain(`("${word}")`);
+  });
+
+  it("ignores the other rule words inside longer words", async () => {
+    const copilot = md("Read AGENTS.md: alwaysOn, shoulder, lonely, unrequired; do nothing else.");
+    expect(await checkRule("pointer", { ".github/copilot-instructions.md": copilot })).toEqual([]);
+  });
+
   it("flags .gemini/settings.json that is not JSON", async () => {
     const findings = await checkRule("pointer", {
       ".gemini/settings.json": md("{ context: AGENTS.md"),
@@ -318,6 +353,13 @@ describe("rule path", () => {
   it("ignores backticked paths inside fenced code blocks", async () => {
     const readme = md("# Readme", "", "```md", "See `docs/missing.md`.", "```");
     expect(await checkRule("path", withSource({ "README.md": readme }))).toEqual([]);
+  });
+
+  it("flags a path that leaves the repository, though the file exists there", async () => {
+    const outside = basename(makeTree({ "outside.md": md("# Outside") }));
+    const readme = md(`See \`docs/../../${outside}/outside.md\`.`);
+    const findings = await checkRule("path", { "README.md": readme });
+    expect(findings).toMatchObject([{ rule: "path", file: "README.md", line: 1 }]);
   });
 
   describe("in a skill's files (Agent Skills name bundled files from the skill's folder)", () => {
@@ -464,6 +506,14 @@ describe("rule skill", () => {
     expect(await checkRule("skill", skillWith(name, valid(name)))).toEqual([]);
   });
 
+  it.each([
+    ["no SKILL.md", { ".agents/skills/notes/notes.md": md("# Notes") }],
+    ["a lower-case skill.md", { ".agents/skills/notes/skill.md": skillFile(md("name: notes")) }],
+  ])("flags a folder with %s", async (_case, files) => {
+    const findings = await checkRule("skill", files);
+    expect(findings).toMatchObject([{ rule: "skill", file: ".agents/skills/notes" }]);
+  });
+
   it("flags a 65-character name", async () => {
     const name = `a${"-b".repeat(32)}`;
     expect(name).toHaveLength(65);
@@ -521,6 +571,39 @@ describe("rule skill", () => {
     expect(await checkRule("skill", skillWith("with-meta", frontmatter))).toEqual([]);
   });
 
+  it.each([
+    [
+      "a line it cannot read",
+      md("name: odd-line", "description: Use when testing.", "odd line"),
+      4,
+    ],
+    [
+      "a duplicate key",
+      md("name: twice", "description: Use when testing.", "description: Or not."),
+      4,
+    ],
+    ["an unterminated quote", md("name: open-quote", 'description: "Use when testing.'), 3],
+    ["`: ` inside a plain value", md("name: colon", "description: Use when: testing."), 3],
+    ["a plain value that ends with `:`", md("name: colon-end", "description: Use when:"), 3],
+  ])("flags %s in the frontmatter, with its line", async (_case, frontmatter, line) => {
+    const dir = /^name: (.+)$/m.exec(frontmatter)[1];
+    const findings = await checkRule("skill", skillWith(dir, frontmatter));
+    expect(findings).toMatchObject([{ rule: "skill", file: skillPath(dir), line }]);
+  });
+
+  it("accepts `: ` inside quotes, a block scalar, a flow value and a comment", async () => {
+    const frontmatter = md(
+      "name: colons",
+      'description: "Use when: testing."',
+      "license: 'MIT: see LICENSE'",
+      "metadata: { note: fine }",
+      "disable-model-invocation: >",
+      "  true: in a block",
+      "# a comment: also fine",
+    );
+    expect(await checkRule("skill", skillWith("colons", frontmatter))).toEqual([]);
+  });
+
   it("accepts a body of 500 lines", async () => {
     const files = skillWith("long-body", valid("long-body"), "Line.\n".repeat(500));
     expect(await checkRule("skill", files)).toEqual([]);
@@ -531,6 +614,58 @@ describe("rule skill", () => {
     expect(await checkRule("skill", files)).toMatchObject([
       { rule: "skill", file: skillPath("long-body") },
     ]);
+  });
+});
+
+describe("rule skill-list (the Skills list of AGENTS.md)", () => {
+  const withSkills = (...items) => ({
+    "AGENTS.md": agentsMd().replace(/## Skills\n[\s\S]*$/, md("## Skills", "", ...items)),
+  });
+  const LISTED = ["- `sample-skill`: does nothing.", "- `folded-skill`: folds."];
+
+  it("flags a name in the list with no .agents/skills/<name>/SKILL.md, with its line", async () => {
+    const files = withSkills(...LISTED, "- `ghost-skill`: was never written.");
+    const findings = await checkRule("skill-list", files);
+    expect(findings).toMatchObject([{ rule: "skill-list", file: "AGENTS.md" }]);
+    expect(findings[0].message).toContain("ghost-skill");
+    const lines = files["AGENTS.md"].split("\n");
+    expect(lines[findings[0].line - 1]).toContain("ghost-skill");
+  });
+
+  it("flags a skill folder the list does not name", async () => {
+    const files = {
+      ".agents/skills/extra-skill/SKILL.md": skillFile(
+        md("name: extra-skill", "description: Use when a test needs an extra skill."),
+      ),
+    };
+    const findings = await checkRule("skill-list", files);
+    expect(findings).toMatchObject([{ rule: "skill-list", file: "AGENTS.md" }]);
+    expect(findings[0].message).toContain("extra-skill");
+  });
+
+  it("flags every skill folder when AGENTS.md has no Skills section", async () => {
+    const files = { "AGENTS.md": agentsMd().replace(/## Skills\n[\s\S]*$/, "") };
+    const findings = await checkRule("skill-list", files);
+    expect(findings.map((finding) => finding.message)).toEqual([
+      expect.stringContaining("folded-skill"),
+      expect.stringContaining("sample-skill"),
+    ]);
+  });
+
+  it("reads only the first backticked name of each top-level item", async () => {
+    const files = withSkills(
+      "Read `.agents/skills/<name>/SKILL.md` first.",
+      "",
+      "- `sample-skill`: see `folded-skill` and `docs/guide.md`.",
+      "  - `nested-note`: not an item of the list.",
+      "- `folded-skill`: wraps onto a line that names",
+      "  `another-skill`.",
+    );
+    expect(await checkRule("skill-list", files)).toEqual([]);
+  });
+
+  it("leaves the list to the entry-size rule when AGENTS.md is missing", async () => {
+    expect(await checkRule("skill-list", { "AGENTS.md": null })).toEqual([]);
   });
 });
 
@@ -736,14 +871,16 @@ describe("rule home-path", () => {
 });
 
 describe("working documents in docs/plans", () => {
-  it("get the naming rule only", async () => {
+  it("get the naming and home-path rules only", async () => {
     const plan = md(
       "# Next steps",
       "",
       "Write `docs/not-yet.md`, link [it](not-yet.md), run `npm run not-yet`.",
       "Old notes lived in /home/alice/notes.",
     );
-    expect(await check({ "docs/plans/0002-next-steps.md": plan })).toEqual([]);
+    expect(await check({ "docs/plans/0002-next-steps.md": plan })).toMatchObject([
+      { rule: "home-path", file: "docs/plans/0002-next-steps.md", line: 4 },
+    ]);
   });
 
   it("except docs/plans/README.md, which gets every rule", async () => {
@@ -753,10 +890,18 @@ describe("working documents in docs/plans", () => {
   });
 });
 
-describe("scanned files", () => {
-  it("skip dependency, build and report folders", async () => {
-    const broken = md("[gone](missing.md) /home/alice `npm run nope`");
+describe("scanned files (git ls-files: tracked, or untracked and not ignored)", () => {
+  const broken = md("[gone](missing.md) /home/alice `npm run nope`");
+
+  it("skip dependency, build and report folders that .gitignore lists", async () => {
     const findings = await check({
+      ".gitignore": md(
+        "node_modules/",
+        ".next/",
+        "coverage/",
+        "playwright-report/",
+        "test-results/",
+      ),
       "node_modules/pkg/README.md": broken,
       ".next/notes.md": broken,
       "coverage/report.md": broken,
@@ -764,6 +909,21 @@ describe("scanned files", () => {
       "test-results/summary.md": broken,
     });
     expect(findings).toEqual([]);
+  });
+
+  it("skip any other folder git ignores", async () => {
+    expect(await check({ ".gitignore": md("out/"), "out/docs/notes.md": broken })).toEqual([]);
+  });
+
+  it("skip a nested repository, such as a worktree inside the checkout", async () => {
+    const root = docsRoot({ "nested/README.md": broken });
+    git(join(root, "nested"), "init", "-q");
+    expect(expectWellFormed(await checkDocs({ root }))).toEqual([]);
+  });
+
+  it("read a tracked file and an untracked one that git does not ignore", async () => {
+    const findings = await check({ "docs/new.md": broken });
+    expect(findings.map((finding) => finding.file)).toContain("docs/new.md");
   });
 });
 
@@ -820,6 +980,13 @@ describe("main", () => {
     expect(lines[0]).toMatch(FINDING_LINE);
     expect(lines[0].startsWith("product/vision.md:3 phase-0: ")).toBe(true);
     expect(lastLine(result.stdout)).toBe("check-docs: 1 finding(s)");
+  });
+
+  it("returns 2 with git's error on stderr outside a git repository", async () => {
+    const result = await runMain(main, [], { cwd: makeTree({ "README.md": md("# Readme") }) });
+    expect(result.code).toBe(2);
+    expect(result.stderr).toMatch(/^check-docs: .*not a git repository/im);
+    expect(result.stdout).toBe("");
   });
 
   it.each([["--nope"], ["--gate=launch"], ["extra-argument"]])(

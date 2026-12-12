@@ -79,10 +79,23 @@ export function repoPath(token, topLevel) {
   return topLevel.has(path.split("/")[0]) ? path : undefined;
 }
 
-/** An `@/` token is an import specifier, so it may leave out the extension or `/index`. */
-function pathExists(root, token, path) {
+/** True when `path` stays inside the repository at `root`. */
+function inside(root, path) {
+  const fromRoot = relative(root, path);
+  return !fromRoot.startsWith("..") && !isAbsolute(fromRoot);
+}
+
+/**
+ * Whether the path exists from `base`, a folder in the repository at `root`. An `@/` token is an
+ * import specifier, so it may leave out the extension or `/index`. A path that leaves the
+ * repository (`docs/../../x`) does not count, as for links.
+ */
+function pathExists({ root, base }, token, path) {
   const endings = token.startsWith("@/") ? MODULE_ENDINGS : [""];
-  return endings.some((ending) => existsSync(join(root, `${path}${ending}`)));
+  return endings.some((ending) => {
+    const resolved = join(root, base, `${path}${ending}`);
+    return inside(root, resolved) && existsSync(resolved);
+  });
 }
 
 /** Where a path is read from: the repo root, and in a skill's files also the skill's folder. */
@@ -99,7 +112,7 @@ function pathFindings(context, at, text) {
   for (const token of inlineCode(text)) {
     const path = repoPath(token, context.topLevel);
     if (path === undefined) continue;
-    if (bases.some((base) => pathExists(join(context.root, base), token, path))) continue;
+    if (bases.some((base) => pathExists({ root: context.root, base }, token, path))) continue;
     findings.push({
       ...at,
       rule: "path",
@@ -125,8 +138,7 @@ export function linkProblem(root, file, target) {
   const path = decoded(target.replace(/[#?].*$/, ""));
   if (path === "") return undefined;
   const resolved = path.startsWith("/") ? join(root, path) : join(root, dirname(file), path);
-  const fromRoot = relative(root, resolved);
-  if (fromRoot.startsWith("..") || isAbsolute(fromRoot)) return "outside";
+  if (!inside(root, resolved)) return "outside";
   return existsSync(resolved) ? undefined : "missing";
 }
 
@@ -201,10 +213,15 @@ function namingFindings(file) {
   ];
 }
 
-/** Findings for one Markdown file. Working documents in docs/plans/ get the naming rule only. */
+/**
+ * Findings for one Markdown file. Working documents in docs/plans/ get the naming and home-path
+ * rules only: they name paths, scripts and links that do not exist yet.
+ */
 export function markdownFindings(context, file) {
-  if (PLAN_FILE.test(file)) return namingFindings(file);
   const text = readTextOrUndefined(join(context.root, file)) ?? "";
-  const lines = markdownLines(text);
-  return [...namingFindings(file), ...lines.flatMap((line) => lineFindings(context, file, line))];
+  const plan = PLAN_FILE.test(file);
+  const findings = markdownLines(text).flatMap((line) =>
+    plan ? homeFindings({ file, line: line.number }, line.text) : lineFindings(context, file, line),
+  );
+  return [...namingFindings(file), ...findings];
 }

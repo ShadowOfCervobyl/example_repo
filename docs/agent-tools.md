@@ -99,9 +99,12 @@ pointer like the three in this repository: a few lines that send it to
   `references/` and `assets/` folders are optional.
 - Skills load in three steps: about 100 tokens of name and description at start,
   the body when the skill is used, other files only when the body links them.
-- `npm run check:docs` checks the frontmatter, the body length, the total
-  listing size and the `.claude/skills` link. `AGENTS.md` (Skills) says which
-  skill fits which task.
+- `npm run check:docs` checks the frontmatter (a line it cannot read, a
+  duplicate key, an unclosed quote or `: ` in an unquoted value is reported),
+  the body length, the total listing size and the `.claude/skills` link. It
+  reports a folder in `.agents/skills` without `SKILL.md`. `AGENTS.md` (Skills)
+  says which skill fits which task; the check reports a skill that list does not
+  name, and a name in it with no skill folder.
 
 ## MCP servers
 

@@ -8,7 +8,8 @@ The skill `plan-a-change` writes a plan and works it task by task.
 
 - Name: `docs/plans/<nnnn>-<slug>.md`, numbered in order, the slug in
   kebab-case, such as `0007-guest-checkout.md`. `npm run check:docs` checks the
-  names of plan files and nothing else in them.
+  names of plan files and the home-folder paths in them (`/home/<name>/...`),
+  and nothing else: a plan names paths, scripts and links that do not exist yet.
 - The status line says where the plan stands: draft, approved (by whom, when),
   done or dropped.
 - The user approves the plan before work starts. A change to its scope or its

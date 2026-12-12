@@ -8,7 +8,8 @@ const LIMITS = { agentsLines: 150, agentsBytes: 9216, claudeBytes: 1024, pairByt
 const GEMINI = ".gemini/settings.json";
 const POINTERS = [GEMINI, ".github/copilot-instructions.md", ".cursor/rules/agents.mdc"];
 const POINTER_LINES = 5;
-const RULE_WORD = /\b(?:must|never)\b/i;
+/** Words that state a rule, whole words in any case; `’` is the typographic apostrophe. */
+const RULE_WORD = /\b(?:must|never|always|should|only|required|do\s+not|don['’]t)\b/i;
 const TRIM_FIX =
   "Move detail into docs/ and link to it; keep only what an agent needs on every task.";
 

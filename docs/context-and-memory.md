@@ -82,8 +82,10 @@ pointer file (`.github/copilot-instructions.md`, `.cursor/rules/agents.mdc`,
 `.gemini/settings.json`), depending on the tool. So these files stay small:
 `AGENTS.md` at most 150 lines and 9,216 bytes, `CLAUDE.md` at most 1,024 bytes,
 both together under 10 KB, and each pointer at most 5 lines with no rules of its
-own. `npm run check:docs` enforces the limits. A new rule goes into the doc for
-its topic; `AGENTS.md` gets a line only when every session needs it.
+own. `npm run check:docs` enforces the limits, and reports a pointer that uses a
+rule word: must, never, always, should, only, required, do not or don't. A new
+rule goes into the doc for its topic; `AGENTS.md` gets a line only when every
+session needs it.
 
 ## Progress entries
 

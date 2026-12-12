@@ -1,4 +1,5 @@
-// Markdown reading for check-docs: lines with their fence state, inline code, links, headings, lists.
+// Markdown reading for check-docs: lines with their fence state, inline code, links, headings,
+// sections and lists.
 
 const FENCE_OPEN = /^ {0,3}(`{3,}|~{3,})/;
 const INLINE_CODE = /(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)/g;
@@ -53,20 +54,39 @@ function endsList(text, indent) {
   return text.trim() !== "" && /^ */.exec(text)[0].length <= indent;
 }
 
+const levelOf = (line) => (line.fenced ? undefined : headingOf(line.text)?.level);
+
 /**
- * The text of each top-level item of the first list in `lines` (from markdownLines), with the
+ * The first heading `matches({ level, text })` accepts and the lines under it, up to the next
+ * heading of its level or a higher one; undefined when no heading matches. Fenced lines are not
+ * headings.
+ */
+export function sectionLines(lines, matches) {
+  const start = lines.findIndex(
+    (line) => levelOf(line) !== undefined && matches(headingOf(line.text)),
+  );
+  if (start === -1) return undefined;
+  const level = levelOf(lines[start]);
+  const end = lines.findIndex(
+    (line, index) => index > start && (levelOf(line) ?? Infinity) <= level,
+  );
+  return lines.slice(start, end === -1 ? lines.length : end);
+}
+
+/**
+ * Each top-level item of the first list in `lines` (from markdownLines) as `{ number, text }`, the
  * marker and any checkbox dropped; undefined when there is no list. Nested items, wrapped lines
  * and fenced lines are not items.
  */
-export function firstList(lines) {
+export function listItems(lines) {
   const start = lines.findIndex((line) => !line.fenced && LIST_ITEM.test(line.text));
   if (start === -1) return undefined;
   const indent = LIST_ITEM.exec(lines[start].text)[1].length;
   const items = [];
-  for (const { text, fenced } of lines.slice(start)) {
+  for (const { number, text, fenced } of lines.slice(start)) {
     const item = fenced ? null : LIST_ITEM.exec(text);
     if (item !== null && item[1].length === indent)
-      items.push(item[2].replace(/^\[[ xX]\]\s+/, ""));
+      items.push({ number, text: item[2].replace(/^\[[ xX]\]\s+/, "") });
     else if (endsList(text, indent)) break;
   }
   return items;

@@ -2,7 +2,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { readTextOrUndefined } from "./files.mjs";
-import { firstList, headingOf, markdownLines } from "./markdown.mjs";
+import { listItems, markdownLines, sectionLines } from "./markdown.mjs";
 
 const DOD_DOC = "docs/definition-of-done.md";
 const TEMPLATES = [".github/pull_request_template.md", ".github/PULL_REQUEST_TEMPLATE.md"];
@@ -13,20 +13,6 @@ const FIX = `Keep the same ${ITEMS} items, in the same order, under a "Definitio
 /** The PR template in use; the lower-case name when neither exists. */
 function templatePath(root) {
   return TEMPLATES.find((file) => existsSync(join(root, file))) ?? TEMPLATES[0];
-}
-
-const levelOf = (line) => (line.fenced ? undefined : headingOf(line.text)?.level);
-
-/** The lines under the first heading that names the Definition of done, up to the next heading of its level. */
-function dodSection(lines) {
-  const start = lines.findIndex(
-    (line) => levelOf(line) !== undefined && HEADING.test(headingOf(line.text).text),
-  );
-  if (start === -1) return undefined;
-  const level = levelOf(lines[start]);
-  const rest = lines.slice(start + 1);
-  const end = rest.findIndex((line) => (levelOf(line) ?? Infinity) <= level);
-  return end === -1 ? rest : rest.slice(0, end);
 }
 
 /** An item's title: its first bold span, without trailing punctuation. */
@@ -42,9 +28,9 @@ export function itemTitle(item) {
 function readList(root, file) {
   const text = readTextOrUndefined(join(root, file));
   if (text === undefined) return { problem: "the file is missing." };
-  const section = dodSection(markdownLines(text));
+  const section = sectionLines(markdownLines(text), (heading) => HEADING.test(heading.text));
   if (section === undefined) return { problem: 'no heading contains "Definition of done".' };
-  const items = firstList(section);
+  const items = listItems(section)?.map((item) => item.text);
   if (items === undefined) return { problem: "no list follows the Definition of done heading." };
   if (items.length !== ITEMS) {
     return { problem: `the Definition of done list has ${items.length} items, not ${ITEMS}.` };

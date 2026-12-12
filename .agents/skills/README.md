@@ -6,7 +6,9 @@ names each skill at the step that uses it. Where a skill disagrees with
 `AGENTS.md` or the docs it indexes, `AGENTS.md` and those docs win. This file
 records where each skill comes from, its licence and what was changed here.
 `docs/agent-tools.md` (Skills) gives the format and the limits
-`npm run check:docs` checks.
+`npm run check:docs` checks. A path in a skill names a file in that skill's
+folder when the file is there, otherwise a path from the repository root, as
+`check:docs` reads it (`scripts/lib/doc-refs.mjs`).
 
 ## The 17 skills
 
@@ -53,7 +55,8 @@ The seven skills with an upstream commit in the table can be refreshed:
 5. Put the new commit in the table and in `THIRD_PARTY_NOTICES.md`, in both the
    link and the Commit column.
 6. Run `npm run check:docs` (frontmatter, description length, listing budget,
-   paths) and `npm run verify`, then commit the refresh on its own.
+   paths, the Skills list in `AGENTS.md`) and `npm run verify`, then commit the
+   refresh on its own.
 
 ## The `.claude/skills` link
 
