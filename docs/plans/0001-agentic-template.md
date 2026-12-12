@@ -1031,6 +1031,41 @@ result.
   `staging` (W9) | `npm run check:docs` -> `check-docs: ok`; both privacy greps
   -> no output
 
+- 2026-12-12 | W7 | Fix 1a, finding 13, test first: the check-tests fixtures
+  name `origin/staging` as the default base, a new test checks that a branch
+  from `staging` does not inherit a test deletion merged there, and the base-ref
+  fix says `git fetch origin staging` |
+  `npx vitest run --project unit scripts/check-tests.test.mjs scripts/check-tests.edge.test.mjs`
+  -> red: 37 failed, 10 passed (base-ref on `origin/main`; the new test got a
+  deleted-test finding); after `DEFAULT_BASE = "origin/staging"` -> 47 passed;
+  `npm run check:tests` -> `check-tests: ok` (15dad82)
+- 2026-12-12 | W7 | Fix 1a, O1, test first: a fixture for
+  `src/modules/feedback/sub/index.ts`, then the barrel message starts "No barrel
+  files" | `npx vitest run --project unit eslint.config.test.ts` -> red: 1
+  failed (message began "Shared folders"), then 13 passed (9809b6d)
+- 2026-12-12 | W7 | Fix 1a, DoD (5-12): item 13 retitled "Committed; pushed only
+  when told." in all three files in one commit; items 1, 2, 5, 8, 9, 10 and 13
+  and the PR template's items 5, 9, 11 match the rulings | `npm run check:docs`
+  -> `check-docs: ok` (781cbed)
+- 2026-12-12 | W7 | Fix 1a, process (1, 2, 31, 49, 51, 52, O6): each slice goes
+  through its pull request into `staging` when the user says so, phase 3
+  verifies `staging`, phase 4 signs it off, phase 5 promotes `main`; phases 2 to
+  5 list artifacts; the push rule covers pull requests and tags and four docs
+  point to it; change loop 7 memory, 8 commit, 9 report (`plan-a-change` cites
+  steps 5 to 9) | `npm run check:docs` -> `check-docs: ok` (123664f)
+- 2026-12-12 | W7 | Fix 1a, config (14, 15, 48, O1): CI header, CODEOWNERS,
+  pre-commit comment, barrel message | `actionlint` -> exit 0, no output;
+  `npx eslint --max-warnings 0 eslint.config.js eslint.config.test.ts` -> exit 0
+  (9809b6d)
+- 2026-12-12 | W7 | Fix 1a, terms, paths and index (3, 4, 16, 18, 19, 20, 25,
+  40, 43, 44, 46, 47, 50, R18, O2): flow examples renamed to `core-task.md` and
+  `onboarding.md` | `npm run check:docs` -> `check-docs: ok` (cd2aa7b)
+- 2026-12-12 | W7 | fixed 34 of the 34 findings ruled to fix agent 1a from
+  consistency pass 1 and the orchestrator (1-16, 18-20, 25, 31, 40, 43, 44,
+  46-52, O1, O2, O6), plus the R18 line; fix agent 1b has the rest of the 52 |
+  `npm run verify` -> `verify: ok (10 checks)`, exit 0; `AGENTS.md` 150 lines,
+  7,800 bytes, with `CLAUDE.md` 8,293 bytes; both privacy greps -> no output
+
 ## Decision log
 
 One line per assumption or choice made without the owner: date, wave, decision,
@@ -1978,3 +2013,30 @@ reason.
   model's reply, and the session was not run again | with `--tools ""` the reply
   named no skill (it wrote tool calls as text); the run did not fail, and a
   second run with the Skill tool would break the brief's "no tools"
+- 2026-12-12 | W7 | Fix 1a: `check:tests` defaults to `origin/staging`; the test
+  fixtures name `origin/staging` as the default base instead of `origin/main` |
+  plan section 4 runs the check against the base branch, branches start from
+  `staging` (`docs/workflow.md`), and CI passes `--base`, so only local runs
+  change (ruling 13)
+- 2026-12-12 | W7 | Fix 1a: AGENTS.md DoD intro cut to one line ("details:"),
+  and item 5 reads "Lint, types, format clean" | the precedence line, two index
+  entries and the two-line `frontend-design` entry put AGENTS.md at 151 lines;
+  check-docs allows 150
+- 2026-12-12 | W7 | Fix 1a: DoD item 10 lists conventions among the reviewer's
+  checks | item 2's new evidence relies on the review's convention check, which
+  fix agent 1b adds to `independent-review` (ruling 7)
+- 2026-12-12 | W7 | Fix 1a: phase 3's fresh review gets the plans and the
+  release diff, not the authors' notes (was "only") | matches DoD item 10 as
+  ruling 11 words it
+- 2026-12-12 | W7 | Fix 1a: `docs/git-and-ci.md` Pull requests also points to
+  the push rule instead of restating it | the same file as finding 2's lines
+  4-7; a rule lives once
+- 2026-12-12 | W7 | Fix 1a: change loop step 8 keeps "Commit each logical step
+  (below)" and its `docs/git-and-ci.md` pointer | finding 49's text dropped
+  both; only the order was in question
+- 2026-12-12 | W7 | Fix 1a: ADR-001 and ADR-002 keep the date 2026-03-15 and
+  lose the revised note; ADR-002's hand-copied variables stay an option only |
+  ruling 50; this replaces the W4 decision to mark them revised
+- 2026-12-12 | W7 | Fix 1a: the start routine in `docs/context-and-memory.md`
+  gains step 4 (gotchas), so picking a task is step 5 | no doc cites those step
+  numbers (`git grep`)
