@@ -149,8 +149,12 @@ function fileFindings(root, file) {
   const code = stripComments(text, file.endsWith(".css") ? "css" : "ts");
   const raw = code.split("\n").flatMap((line, index) => lineFindings(file, line, index + 1));
   if (/\.[jt]sx$/.test(file)) {
-    for (const issue of visualOverrides(text))
+    // Prefer a concrete value and its repair over a duplicate utility warning.
+    const specific = new Set(raw.map((finding) => finding.line));
+    for (const issue of visualOverrides(text)) {
+      if (specific.has(issue.line) && issue.message.startsWith("Replace the arbitrary")) continue;
       raw.push({ ...issue, file, rule: "visual-token", fix: NEW_TOKEN });
+    }
   }
   if (!/^src\/app\/(?:.*\/)?page\.[jt]sx?$/.test(file)) return raw;
   return [
