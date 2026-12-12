@@ -52,7 +52,14 @@ To turn deploys on in phase 1 (CI changes need the user's approval):
    Pin its action to a full commit SHA with the version in a comment, and pass
    event data to scripts through `env:` (`docs/git-and-ci.md`, CI).
 3. Create the GitHub environments `staging` and `production` and add the secrets
-   each workflow reads; optionally require a reviewer on `production`.
+   each workflow reads; optionally require a reviewer on `production`. The build
+   jobs in `cd-staging.yml` and `cd-production.yml` name no environment, so they
+   cannot read environment secrets: GitHub gives those only to jobs that
+   reference the environment
+   ([Deployments and environments](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments)).
+   Before deploys are turned on, each build job needs its `environment:`, and
+   both environments the same secret names (the production build reads `PROD_`
+   names today); that is a CI change, so ask first (`docs/guardrails.md`).
 4. Set the repository variable: `gh variable set DEPLOY_ENABLED --body true`.
 
 ## Secrets
@@ -68,8 +75,9 @@ secret, and what to do when one leaks: `tech/security.md`.
   up.
 - Payments, email and other providers run in test mode; email never reaches real
   users.
-- Not indexed (`tech/seo.md`) and not public: protect it with the host's
-  password or single sign-on.
+- Not public, so not indexed: protect it with the host's password or single
+  sign-on. Once `robots.ts` exists, it also disallows crawling there
+  (`tech/seo.md`).
 - Migrations run here before production (`tech/data-model.md`).
 
 ## Releasing to production

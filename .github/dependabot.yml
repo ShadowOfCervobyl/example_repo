@@ -27,7 +27,8 @@ updates:
           - minor
           - patch
     ignore:
-      # A major upgrade needs an ADR and the user's approval (tech/tech-stack.md).
+      # A major upgrade needs an ADR and the user's approval
+      # (tech/tech-stack.md, docs/guardrails.md).
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
 

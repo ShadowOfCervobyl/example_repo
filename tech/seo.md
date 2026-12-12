@@ -31,10 +31,13 @@ fit a keyword, and never invent search volumes, rankings or click rates.
 
 ## Site setup
 
-- `robots.ts` and `sitemap.ts` in `src/app/` generate `/robots.txt` and
-  `/sitemap.xml`. The sitemap lists every indexable URL.
+- Before the first public page, add `robots.ts` and `sitemap.ts` in `src/app/`;
+  they generate `/robots.txt` and `/sitemap.xml`. The sitemap lists every
+  indexable URL.
 - Only production is indexed: `robots.ts` disallows all crawling unless
-  `NEXT_PUBLIC_APP_ENV` is `production`.
+  `NEXT_PUBLIC_APP_ENV` is `production`. Before `robots.ts` ships, each deploy
+  build sets `NEXT_PUBLIC_APP_ENV` (`staging`, `production`); that is a CI
+  change, so ask first (`docs/guardrails.md`).
 - AI crawlers (`GPTBot`, `ClaudeBot`, `PerplexityBot`, `Google-Extended`) are
   allowed unless the user decides otherwise for a legal or business reason; that
   is a product decision (`product/decisions/`).
@@ -47,7 +50,7 @@ fit a keyword, and never invent search volumes, rankings or click rates.
 ## Structured data
 
 Render JSON-LD in a `<script type="application/ld+json">` tag, built with
-`JSON.stringify` and every `<` replaced by `<`. This is the one use of
+`JSON.stringify` and every `<` replaced by `\u003c`. This is the one use of
 `dangerouslySetInnerHTML` without a sanitiser (`tech/security.md`). Mark up only
 what the page shows.
 

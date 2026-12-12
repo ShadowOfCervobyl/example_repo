@@ -31,8 +31,8 @@ Google's "good" Core Web Vitals. They need the monitoring tool chosen in phase 1
 - Never raise a budget to get a change green (`AGENTS.md`). Make the page
   faster, or stop and ask the user.
 - A project may tighten budgets in phase 1. Any change is an ADR, made in the
-  same commit as `.lighthouserc.json` and this table; raising one needs the
-  user's approval.
+  same commit as `.lighthouserc.json` and this table, and needs the user's yes
+  first (`docs/guardrails.md`).
 
 ## Staying inside the budgets
 
@@ -57,9 +57,9 @@ Google's "good" Core Web Vitals. They need the monitoring tool chosen in phase 1
 ## Measuring
 
 - `npm run build` prints First Load JS per route.
-- Before a pull request, run Lighthouse from Chrome DevTools in mobile mode on
-  the production build (`npm run build`, then `npm run start`) and compare the
-  lab values with the budgets above.
+- Before a pull request with a user-facing change, run Lighthouse from Chrome
+  DevTools in mobile mode on the production build (`npm run build`, then
+  `npm run start`) and compare the lab values with the budgets above.
 - On the pull request, the Lighthouse job in CI checks every URL in
   `.lighthouserc.json`.
 - In production, the monitoring tool records the field metrics and the timing of
