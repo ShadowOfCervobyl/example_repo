@@ -1065,6 +1065,14 @@ result.
   46-52, O1, O2, O6), plus the R18 line; fix agent 1b has the rest of the 52 |
   `npm run verify` -> `verify: ok (10 checks)`, exit 0; `AGENTS.md` 150 lines,
   7,800 bytes, with `CLAUDE.md` 8,293 bytes; both privacy greps -> no output
+- 2026-12-12 | W7 | fixed 18 of the 23 findings ruled to fix agent 1b from
+  consistency pass 1 (7, 17, 21-24, 27 for `tdd`, 28-30, 32, 34, 35, 37-39, 45,
+  49), plus O3-O5, H1-H3 and the R18 line in `.agents/skills/README.md`; 26, 33,
+  36, 41, 42 and 27 for `grilling` rejected as ruled (e42cc71, b87d82e, 9c66ca9,
+  49fc851) | `npm run verify` -> `verify: ok (10 checks)`, exit 0; every skill
+  description at most 400 characters, listing budget 6,318 of 8,000;
+  `frontend-design/`, `grilling/`, `tdd/mocking.md` and `tdd/tests.md` identical
+  to de6f92c; both privacy greps -> no output
 
 ## Decision log
 
