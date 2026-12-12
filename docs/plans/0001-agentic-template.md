@@ -1224,6 +1224,26 @@ result.
   then 105 passed with the edge file; the `src/content/` guard with the
   exemption widened to the folder -> 1 failed, then the file restored byte for
   byte; `npm run verify` -> `verify: ok (10 checks)` (25b701f, 61125db)
+- 2026-12-12 | W7 | Summary: W7a ran the gates on a clean install and filled the
+  AC-1 to AC-11 evidence table; two fresh-agent consistency passes found 52 and
+  then 37 issues (plus orchestrator items O1 to O8); a fresh review by three
+  reviewers (check scripts; app, configs and CI; docs and skills) found 0
+  critical, 11 important and 21 minor; the orchestrator ruled on each finding,
+  and rounds 1a, 1b, 2, 3a and 3b fixed them test first, with a follow-up after
+  3a and 3b; items for the owner are in the Decision log | see the round lines
+  above
+- 2026-12-12 | W7 | Scoped re-review of the fresh-review fixes (7a583c4 to
+  458257b) by a fresh reviewer: 31 of 31 findings and follow-up requirements
+  addressed; no new critical or important problem; one new minor problem goes to
+  the owner: the `check:tests` pattern for a bare `skip(` call also matches
+  inside a string, so a test title such as "skip (and resume)" is reported |
+  read-only review of the fix diff; the pattern confirmed with `node -e` on that
+  title -> 1 match
+- 2026-12-12 | W7 | Gates at 458257b | `npm run verify` ->
+  `verify: ok (10 checks)`; `npm run verify:full` -> `verify: ok (13 checks)`,
+  exit 0
+- 2026-12-12 | W8 | Starting: record W7, remove this plan, then the onboarding
+  quiz and the owner-terms grep | -
 
 ## Decision log
 
