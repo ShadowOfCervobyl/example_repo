@@ -18,15 +18,16 @@ Tick each item, or say why it does not apply. What each item needs:
 - [ ] **Tests first.** Red for the right reason, then green; regression tests.
 - [ ] **Verify passes.** `npm run verify`; `npm run verify:full` for user-facing
       or cross-module changes.
-- [ ] **Clean and lean.** Nothing disabled or lowered; ponytail and deslop pass.
+- [ ] **Clean and lean.** Nothing disabled or lowered; ponytail followed; deslop
+      run.
 - [ ] **Works on the real path.** Seen working in the running app.
 - [ ] **Docs updated.** `npm run check:docs` passes; decisions recorded.
 - [ ] **Events and budgets hold.** Events fire; a11y and performance hold.
-- [ ] **Secure.** No secrets; inputs validated; no new high/critical advisory.
+- [ ] **Secure.** No secrets; inputs validated; no high/critical advisory.
 - [ ] **Independently reviewed.** Fresh reviewer; findings fixed or recorded.
-- [ ] **Memory updated.** Progress and gotchas in `docs/memory/`.
+- [ ] **Memory updated.** Progress, gotchas and follow-ups recorded.
 - [ ] **Signed off.** By the user or whoever asked.
-- [ ] **Committed, not pushed.** Conventional, hooks on; pushed only when told.
+- [ ] **Committed; pushed only when told.** Conventional message, hooks on.
 - [ ] **Evidence for every claim.** Partial work marked as partial.
 
 ## Notes for the reviewer

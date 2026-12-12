@@ -84,21 +84,22 @@ Run one check alone with `npm run <name>`, using the name verify prints.
 All 14 hold before work is called done. What each needs and the evidence:
 `docs/definition-of-done.md`.
 
-1. **Built to plan.** Every acceptance criterion of the approved plan is met.
+1. **Built to plan.** Every acceptance criterion of the approved plan or the
+   small change is met.
 2. **Conventions followed.** `docs/coding-standards.md` and `docs/naming.md`.
 3. **Tests first.** Red for the right reason, then green; happy and edge cases.
 4. **Verify passes.** `npm run verify` exits 0; `npm run verify:full` too for
    user-facing or cross-module changes.
-5. **Clean and lean.** Lint, types and format clean; ponytail and deslop pass.
+5. **Clean and lean.** Lint, types, format clean; ponytail followed; deslop run.
 6. **Works on the real path.** Seen in the running app, not only in tests.
 7. **Docs updated.** Consistent; `check:docs` passes; decisions recorded.
 8. **Events and budgets hold.** Events fire; a11y and performance budgets met.
-9. **Secure.** No secrets, inputs validated, no new high or critical advisory.
-10. **Independently reviewed.** Fresh reviewer, plan and diff only; findings
-    fixed or recorded.
+9. **Secure.** No secrets, inputs validated, no high or critical advisory.
+10. **Independently reviewed.** Fresh reviewer gets the plan and diff, not the
+    author's notes; findings fixed or recorded.
 11. **Memory updated.** Progress and gotchas written; follow-ups recorded.
 12. **Signed off.** By the user or whoever asked.
-13. **Committed, not pushed.** Conventional message, hooks on; push when told.
+13. **Committed; pushed only when told.** Conventional message, hooks on.
 14. **Evidence for every claim.** Results shown; partial work called partial.
 
 ## Docs index
