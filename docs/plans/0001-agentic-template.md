@@ -1102,6 +1102,57 @@ result.
   ec06b55, 8882f48, 4069cfd) | `npm run verify` -> `verify: ok (10 checks)`,
   exit 0; `AGENTS.md` 150 lines, 7,822 bytes, with `CLAUDE.md` 8,315 bytes; both
   privacy greps -> no output
+- 2026-12-12 | W7 | Fix 3a, D1 with S1, S2 and S3 (a, b), test first:
+  check-tests also excuses a deleted test when every `@/modules/<name>` its base
+  version imports is gone, and excuses a colocated test only with a deleted code
+  file of its name; a test renamed to a non-test name counts as deleted;
+  `.skip`, `.only`, `.todo` and `.fixme` count anywhere in a test chain, and so
+  do `.fails`, `.fail`, `.skipIf` or `.runIf` with a constant, and the
+  test-context `skip()`; the message says what the check saw and the fix says
+  what passes; `docs/testing.md`, `docs/guardrails.md` (S4),
+  `docs/start-a-new-project.md` step 6, `DEEPENING.md` with its README cell, and
+  `scripts/README.md` follow |
+  `npx vitest run --project unit scripts/check-tests.test.mjs` -> red: 16
+  failed, 41 passed (no finding for the 12 new spellings and the two S3 cases, a
+  finding for the demo removal, the old message), then 57 passed; the demo
+  removal replayed in a clone -> `check-tests: ok`, where the old script gave
+  `deleted-test`, exit 1 (aec1fea)
+- 2026-12-12 | W7 | Fix 3a, S6, S8, S9, S10, S11, S12 (a) and D8, test first:
+  check-docs reads only the Markdown files git lists; it reports a skills folder
+  without `SKILL.md`, a Skills list in `AGENTS.md` that names a missing skill or
+  leaves one out, frontmatter it cannot read (a stray line, a duplicate key, an
+  open quote, a colon in a plain value), a pointer file that uses `always`,
+  `should`, `only`, `required`, `do not` or `don't`, a backticked path that
+  leaves the repository, and home-folder paths in plan files;
+  `.agents/skills/README.md` says how a skill's paths are read |
+  `npx vitest run --project unit scripts/check-docs.test.mjs scripts/check-docs.edge.test.mjs`
+  -> red: 23 failed, 126 passed, then 149 passed; `npm run check:docs` ->
+  `check-docs: ok`, so the 17 skills, the three pointer files and this plan's
+  placeholder paths pass (539f27a)
+- 2026-12-12 | W7 | Fix 3a, S13 and S14, test first: check-commit-msg exempts
+  only the merge and revert subjects git and GitHub write, rejects a `--range`
+  that starts with `-` or has an empty side of `..` or `...`, and passes
+  `--end-of-options` to git |
+  `npx vitest run --project unit scripts/check-commit-msg.test.mjs` -> red: 9
+  failed, 58 passed, then 67 passed;
+  `node scripts/check-commit-msg.mjs --range origin/staging..HEAD` ->
+  `check-commit-msg: ok` (b691a9a)
+- 2026-12-12 | W7 | Fix 3a, S15: knip checks `scripts/`; ten exports used only
+  in their own file lose `export`: the reviewer's seven, among them
+  `bannedPhrases` in `scripts/check-ui.mjs` (the only change to that file), and
+  three that knip then reported | `npm run deadcode` -> exit 0, no new ignore
+  (82c6c16; `readSkill` in 539f27a)
+- 2026-12-12 | W7 | Fix 3a, S16: a test for a gitleaks run that exits 1 with no
+  output | `npx vitest run --project unit scripts/gitleaks-local.test.mjs` -> 16
+  passed; with the condition cut to `stderr === ""` -> 1 failed
+  (`expected +0 to be 2`), then the code restored byte for byte (8e85c2b)
+- 2026-12-12 | W7 | fixed 16 of the 16 findings ruled for fix round 3a, from the
+  fresh review: D1 with S1, S2, S3 (a, b), S4 (docs only), S6, S8, S9
+  (containment), S10, S11, S12 (a), S13, S14, S15, S16 and D8; S3 (c) goes to
+  the owner with A7; the S1 allowlist, the wider S9 rule and S12 (b) rejected as
+  ruled (aec1fea, 539f27a, b691a9a, 82c6c16, 8e85c2b) | `npm run verify` ->
+  `verify: ok (10 checks)`, exit 0; `npm run check:tests -- --base 7a583c4` ->
+  `check-tests: ok`; both privacy greps -> no output
 
 ## Decision log
 
@@ -2095,3 +2146,54 @@ reason.
 - 2026-12-12 | W7 | Fix 2: the Claude Code bullet says issue 31005 "was still
   open", with the source's date | the issue can close; a dated past tense stays
   true
+- 2026-12-12 | W7 | Fix 3a, D1: check-tests also excuses a deleted test whose
+  base version imports at least one `@/modules/<name>`, when no file is left
+  under `src/modules/<name>/` for any of them; imports outside `@/modules/` do
+  not count | it ends the dead end in `docs/start-a-new-project.md` step 6,
+  where removing the demo module and its test failed check:tests, and it does
+  not excuse a test of code that stays: a test is still reported when any module
+  it imports stays, or when it imports none
+- 2026-12-12 | W7 | Fix 3a, rulings section T: two assertions changed first, as
+  the red step of their rulings: the plans test now expects the home-path rule
+  (S10), and the edge test for a skills folder without `SKILL.md` now expects a
+  finding (S6); fixtures only, their assertions unchanged: the scanned-files
+  test lists the folders it skips in a `.gitignore` (S8), and the skill fixtures
+  name their skills in an `AGENTS.md` Skills list (S6) | they encoded behaviour
+  the rulings changed, so they are requirement changes, not failing tests edited
+  to get green (AGENTS.md MUST NOT); no test case was deleted
+- 2026-12-12 | W7 | Fix 3a, D1: a module is gone when no file git lists
+  (tracked, or untracked and not ignored) is on disk under
+  `src/modules/<name>/`, in the same working tree check-tests compares with the
+  merge-base; imports are read from the base version with comments stripped; a
+  renamed module folder counts as gone | the ruling says gone at HEAD; a module
+  renamed together with its test deleted is left to review (DoD 10), as an owner
+  question
+- 2026-12-12 | W7 | Fix 3a, S2: a member marker is `.skip(`, `.todo(`, `.only(`
+  or `.fixme(` anywhere, as before, or `.skip.` and the like inside a chain that
+  starts with `it`, `test` or `describe`; a constant for `.skipIf` and `.runIf`
+  also covers `null`, `undefined` and string literals | `state.todo.title` in a
+  test is not a marker; a string or `null` is as constant as `true`
+- 2026-12-12 | W7 | Fix 3a, S6: the list findings use a new rule, `skill-list`,
+  on `AGENTS.md`; a folder without `SKILL.md` uses `skill`; a name is the first
+  backticked token of a top-level item under `## Skills`; with no `AGENTS.md`
+  the list is not checked, and with no Skills section every skill is reported |
+  the rule name points to the file to fix; the intro line's
+  `.agents/skills/<name>/SKILL.md` is not an item; fixtures without `AGENTS.md`
+  test other rules
+- 2026-12-12 | W7 | Fix 3a, S8: outside a git checkout check-docs stops with the
+  git error and exit 2, with no fallback walk | the ruling allows no walk of
+  ignored files, and exit 2 is the scripts' code for a usage or git error
+- 2026-12-12 | W7 | Fix 3a, S11: a value the reader flags (an open quote, a
+  colon) still yields its text, and flow (`[`, `{`) and block (`|`, `>`) values
+  are not checked for colons | one mistake gives one finding, not a second "has
+  no description"; YAML allows a colon in those forms
+- 2026-12-12 | W7 | Fix 3a, S12 (a): `don't` also counts with a typographic
+  apostrophe, and `do not` with any whitespace between the words | the same rule
+  word in another spelling
+- 2026-12-12 | W7 | Fix 3a, S14: a range with no dots (`--range HEAD`) is still
+  accepted | the ruling rejects only a leading `-` and an empty side of `..` or
+  `...`
+- 2026-12-12 | W7 | Fix 3a, S15: knip needs no entry list for `scripts/`, and
+  three more exports lost `export` (`TOKENS_DIR`, `referenceOf`, `headingOf`) |
+  the package.json scripts and the tests reach every script; the ruling asks to
+  remove any export knip reports once the ignore goes
