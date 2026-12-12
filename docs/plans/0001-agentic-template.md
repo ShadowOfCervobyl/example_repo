@@ -895,6 +895,36 @@ result.
   `npm audit --audit-level=high` -> exit 0; `npm run verify` -> 18 s, exit 1, 9
   of 10 pass (check:docs: W6b's 3); `npm run verify:full` -> 50 s, exit 1, 12 of
   13 pass (the same 3); both privacy greps -> no output
+- 2026-12-12 | W6 | W6a: `deslop` skill (original, MIT): patterns in prose, code
+  and copy, what is not slop, steps, a code and a prose example; copy rules
+  linked to `product/voice-and-tone.md`, no banned phrase repeated |
+  `npm run check:docs` -> W6b's 3 findings only; description 382 characters,
+  body 146 lines (commit 5612072)
+- 2026-12-12 | W6 | W6a: `context-budget` skill (original, MIT), written from
+  plan section 7 and `docs/context-and-memory.md` only | `npm run check:docs` ->
+  W6b's 3 findings only; description 377 characters, body 79 lines (0851110)
+- 2026-12-12 | W6 | W6a: `repo-memory` skill (original, MIT): what goes where,
+  session start, during, end, stopping mid-task; entry formats linked, none
+  invented | `npm run check:docs` -> W6b's 3 findings only; description 327
+  characters, body 90 lines (8d84dd8)
+- 2026-12-12 | W6 | W6a: `plan-a-change` skill (original, MIT): when a plan is
+  needed, how to fill the format in `docs/plans/README.md`, approval, working it
+  task by task | `npm run check:docs` -> W6b's 3 findings only; description 375
+  characters, body 88 lines (0326c8d)
+- 2026-12-12 | W6 | W6a: `independent-review` skill (original, MIT): setup, a
+  prompt to paste, the finding format, acting on and recording findings; the
+  security question linked to `tech/security.md` (Review) | `npm run check:docs`
+  -> W6b's 3 findings only; description 358 characters, body 96 lines (6987ccf,
+  6d74dab)
+- 2026-12-12 | W6 | W6a: `docs/workflow.md` names `repo-memory` (session loop,
+  change loop step 8) and `context-budget` (session loop) | grep of the three
+  workflow files -> `deslop` and `independent-review` in `docs/workflow.md` and
+  `docs/definition-of-done.md`, `plan-a-change`, `repo-memory` and
+  `context-budget` in `docs/workflow.md` (2ad70e1)
+- 2026-12-12 | W6 | W6a: final checks | `npm run verify` -> exit 1, 9 of 10 pass
+  (check:docs: W6b's 3); the five frontmatters parsed by js-yaml and yaml ->
+  same values as check-docs; listing budget 4,981 of 8,000 characters over 13
+  skills; both privacy greps -> no output
 
 ## Decision log
 
@@ -1735,3 +1765,28 @@ reason.
   `docs/start-a-new-project.md` lists all eleven check names, lighthouse
   included | lighthouse runs on every pull request, the only event the ruleset
   gates; it is missing from the first push run, and the step says so
+- 2026-12-12 | W6 | W6a: each new description is one plain YAML line with no
+  `: ` or ` #`; the bodies are wrapped at 80 columns as Prettier formats them |
+  Prettier folds a long description over several lines, which is valid YAML and
+  which check-docs reads, but one plain line is the form simple frontmatter
+  readers also handle; whether Prettier formats the original skills is W6b's
+  choice
+- 2026-12-12 | W6 | W6a: skills name repository files as backticked paths from
+  the root, not relative links | agents work from the root and `AGENTS.md`
+  writes paths the same way; check-docs checks them today and after W6b's
+  skill-relative change
+- 2026-12-12 | W6 | W6a: the review and deslop diff is
+  `git diff --merge-base origin/staging`, and for a release
+  `git diff origin/main...origin/staging` | feature branches start from
+  `staging` (`docs/git-and-ci.md`); the merge-base form includes staged and
+  uncommitted work, since review (change loop step 6) comes before the commit
+  (step 7); untracked files are left out, so the skill says to stage them
+  (checked in a scratch repo)
+- 2026-12-12 | W6 | W6a: the reviewer may read the repository beyond the diff |
+  "the plan and the diff only" (DoD item 10) withholds the author's reasoning,
+  not the code; the security question in `tech/security.md` asks for the data
+  flow of the changed code, which a diff alone does not show
+- 2026-12-12 | W6 | W6a: review severities are blocker, major, minor and nit; an
+  unfixed blocker or major is named in the report for the user's sign-off | DoD
+  item 10 allows fixed or recorded; items 12 and 14 leave a known defect to the
+  user
