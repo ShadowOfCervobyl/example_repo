@@ -39,6 +39,10 @@ come back unseen. The skill `diagnosing-bugs` helps find the cause first.
 - Integration tests reach a module only through `@/modules/<name>`. Every
   protected endpoint has the two-user access test from `tech/security.md`
   (Access control): user B asking for user A's record gets 403 or 404.
+- Vitest has two projects in `vitest.config.ts`, `unit` and `integration`, and
+  each fails when it finds no test. `npm run test` and the coverage run take the
+  unit tests only. Integration tests run in `npm run verify:full` and in CI, so
+  the fast checks need no database or other service.
 - Tests that need a database run against a local or CI database with the
   migrations applied, never against staging or production.
 - The critical journeys are listed in `product/prd.md`. Each smoke spec walks
@@ -63,11 +67,11 @@ come back unseen. The skill `diagnosing-bugs` helps find the cause first.
 
 ## Coverage
 
-`npm run test:coverage` measures lines, branches, functions and statements over
-every file in `src/**` and `scripts/**`, tested or not, and fails when any of
-the four is below 80% (`vitest.config.ts`). Test files, type-only files and the
-generated `src/styles/tokens.ts` are left out. CI runs the same thresholds
-(`docs/git-and-ci.md`, CI).
+`npm run test:coverage` runs the unit tests and measures lines, branches,
+functions and statements over every file in `src/**` and `scripts/**`, tested or
+not, and fails when any of the four is below 80% (`vitest.config.ts`). Test
+files, type-only files and the generated `src/styles/tokens.ts` are left out. CI
+runs the same thresholds (`docs/git-and-ci.md`, CI).
 
 Coverage shows what no test runs. It does not show that the tests check the
 right thing, so it never replaces a test per acceptance criterion.
@@ -93,10 +97,10 @@ Checks back the rule:
 
 | Command                    | Runs                                                 |
 | -------------------------- | ---------------------------------------------------- |
-| `npm run test`             | the Vitest suite once                                |
-| `npm run test:watch`       | the Vitest suite on every save                       |
-| `npm run test:coverage`    | the suite with coverage and its thresholds           |
-| `npm run test:integration` | the tests in `tests/integration/` only               |
+| `npm run test`             | the unit tests once                                  |
+| `npm run test:watch`       | the unit tests on every save                         |
+| `npm run test:coverage`    | the unit tests with coverage and its thresholds      |
+| `npm run test:integration` | the tests in `tests/integration/`                    |
 | `npm run test:e2e`         | every Playwright spec in `tests/e2e/`                |
 | `npm run test:e2e:smoke`   | the specs tagged `@smoke`                            |
 | `npm run verify`           | the fast checks, with coverage and `check:tests`     |

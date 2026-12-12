@@ -20,7 +20,7 @@ table says which one; review catches the rest. Where code goes:
 | Repository scripts      | `scripts/<name>.mjs`, kebab-case                                     | `check-docs.mjs`                     | review               |
 | Skills                  | `.agents/skills/<name>/SKILL.md`; the `name` field equals the folder | `.agents/skills/tdd/SKILL.md`        | `npm run check:docs` |
 | Unit tests              | `<file>.test.ts` or `.tsx`, next to the file                         | `format-date.test.ts`                | Vitest `include`     |
-| Integration tests       | `tests/integration/<name>.integration.test.ts`                       | `order-access.integration.test.ts`   | Vitest `include`     |
+| Integration tests       | `tests/integration/<name>.integration.test.ts` or `.tsx`             | `order-access.integration.test.ts`   | Vitest `include`     |
 | End-to-end specs        | `tests/e2e/<journey>.spec.ts`                                        | `sign-up.spec.ts`                    | Playwright `testDir` |
 
 The doc folders are `docs/`, `product/`, `design/`, `tech/` and `infra/`. A

@@ -5,15 +5,24 @@ export default defineConfig({
   // Compile JSX for tests and coverage; tsconfig keeps it ("preserve") for Next.js.
   oxc: { jsx: { runtime: "automatic" } },
   test: {
-    // Allow empty suites during early project setup; remove once tests exist.
-    passWithNoTests: true,
-
-    // Unit tests sit next to their code: in src/, in scripts/, and at the root for the config
-    // files there. tests/e2e belongs to Playwright.
-    include: [
-      "{src,scripts}/**/*.{test,spec}.?(c|m)[jt]s?(x)",
-      "*.test.?(c|m)[jt]s",
-      "tests/{unit,integration,accessibility}/**/*.{test,spec}.?(c|m)[jt]s?(x)",
+    // Two suites, each failing when it finds no test. Unit tests sit next to their code: in src/,
+    // in scripts/, and at the root for the config files there (`npm run test`). Integration
+    // tests sit in tests/integration (`npm run test:integration`). tests/e2e belongs to Playwright.
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "unit",
+          include: ["{src,scripts}/**/*.{test,spec}.?(c|m)[jt]s?(x)", "*.test.?(c|m)[jt]s"],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: "integration",
+          include: ["tests/integration/**/*.{test,spec}.?(c|m)[jt]s?(x)"],
+        },
+      },
     ],
 
     // Test environment — jsdom for React component tests.
