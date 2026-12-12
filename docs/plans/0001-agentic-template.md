@@ -794,6 +794,64 @@ result.
   `npm run lint` -> clean; `npm run verify` -> 9 of 10 pass, check:docs the same
   5 findings (`tests/e2e/README.md:8,9`; W6b's `diagnosing-bugs` 35 and 64,
   `ponytail` argument-hint); both privacy greps -> no output
+- 2026-12-12 | W5 | W5b: `vitest.config.ts` splits the tests into two projects,
+  `unit` and `integration`, and drops `passWithNoTests`; `test`, `test:watch`
+  and `test:coverage` run `--project unit`, `test:integration` runs
+  `--project integration` | `npm run test:integration` before the test existed
+  -> exit 1, "No test files found"; `npm run test:coverage` -> 24 files, 448
+  tests pass, coverage unchanged
+- 2026-12-12 | W5 | W5b: added
+  `tests/integration/feedback-analytics.integration.test.tsx`: `FeedbackPrompt`
+  from `@/modules/feedback` with `STRINGS.feedback` and a real `createAnalytics`
+  instance | `npm run test:integration` -> 1 file, 2 tests pass; with the
+  consent check removed from `src/lib/analytics/analytics.ts` -> "sends
+  feedback_sent only while the user consents" fails (3 events sent, 1 expected);
+  file restored
+- 2026-12-12 | W5 | W5b: added `@axe-core/playwright` ^4.14.1 (dev; axe-core
+  dedupes from 4.12.0 to 4.14.1); `playwright.config.ts` runs Chromium only,
+  uses `CHROME_PATH` when set, sets `forbidOnly` and 2 retries under `CI` and
+  none locally, and starts `npm run build && npm run start -- --port 3100`;
+  added `tests/e2e/home.spec.ts` (3 tests tagged `@smoke`) and
+  `tests/e2e/axe.ts` | `npm run test:e2e:smoke` -> 3 passed, 21.6 s with the
+  build, the thanks text shown after "Give a thumbs up";
+  `npm audit --package-lock-only` before and after -> the same 22 packages (2
+  critical, 10 high, 10 moderate), no new advisory
+- 2026-12-12 | W5 | W5b: the axe gate bites | intro text in `page.tsx` set to
+  `text-background-muted` -> 2 of 3 tests fail on `color-contrast`, naming the
+  element; the header icon wrapped in an empty link -> all 3 fail, the two axe
+  checks on `link-name` and the skip-link test on focus order; both reverted,
+  nothing committed
+- 2026-12-12 | W5 | W5b: without `CHROME_PATH` Playwright takes its own browser
+  | `env -u CHROME_PATH npx playwright test --grep "skip link"` -> fails,
+  "Executable doesn't exist" for `chromium_headless_shell-1223`, which this
+  sandbox lacks; with `CHROME_PATH` -> passes
+- 2026-12-12 | W5 | W5b: `FULL_CHECKS` in `scripts/verify.mjs` runs `test:e2e`
+  without `--pass-with-no-tests`; its test now asserts no arguments |
+  `npx vitest run scripts/verify.test.mjs` -> the new assertion fails (received
+  `["--pass-with-no-tests"]`), then 15 pass
+- 2026-12-12 | W5 | W5b: deleted `tests/README.md` and the README stubs in
+  `tests/accessibility`, `tests/e2e`, `tests/integration` and `tests/unit`;
+  `docs/testing.md`, `docs/naming.md` and `design/accessibility.md` describe the
+  layout, the two Vitest projects and the axe helper | `npm run check:docs` -> 3
+  findings, none W5b's (`tests/e2e/README.md:8,9` gone)
+- 2026-12-12 | W5 | W5b: `.lighthouserc.json` asserts the four lab budgets as
+  errors; `AGENTS.md` (Commands), `tech/performance.md`, the evidence of DoD
+  item 8 and phase 3 of `docs/development-plan.md` no longer say `verify:full`
+  runs Lighthouse; `docs/git-and-ci.md` (CI) lists the Lighthouse job |
+  `git grep -n -i lighthouse -- ':!docs/plans/*' ':!docs/research/*'` -> every
+  line true; `AGENTS.md` 145 lines, 7,445 bytes; `npm pack lighthouse@13`
+  outside the repo, read and not installed -> 13.8.0 still has the
+  `resource-summary` audit
+- 2026-12-12 | W5 | W5b: removed the `test:a11y` and `ci:commit` scripts;
+  `test:e2e:ui` gets a row in `docs/testing.md` (Commands) | `git grep` -> no
+  caller of either outside `.github/workflows/ci.yml:270`, which still runs
+  `npm run test:a11y` (W5c)
+- 2026-12-12 | W5 | W5b: final checks | `npm run verify` -> 18.6 s, exit 1: 9 of
+  10 pass, check:docs has W6b's 3 findings only (`diagnosing-bugs` 35 and 64,
+  `ponytail` `argument-hint`); coverage 98.75% statements, 95.12% branches,
+  98.56% functions, 98.95% lines; `npm run verify:full` -> 51.9 s, exit 1: 12 of
+  13 pass (test:integration 1.3 s, test:e2e 17.8 s, build 13.5 s), the same 3
+  findings; no server left on port 3100; both privacy greps -> no output
 
 ## Decision log
 
@@ -1497,3 +1555,51 @@ reason.
   entry point per module; a nested barrel recreates inside the module the
   problem R12 removes; the rule's message, `tech/architecture.md` and
   `docs/coding-standards.md` already say so
+- 2026-12-12 | W5 | W5b: `npm run verify:full` runs without Lighthouse; the
+  budgets are enforced by the Lighthouse CI job on pull requests. This departs
+  from plan line 188 (section 4: "`npm run verify:full` adds integration, e2e
+  with axe, build and Lighthouse") and from W4's "errors in `.lighthouserc.json`
+  inside `verify:full`" | no Lighthouse dependency is approved and the owner has
+  not answered; before a pull request the budgets can only be checked by hand,
+  in Chrome DevTools
+- 2026-12-12 | W5 | W5b: Vitest has two projects: `unit` (tests in `src/` and
+  `scripts/`, and root `*.test.*` files) and `integration`
+  (`tests/integration/`); `npm run test`, the coverage run, and so
+  `npm run verify` and pre-push, leave integration tests out; `verify:full` and
+  CI run them. Supersedes W1's single `include` | the fast checks then need no
+  database or other service once a project's integration tests do; W2's coverage
+  settings are unchanged
+- 2026-12-12 | W5 | W5b: Playwright's web server runs
+  `npm run build && npm run start -- --port 3100` with
+  `reuseExistingServer: false` and a 180 s timeout, so `verify:full` builds
+  twice | a run never tests stale code, and port 3100 keeps a dev server on 3000
+  out of it; the second build costs about 14 s of the 52 s
+- 2026-12-12 | W5 | W5b: CI keeps 2 retries and one worker;
+  `PLAYWRIGHT_BASE_URL` is dropped | the brief asks only for no retries locally;
+  with a fixed port nothing needs the variable
+- 2026-12-12 | W5 | W5b: one smoke spec for the one journey there is, the demo
+  home page (`tests/e2e/home.spec.ts`): main content and icon, the skip link as
+  the first Tab stop, and the thanks after "Give a thumbs up"; after each step
+  that changes the page, `expectNoAxeViolations` (`tests/e2e/axe.ts`) runs axe
+  and reports rule id, help and element HTML; the spec takes its copy from
+  `@/content/strings` | `product/prd.md` names no critical journey yet
+  (`TODO(phase-0)`); a copy edit then breaks no spec
+- 2026-12-12 | W5 | W5b: the integration test is a `.tsx` file; `docs/naming.md`
+  allows `.integration.test.ts` or `.tsx` | it renders a component
+- 2026-12-12 | W5 | W5b: `tests/README.md` deleted, not rewritten | it described
+  sharding, a real database, `test:a11y` and msw; `docs/testing.md` holds the
+  topic; no other doc outside `.github/workflows/` said integration tests need
+  `TEST_DATABASE_URL`
+- 2026-12-12 | W5 | W5b: `.lighthouserc.json` keeps only the four budget
+  assertions (LCP 2500 ms, CLS 0.1, TBT 200 ms, `resource-summary:script:size`
+  153600 bytes) and drops the score and FCP assertions and
+  `startServerReadyPattern: "ready on"` | `tech/performance.md` sets these
+  budgets and no others; Next 15 prints "Ready in", which the LHCI default
+  pattern (`listen|ready`, any case) matches and "ready on" does not
+- 2026-12-12 | W5 | W5b: removed `ci:commit`; supersedes W2's "`ci:commit`
+  stays: it is the pre-commit tier" | the pre-commit hook runs lint-staged and
+  typecheck itself, and no hook, doc or workflow calls the script
+- 2026-12-12 | W5 | W5b: `docs/git-and-ci.md` (CI) lists the Lighthouse job like
+  every other job | `tech/performance.md` points there for it; `ci.yml` runs it
+  on pull requests only, which the doc's "a skipped job counts as failed" does
+  not allow, so W5c settles the trigger
