@@ -88,3 +88,11 @@ Copilot and Cursor read skills from both `.agents/skills` and `.claude/skills`
 (`docs/research/agentic-repo-practices.md`, Skills and always-loaded rules), so
 through the link they may list each skill twice. No source says whether they
 de-duplicate, and that has not been checked; confirm it before you rely on it.
+
+### Progressive guidance
+
+The diagnosis, TDD, design system, accessibility, codebase design and analytics
+procedures have short entry files for routine questions. The prior instructions
+remain in each skill's guide.md with their existing provenance and license
+terms. Read the full guide for implementation, review and detailed advice. The
+GAM reader is optional. See `docs/agent-tools.md`.

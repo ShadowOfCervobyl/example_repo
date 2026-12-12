@@ -115,6 +115,7 @@ export function snapshot() {
       "docs/*.md",
       ".agents/skills",
       "scripts/repo-skills.mjs",
+      "scripts/gam.py",
       "src/modules/*/index.ts",
       "src/components/*.tsx",
       "platforms",
@@ -146,6 +147,19 @@ export function stale(before, after) {
     .sort();
 }
 
+export function packet(args) {
+  const task = resolveSkills(args).slice(core.length);
+  const blocks = [contract(), "Task skills: " + task.map((s) => s.name).join(", ")];
+  if (args.includes("--load") || args.includes("--brief")) {
+    for (const skill of task) {
+      const guide = skill.path.replace("SKILL.md", "guide.md");
+      blocks.push(skill.path + "\n" + body(skill.name).replaceAll("(guide.md)", "(" + guide + ")"));
+      if (args.includes("--load") && existsSync(guide)) blocks.push(read(guide));
+    }
+  }
+  return blocks.join("\n\n") + "\n";
+}
+
 function main(args) {
   if (args[0] === "--sync") {
     writeFileSync(lock, JSON.stringify(snapshot(), null, 2) + "\n");
@@ -160,8 +174,8 @@ function main(args) {
     process.exitCode = 1;
   }
   if (args[0] === "--check") return;
-  const skills = resolveSkills(args);
   if (args.includes("--evidence")) {
+    const skills = resolveSkills(args);
     process.stdout.write(
       JSON.stringify(
         skills.map((skill) => ({ ...skill, evidence: "" })),
@@ -171,13 +185,8 @@ function main(args) {
     );
     return;
   }
-  const task = skills.slice(core.length);
-  process.stdout.write(
-    contract() + "\n\nTask skills: " + task.map((s) => s.name).join(", ") + "\n",
-  );
-  if (args.includes("--load"))
-    for (const skill of task)
-      process.stdout.write("\n" + skill.path + "\n" + read(skill.path) + "\n");
+  if (process.exitCode && args.includes("--brief")) return;
+  process.stdout.write(packet(args));
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
   main(process.argv.slice(2));

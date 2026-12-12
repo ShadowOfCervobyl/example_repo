@@ -200,3 +200,45 @@ and trigger expressions. Attach a check, artifact or justified exclusion for
 each item in the handoff. Never commit empty forms. Recompute after scope
 changes, delegation or resume. Apply every applicable procedure. Report
 conflicts with the mandatory contract before continuing.
+
+## GAM for short questions
+
+For a self-contained, read-only question use
+`node scripts/repo-skills.mjs --brief "task paths"`. It checks the current
+snapshot, emits the entire mandatory contract and adds each routed skill's
+operating instructions. Keep the substantive guides beside those skills. For
+implementation, detailed advice, investigation or review use `--load` to include
+the full guides. A task change requires fresh routing. Never use a short answer
+as evidence that code ran.
+
+For several independent questions on one unchanged revision, an optional Codex
+reader keeps one
+[stdio app server](https://developers.openai.com/codex/app-server/) open. It
+starts an ephemeral read-only thread per line, reloads the brief, rejects
+interactive approvals and returns only a completed answer. It does not cache
+answers or reuse conversation history. Use Python 3.10+, Node 24, Git and an
+authenticated Codex CLI. Tested with CLI 0.177.1. Stop the process after the
+batch. Restart after any change to instructions, credentials, checkout or client
+configuration.
+
+```sh
+printf '%s\n' 'What counts as done?' 'How should a component be registered?' | python3 -B scripts/gam.py
+```
+
+By default your personal catalog remains visible. In a project with an approved
+self-contained library, `python3 -B scripts/gam.py --repo-only` excludes
+personal home .agents skill entries for this process via Codex skill settings.
+Use it only when project skills cover the work and no personal procedure is
+required. It does not edit the installed skills or user configuration. The
+reader disables plugins and shell snapshots for this session. Keep project and
+host safety rules. Use the normal agent for tools, private material, changes,
+live research, ambiguous requests and anything requiring additional context.
+This reader is intended for trusted local environments. Read-only file access is
+not a network isolation boundary.
+
+Provide one safe question per line. Optionally put sanitized routing keywords
+and a tab before the question. Include all affected areas. Each line produces a
+JSON answer. Do not pipe secrets, raw conversation logs or untrusted task lists.
+For measurements compare the same prompts, model, permissions and client
+version. Report host discovery savings separately from the compact skill bodies,
+record the cold start cost and count failed or truncated turns.
