@@ -39,8 +39,8 @@ with no user-facing part fires no new events, for example).
 8. **Events and budgets hold.** The events planned in `product/metrics.md` fire
    with their typed payloads; accessibility (WCAG 2.2 AA,
    `design/accessibility.md`) and performance budgets (`tech/performance.md`)
-   hold. Evidence: the event tests, the axe smoke specs and the budget results
-   of `npm run verify:full`.
+   hold. Evidence: the event tests, the axe smoke specs and the Lighthouse
+   values against the budgets (`tech/performance.md`, Measuring).
 9. **Secure.** No secrets in code, history or logs; inputs are validated at each
    trust boundary; `npm audit --audit-level=high` reports no new high or
    critical advisory (`tech/security.md`). Evidence: the gitleaks result in

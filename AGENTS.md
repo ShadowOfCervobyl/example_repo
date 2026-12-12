@@ -72,7 +72,7 @@ Each phase starts after the previous gate; details: `docs/development-plan.md`.
 npm ci                 # install; also sets up the git hooks
 npm run dev            # dev server on http://localhost:3000
 npm run verify         # fast checks, one line each; must pass
-npm run verify:full    # verify, then integration, e2e with axe, build, Lighthouse
+npm run verify:full    # verify, then integration, e2e with axe, build
 npm run tokens:build   # after editing design/tokens/
 npm run check:docs -- --gate=product   # phase 0 gate
 ```

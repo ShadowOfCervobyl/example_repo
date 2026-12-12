@@ -115,8 +115,9 @@ Gate: each slice meets the DoD.
 Check the release as a whole: every slice since the last release, together.
 
 - `npm run verify:full` exits 0: the fast checks, integration tests, the e2e
-  specs with axe, the production build and the performance budgets in
-  `tech/performance.md`.
+  specs with axe and the production build.
+- The lab budgets in `tech/performance.md` hold on the production build,
+  measured as its Measuring section says.
 - Real path: run the production build (`npm run build`, then `npm run start`)
   and walk every critical journey in `product/prd.md` as a user would, on each
   surface the release covers. Record how it ran, the steps and what you saw.
