@@ -8,6 +8,8 @@ class AdvisoryTests(unittest.TestCase):
         record = {"version":"1","resolved":"https://registry.npmjs.org/demo"}
         lock = {"packages":{"":{}, "node_modules/demo":record}}
         self.assertEqual(advisories.packages(lock),[("demo","1")])
+        lock["packages"]["node_modules/demo/node_modules/child"] = {"inBundle":True,"version":"2"}
+        self.assertIn(("child","2"),advisories.packages(lock))
         record["deprecated"] = "retired"
         with self.assertRaises(ValueError):
             advisories.packages(lock)

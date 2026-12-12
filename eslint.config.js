@@ -136,7 +136,6 @@ export default tseslint.config(
     },
     rules: {
       // React
-      ...nextPlugin.configs.recommended.rules,
       "react-hooks/rules-of-hooks": "error",
       "react-hooks/exhaustive-deps": "error",
 
@@ -164,6 +163,12 @@ export default tseslint.config(
         version: "detect",
       },
     },
+  },
+
+  // Next's document conventions apply to web UI. Email renders standalone HTML.
+  {
+    files: ["src/{app,components,modules}/**/*.{tsx,jsx}"],
+    rules: nextPlugin.configs.recommended.rules,
   },
 
   // Import boundaries, dynamic imports, barrel files and inline style lengths (see above).

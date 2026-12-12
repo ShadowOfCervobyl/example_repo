@@ -27,7 +27,11 @@ def packages(lock):
             continue
         if entry.get("deprecated"):
             raise ValueError(f"Deprecated lock entry at {path}")
-        if not entry.get("resolved", "").startswith("https://registry.npmjs.org/"):
+        source = entry.get("resolved", "")
+        if entry.get("inBundle") and not source:
+            parent = path.rsplit("/node_modules/", 1)[0]
+            source = lock["packages"][parent].get("resolved", "")
+        if not source.startswith("https://registry.npmjs.org/"):
             raise ValueError(f"Configure a private advisory source for {path}")
         name = entry.get("name", path.split("node_modules/")[-1])
         entries.add((name, entry["version"]))
