@@ -28,9 +28,11 @@ pointer like the three in this repository: a few lines that send it to
   `CLAUDE.md` imports `@AGENTS.md` and adds a few notes that apply to Claude
   Code alone.
 - It reads project skills from `.claude/skills`, and its docs never mention
-  `.agents/skills`. Issue 31005 (2026-03-05), a request to make it read that
-  folder, was still open. So `.claude/skills` is a symlink to `.agents/skills`,
-  and `npm run check:docs` fails if the link does not resolve.
+  `.agents/skills`.
+  [Issue 31005](https://github.com/anthropics/claude-code/issues/31005)
+  (2026-03-05), a request to make it read that folder, was still open. So
+  `.claude/skills` is a symlink to `.agents/skills`, and `npm run check:docs`
+  fails if the link does not resolve.
 - On Windows, git creates the symlink only when `core.symlinks` is set before
   checkout. Without it, git writes a small text file in its place and Claude
   Code finds no skills.
