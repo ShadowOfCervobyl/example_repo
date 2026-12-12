@@ -92,9 +92,10 @@ A component is a function too: split a long one into smaller components.
 
 - Colour, space, type, radius, shadow and motion come only from tokens, used as
   Tailwind classes or CSS variables (`design/design-system.md`, Using tokens).
-  Check: `npm run check:ui` reports raw colours, px lengths and font stacks in
-  `src/`; ESLint reports a number for a length in an inline JSX `style`, which
-  React turns into px.
+  Check: `npm run check:ui` reports raw colours (hex, colour functions, named
+  colours), lengths in px, pt, pc, cm, mm, in or Q, and font stacks in the
+  JavaScript, TypeScript and CSS files in `src/`; ESLint reports a number for a
+  length in an inline JSX `style`, which React turns into px.
 - `src/styles/tokens.css` and `src/styles/tokens.ts` are generated. Edit
   `design/tokens/`, then run `npm run tokens:build`. Check:
   `npm run tokens:check` reports any difference.

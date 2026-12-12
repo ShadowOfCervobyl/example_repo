@@ -31,9 +31,10 @@ an AI generator or none. What good UX looks like:
 5. **Build.** Write the test first, then the screen from existing components and
    tokens. Generated code is a draft: it meets the same contract
    ([components.md](components.md#contract)) and review as code written by hand.
-6. **Align.** `npm run check:ui` rejects raw colours, px lengths and font
-   stacks; `npm run lint` checks the accessibility rules it can. Fix a finding
-   with a token, or add the token first.
+6. **Align.** `npm run check:ui` rejects raw colours (named ones too), font
+   stacks and lengths in absolute units such as px; `npm run lint` checks the
+   accessibility rules it can. Fix a finding with a token, or add the token
+   first.
 7. **Check access.** Run the journey's axe smoke spec and the checks by hand in
    [accessibility.md](accessibility.md#how-it-is-checked).
 8. **Review in the running app.** Open every state at 320 px and at desktop

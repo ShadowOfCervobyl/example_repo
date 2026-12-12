@@ -99,13 +99,25 @@ describe("comments", () => {
 });
 
 describe("file types", () => {
-  it("scans only .ts, .tsx and .css files", async () => {
+  it("scans JavaScript, TypeScript and CSS files, not Markdown", async () => {
     const raw = md('export const raw = "#fff";');
     const files = {
+      "src/lib/raw.cjs": raw,
       "src/lib/raw.js": raw,
+      "src/lib/raw.jsx": raw,
+      "src/lib/raw.mjs": raw,
+      "src/lib/raw.mts": raw,
       "src/README.md": md("Use #fff and 12px."),
       "src/lib/raw.ts": raw,
     };
-    expect(await check(files)).toMatchObject([{ file: "src/lib/raw.ts" }]);
+    const findings = await check(files);
+    expect(findings.map((finding) => finding.file)).toEqual([
+      "src/lib/raw.cjs",
+      "src/lib/raw.js",
+      "src/lib/raw.jsx",
+      "src/lib/raw.mjs",
+      "src/lib/raw.mts",
+      "src/lib/raw.ts",
+    ]);
   });
 });

@@ -129,6 +129,96 @@ describe("rule raw-color", () => {
     expect(findings).toMatchObject([{ rule: "raw-color" }]);
     expect(findings[0].fix).toContain("design/tokens");
   });
+
+  it.each([
+    "color: white;",
+    "background: navy;",
+    "background-color: Red;",
+    "border: thin solid black;",
+    "border-top-color: red;",
+    "outline: medium solid tomato;",
+    "outline-color: red;",
+    "fill: red;",
+    "stroke: blue;",
+    "caret-color: red;",
+    "accent-color: rebeccapurple;",
+    "text-decoration-color: red;",
+  ])("flags a named colour in the CSS declaration %s", async (declaration) => {
+    const findings = await check({ "src/styles/links.css": cssRule(declaration) });
+    expect(findings).toMatchObject([{ rule: "raw-color", file: "src/styles/links.css", line: 2 }]);
+  });
+
+  it.each([
+    'color: "white"',
+    'backgroundColor: "red"',
+    'borderColor: "black"',
+    'outlineColor: "red"',
+    'fill: "red"',
+    'stroke: "blue"',
+    'caretColor: "red"',
+    'accentColor: "red"',
+    'textDecorationColor: "red"',
+    'background: "navy"',
+    'border: "solid gray"',
+  ])("flags a named colour in the style key %s", async (entry) => {
+    const findings = await check({
+      "src/components/badge.tsx": component(`<span style={{ ${entry} }}>New</span>`),
+    });
+    expect(findings).toMatchObject([
+      { rule: "raw-color", file: "src/components/badge.tsx", line: 2 },
+    ]);
+  });
+
+  it.each(["text-[red]", "bg-[White]/50", "border-[color:navy]"])(
+    "flags a named colour in the Tailwind arbitrary value %s",
+    async (className) => {
+      const findings = await check({
+        "src/components/badge.tsx": component(`<span className="${className}">New</span>`),
+      });
+      expect(findings).toMatchObject([{ rule: "raw-color", line: 2 }]);
+    },
+  );
+
+  it("quotes the named colour it found", async () => {
+    const [finding] = await check({ "src/styles/links.css": cssRule("color: white;") });
+    expect(finding.message).toContain("`white`");
+  });
+
+  it.each([
+    "color: transparent;",
+    "color: currentColor;",
+    "color: inherit;",
+    "color: initial;",
+    "color: unset;",
+    "color: revert;",
+    "color: revert-layer;",
+    "background: url(/images/red.png) no-repeat;",
+    "border-color: var(--color-red-500);",
+  ])("accepts %s", async (declaration) => {
+    expect(await check({ "src/styles/links.css": cssRule(declaration) })).toEqual([]);
+  });
+
+  it("accepts a TypeScript union type of colour names, which is a type, not a value", async () => {
+    const findings = await check({
+      "src/components/badge.tsx": md("interface BadgeProps {", '  color: "red" | "blue";', "}"),
+    });
+    expect(findings).toEqual([]);
+  });
+
+  it("still flags a colour name after a logical or", async () => {
+    const findings = await check({
+      "src/components/badge.tsx": component('<span style={{ color: tone || "red" }}>New</span>'),
+    });
+    expect(findings).toMatchObject([{ rule: "raw-color", line: 2 }]);
+  });
+
+  it("accepts colour words outside colour properties and Tailwind arbitrary values", async () => {
+    const findings = await check({
+      "src/lib/labels.ts": md('export const labels = { tag: "red", fill: "currentColor" };'),
+      "src/components/badge.tsx": component('<span className="text-brand-default">Gold</span>'),
+    });
+    expect(findings).toEqual([]);
+  });
 });
 
 describe("rule raw-px", () => {
@@ -151,6 +241,24 @@ describe("rule raw-px", () => {
   it("ignores Tailwind classes that merely contain px", async () => {
     const findings = await check({
       "src/components/badge.tsx": component('<span className="px-4 py-2">New</span>'),
+    });
+    expect(findings).toEqual([]);
+  });
+
+  it.each(["12pt", "1pc", "2cm", "10mm", "1in", "4Q"])(
+    "flags the absolute length %s, and says so",
+    async (value) => {
+      const findings = await check({ "src/styles/links.css": cssRule(`margin: ${value};`) });
+      expect(findings).toMatchObject([{ rule: "raw-px", file: "src/styles/links.css", line: 2 }]);
+      expect(findings[0].message).toContain(`absolute length \`${value}\``);
+      expect(findings[0].fix).toContain("spacing or size token");
+    },
+  );
+
+  it("ignores relative units and words that end like a unit", async () => {
+    const findings = await check({
+      "src/styles/links.css": cssRule("margin: 1em 2rem 50% 10vw;"),
+      "src/lib/copy.ts": md('export const copy = ["Log in", "admin", "Q4", "2 in 1", "pin1in"];'),
     });
     expect(findings).toEqual([]);
   });
@@ -183,6 +291,33 @@ describe("rule raw-font", () => {
       ),
     });
     expect(findings).toEqual([]);
+  });
+
+  it.each([
+    'fontFamily: ["Inter", "sans-serif"].join(",")',
+    "fontFamily: [tokens.font.sans, 'serif']",
+  ])("flags a fontFamily array: %s", async (entry) => {
+    const findings = await check({ "src/lib/style.ts": md(`export const style = { ${entry} };`) });
+    expect(findings).toMatchObject([{ rule: "raw-font", file: "src/lib/style.ts", line: 1 }]);
+  });
+
+  it("flags a --font-<name> property that holds a font stack", async () => {
+    const findings = await check({
+      "src/styles/theme.css": md("@theme {", "  --font-body: Inter, Helvetica, sans-serif;", "}"),
+    });
+    expect(findings).toMatchObject([{ rule: "raw-font", file: "src/styles/theme.css", line: 2 }]);
+  });
+
+  it("accepts --font-<name> from a variable or a CSS-wide keyword, the resets and weights", async () => {
+    const css = md(
+      "@theme {",
+      "  --font-*: initial;",
+      "  --font-weight-*: initial;",
+      "  --font-display: var(--font-inter);",
+      "  --font-body: inherit;",
+      "}",
+    );
+    expect(await check({ "src/styles/theme.css": css })).toEqual([]);
   });
 });
 

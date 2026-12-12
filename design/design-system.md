@@ -54,10 +54,13 @@ through Tailwind, a set of classes. Full mapping:
 - Spacing: `component-*` inside a component, `layout-*` between page sections,
   the numbered steps for anything else (icon sizes, alignment).
 - No arbitrary values for design values (`bg-[#3b82f6]`, `p-[13px]`, a colour in
-  an inline `style`). `npm run check:ui` rejects raw colours, px lengths and
-  font stacks in `src/`; its finding says which token to use. If none fits, add
-  one. ESLint rejects a number for a length in an inline `style`, such as
-  `style={{ padding: 16 }}`, because React turns it into px.
+  an inline `style`). `npm run check:ui` rejects raw colours (hex, colour
+  functions and named colours such as `red`; `transparent` and `currentColor`
+  are fine), lengths in px, pt, pc, cm, mm, in or Q, and font stacks in the
+  JavaScript, TypeScript and CSS files in `src/`; its finding says which token
+  to use. If none fits, add one. ESLint rejects a number for a length in an
+  inline `style`, such as `style={{ padding: 16 }}`, because React turns it into
+  px.
 
 ## Colour roles
 

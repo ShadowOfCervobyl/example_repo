@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// Checks UI code. In src/**/*.{ts,tsx,css}: no raw colours, px lengths or font stacks (use tokens).
-// In src/content/strings.ts: no banned phrase from product/voice-and-tone.md.
+// Checks UI code. In the JavaScript, TypeScript and CSS files under src/: no raw colours (hex,
+// colour functions, named colours), absolute lengths (px, pt, pc, cm, mm, in, Q) or font stacks;
+// use tokens. In src/content/strings.ts: no banned phrase from product/voice-and-tone.md.
 import { join } from "node:path";
 import { checkName, report, runIfEntry, sortFindings, usageError } from "./lib/cli.mjs";
 import { readTextOrUndefined, walkFiles } from "./lib/files.mjs";
@@ -10,9 +11,11 @@ const NAME = checkName(import.meta.url);
 const USAGE = "node scripts/check-ui.mjs";
 const VOICE_FILE = "product/voice-and-tone.md";
 const STRINGS_FILE = "src/content/strings.ts";
-const SCANNED = /\.(?:tsx?|css)$/;
+const SCANNED = /\.(?:[cm]?[jt]sx?|css)$/;
 const EXEMPT = /^src\/styles\/tokens\.(?:css|ts)$|\.(?:test|spec)\.[^/]+$/;
 const NEW_TOKEN = "If no token fits, add one in design/tokens/ and run `npm run tokens:build`.";
+
+const COLOR_FIX = `Use a color token: a Tailwind color class, or \`var(--color-…)\` in CSS. ${NEW_TOKEN}`;
 
 const VALUE_RULES = [
   {
@@ -20,19 +23,69 @@ const VALUE_RULES = [
     pattern:
       /(?<![&\w])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])|(?<![\w.$-])(?:rgba?|hsla?|oklch|oklab|lab|lch|color)\([^)]*\)?/g,
     describe: (value) => `raw color \`${value}\`.`,
-    fix: `Use a color token: a Tailwind color class, or \`var(--color-…)\` in CSS. ${NEW_TOKEN}`,
+    fix: COLOR_FIX,
   },
   {
     rule: "raw-px",
-    pattern: /(?<![\w.])(?:\d+(?:\.\d+)?|\.\d+)px(?!\w)/g,
-    describe: (value) => `raw pixel length \`${value}\`.`,
-    fix: `Use a spacing or size token: a Tailwind scale class such as \`p-4\`, or \`var(--spacing-…)\` in CSS. ${NEW_TOKEN}`,
+    pattern: /(?<![\w.])(?:\d+(?:\.\d+)?|\.\d+)(?:px|pt|pc|cm|mm|in|Q)(?!\w)/g,
+    describe: (value) => `raw absolute length \`${value}\`.`,
+    fix: `Use a spacing or size token instead of px, pt, pc, cm, mm, in or Q: a Tailwind scale class such as \`p-4\`, or \`var(--spacing-…)\` in CSS. ${NEW_TOKEN}`,
   },
 ];
+
+// The CSS named colors. `transparent`, `currentColor` and the CSS-wide keywords are not among them.
+const NAMED_COLORS = `aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond
+blue blueviolet brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson
+cyan darkblue darkcyan darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta
+darkolivegreen darkorange darkorchid darkred darksalmon darkseagreen darkslateblue darkslategray
+darkslategrey darkturquoise darkviolet deeppink deepskyblue dimgray dimgrey dodgerblue firebrick
+floralwhite forestgreen fuchsia gainsboro ghostwhite gold goldenrod gray green greenyellow grey
+honeydew hotpink indianred indigo ivory khaki lavender lavenderblush lawngreen lemonchiffon
+lightblue lightcoral lightcyan lightgoldenrodyellow lightgray lightgreen lightgrey lightpink
+lightsalmon lightseagreen lightskyblue lightslategray lightslategrey lightsteelblue lightyellow lime
+limegreen linen magenta maroon mediumaquamarine mediumblue mediumorchid mediumpurple mediumseagreen
+mediumslateblue mediumspringgreen mediumturquoise mediumvioletred midnightblue mintcream mistyrose
+moccasin navajowhite navy oldlace olive olivedrab orange orangered orchid palegoldenrod palegreen
+paleturquoise palevioletred papayawhip peachpuff peru pink plum powderblue purple rebeccapurple red
+rosybrown royalblue saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue slateblue
+slategray slategrey snow springgreen steelblue tan teal thistle tomato turquoise violet wheat white
+whitesmoke yellow yellowgreen`.split(/\s+/);
+const NAMES = NAMED_COLORS.join("|");
+const NAMED_COLOR = new RegExp(String.raw`(?<![\w$.#/-])(?:${NAMES})(?![\w./-])`, "gi");
+// A Tailwind arbitrary value such as `text-[red]` or `bg-[white]/50`.
+const ARBITRARY_NAMED_COLOR = new RegExp(String.raw`(?<=-\[)(?:${NAMES})(?=\])`, "gi");
+// Properties that take a color: CSS names, style-object keys and quoted keys.
+const COLOR_PROPERTIES = [
+  String.raw`-?(?:[a-z]+-)*color`, // color, background-color, border-top-color, caret-color, …
+  String.raw`--(?:[\w-]+-)?color(?:-[\w-]+)?`, // custom properties such as --color-brand
+  String.raw`[A-Za-z]\w*Color`, // backgroundColor, borderTopColor, accentColor, …
+  "background(?:-image|Image)?",
+  "border(?:-(?:top|right|bottom|left|block|inline)(?:-(?:start|end))?|(?:Top|Right|Bottom|Left|Block|Inline)(?:Start|End)?)?",
+  "outline",
+  "fill",
+  "stroke",
+  "text-decoration|textDecoration",
+  "column-rule|columnRule",
+  "(?:box|text)-shadow|(?:box|text)Shadow",
+].join("|");
+// A declaration's value: up to `;`, `,`, `}` or `]`, keeping strings and parentheses whole.
+const PROPERTY_VALUE = String.raw`(?:"[^"]*"?|'[^']*'?|\x60[^\x60]*\x60?|\((?:[^()]|\([^()]*\))*\)?|[^;,{}\]"'\x60()])*`;
+const COLOR_DECLARATION = new RegExp(
+  String.raw`(?<![\w$.#-])(?:${COLOR_PROPERTIES})["'\x60]?\s*:\s*(${PROPERTY_VALUE})`,
+  "gd",
+);
+const CSS_URL = /url\([^)]*\)?/gi;
+// A TypeScript union such as `"red" | "blue"` is a type, not a value; color values have no `|`.
+const STRING_LITERAL = /"[^"]*"?|'[^']*'?|`[^`]*`?/g;
+const UNION_TYPE = /(?<!\|)\|(?!\|)/;
+const NAMED_COLOR_FIX = `${COLOR_FIX} \`transparent\` and \`currentColor\` are fine.`;
 
 const FONT_DECLARATIONS = [
   /\bfont-family\s*:\s*([^;}]*)/g,
   /\bfontFamily\s*:\s*["'`]([^"'`]*)["'`]?/g,
+  /\bfontFamily\s*:\s*(\[[^\]]*\]?)/g,
+  // A font family property such as `--font-body`; weights, sizes and styles are not families.
+  /(?<![\w-])--font-(?!(?:weight|size|style)\b|family\s*:)[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*\s*:\s*([^;}]*)/g,
 ];
 const FONT_KEYWORD = /^(?:var\(|inherit\b|initial\b|unset\b|revert\b)/;
 const FONT_FIX = `Use a font token: \`var(--font-…)\` in CSS or a \`font-…\` Tailwind class. ${NEW_TOKEN}`;
@@ -55,6 +108,26 @@ function fontFindings(at, line) {
   return findings;
 }
 
+/** Named colors in the value of a color property or in a Tailwind arbitrary value, by column. */
+function namedColorFindings(at, line) {
+  const found = new Map();
+  for (const declaration of line.matchAll(COLOR_DECLARATION)) {
+    if (UNION_TYPE.test(declaration[1].replace(STRING_LITERAL, ""))) continue;
+    const [start] = declaration.indices[1];
+    const value = declaration[1].replace(CSS_URL, (url) => " ".repeat(url.length));
+    for (const named of value.matchAll(NAMED_COLOR)) found.set(start + named.index, named[0]);
+  }
+  for (const named of line.matchAll(ARBITRARY_NAMED_COLOR)) found.set(named.index, named[0]);
+  return [...found]
+    .sort(([a], [b]) => a - b)
+    .map(([, value]) => ({
+      ...at,
+      rule: "raw-color",
+      message: `named color \`${value}\`.`,
+      fix: NAMED_COLOR_FIX,
+    }));
+}
+
 function lineFindings(file, line, number) {
   const at = { file, line: number };
   const findings = [];
@@ -63,7 +136,7 @@ function lineFindings(file, line, number) {
       findings.push({ ...at, rule, message: describe(value), fix });
     }
   }
-  return [...findings, ...fontFindings(at, line)];
+  return [...findings, ...namedColorFindings(at, line), ...fontFindings(at, line)];
 }
 
 function fileFindings(root, file) {
