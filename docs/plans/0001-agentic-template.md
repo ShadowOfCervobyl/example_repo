@@ -958,6 +958,43 @@ result.
   `verify: ok (10 checks)`, exit 0; `npm run check:docs` -> `check-docs: ok`;
   unit tests -> 452 passed in 24 files; listing budget 4,508 of 8,000 characters
   over 13 skills, every description at most 400; both privacy greps -> no output
+- 2026-12-12 | W6 | W6b2: original skill `product-definition` (7d9afb6): the
+  `product/` templates in the order `product/README.md` gives, numbered
+  questions with a recommended answer each, the product gate, the sign-off
+  marker last; description 397 characters, body 100 lines | `npm run check:docs`
+  -> `check-docs: ok`
+- 2026-12-12 | W6 | W6b2: original skill `design-system` (92e05ce): the token
+  pipeline, a colour added end to end, icons, copy, components, and the fix for
+  each failing check; description 365 characters, body 125 lines | in a scratch
+  copy the example colour builds to `--color-accent-default` and a raw hex
+  semantic colour fails `token-value`; `npm run check:docs` -> ok
+- 2026-12-12 | W6 | W6b2: original skill `accessibility` (f07fcd0): WCAG 2.2 AA
+  while building, a smoke spec with axe per critical journey, the checks axe
+  cannot do; description 379 characters, body 101 lines | `npm run check:docs`
+  -> ok
+- 2026-12-12 | W6 | W6b2: original skill `analytics-tracking` (1edd9fd): add,
+  rename or remove an event, from its metric to the code that sends it, tested
+  with and without consent; description 390 characters, body 105 lines | in a
+  scratch copy a name missing from `ANALYTICS_EVENT_NAMES` fails
+  `npm run typecheck` (TS2344); `npm run check:docs` -> ok
+- 2026-12-12 | W6 | W6b2: `docs/workflow.md` names `product-definition` (Unclear
+  requests), `diagnosing-bugs` (change loop, step 2), and `design-system`,
+  `accessibility`, `ux-writing`, `frontend-design`, `analytics-tracking`,
+  `codebase-design` and `orwell-writing` (step 3) (bf9c4d4) | grep of
+  `docs/workflow.md` and `docs/definition-of-done.md` -> all 17 skills named;
+  `npm run check:docs` -> ok
+- 2026-12-12 | W6 | W6b2: `.agents/skills/README.md`: the 17 skills with
+  purpose, source, licence and local changes, the refresh steps, the
+  `.claude/skills` link and the unchecked double listing in Copilot and Cursor;
+  `THIRD_PARTY_NOTICES.md` points to it (05b46f9) | `npm run check:docs` -> ok;
+  with a missing path added to the README for one run -> 1 `path` finding, so
+  the README is checked; `prettier --check` -> ok
+- 2026-12-12 | W6 | W6b2: final checks | `ls .agents/skills` -> the 17 skills of
+  section 6 and `README.md`; listing budget 6,259 of 8,000 characters over 17
+  skills, every description at most 400 (the four new ones 397, 365, 379 and
+  390); js-yaml and yaml read the four new frontmatters alike;
+  `npm run check:docs` -> `check-docs: ok`; `npm run verify` ->
+  `verify: ok (10 checks)`, exit 0; both privacy greps -> no output
 
 ## Decision log
 
@@ -1856,3 +1893,34 @@ reason.
   `diagnosing-bugs`, and every `frontend-design` file, so no Apache-2.0 change
   notice is needed | the brief keeps each skill's meaning and changes only what
   the S0 adaptations need
+- 2026-12-12 | W6 | W6b2: `docs/workflow.md` names the nine skills at existing
+  steps, with no new step and no renumbering: `product-definition` under Unclear
+  requests, `diagnosing-bugs` in change-loop step 2, the area skills in step 3 |
+  `deslop` and `independent-review` cite "Change loop, step 6" and
+  `plan-a-change` cites steps 5 to 8, so renumbering would break them; step 3 is
+  where the code these skills shape is written
+- 2026-12-12 | W6 | W6b2: `product-definition` keeps each template's guidance
+  text above the answer, and a section that does not apply becomes one "Not
+  needed" line once the user agrees | `product/README.md` settles neither; the
+  guidance still helps whoever edits the file later, and the gate checks only
+  the markers
+- 2026-12-12 | W6 | W6b2: the examples in the four skills (an accent colour, a
+  sign-up journey, an `invoice_sent` event, a question round for an invoicing
+  product) show the procedure and are not added to the code | the brief asks for
+  skills, not demo code; the colour's build and contrast and the event list's
+  type test were checked in scratch copies
+- 2026-12-12 | W6 | W6b2: the README table lists the skills in the order of
+  section 6 with full commit hashes; the nine originals read "original", MIT and
+  "n/a", as nothing was copied; `orwell-writing` reads "the template owner's own
+  skill" with its two changes (owner and harness references removed in S0,
+  description cut in W6b1) | the brief asks for "none" only where a copied skill
+  has no change; a refresh needs the exact commit, as `THIRD_PARTY_NOTICES.md`
+  gives it
+- 2026-12-12 | W6 | W6b2: the README cites the research doc by section (Skills
+  and always-loaded rules), not by its lines 79 and 82-83 | line numbers drift
+  when the doc changes, the docs cite other docs by section, and check-docs
+  reads a `:82-83` suffix as no path, so the citation would go unchecked
+- 2026-12-12 | W6 | W6b2: `THIRD_PARTY_NOTICES.md` gets one clause pointing to
+  `.agents/skills/README.md` for the per-skill changes, and nothing else | W6b1
+  proposed it once the README existed; the list of changes then lives in one
+  place
