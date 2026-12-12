@@ -17,8 +17,8 @@ change loop it comes after `deslop` (`docs/workflow.md`, Change loop, step 6).
 2. Start a reviewer with no history: a subagent, or a fresh session on the same
    branch. Never the session that wrote the code, even after a compaction.
 3. Give it the prompt below and nothing else. Fill in the plan: the plan file's
-   path, or for a small change its one sentence and its acceptance test. The
-   reviewer gets the diff itself.
+   path, or for a small change its one sentence, which is its acceptance
+   criterion. The reviewer gets the diff itself.
 4. Leave out your reasoning, your summary, the conversation and what you think
    is fine: they carry your blind spots across.
 
@@ -32,8 +32,8 @@ plans of the release, and the diff line becomes
 Review a change you did not write. You get the plan and the diff, not the
 author's notes. Change no files.
 
-Plan: <path of the plan file; for a small change, its one sentence and its
-acceptance test>
+Plan: <path of the plan file; for a small change, its one sentence, which is
+its acceptance criterion>
 Diff: run `git fetch origin`, then `git diff --merge-base origin/staging`.
 You may open any file in the repository to understand the diff.
 

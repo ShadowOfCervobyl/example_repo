@@ -9,9 +9,9 @@ file and line that shows it. If an item does not apply, say so and why (a change
 with no user-facing part fires no new events, for example).
 
 1. **Built to plan.** The change does what the approved plan says (for a small
-   change, its one-sentence intent) and stays inside that scope; every
-   acceptance criterion is met. Evidence: each criterion with the test, check or
-   observation that shows it.
+   change, its one sentence) and stays inside that scope; every acceptance
+   criterion is met, and a small change's sentence is its criterion. Evidence:
+   each criterion with the test, check or observation that shows it.
 2. **Conventions followed.** Files sit where the structure puts them and follow
    `docs/coding-standards.md`, `docs/naming.md` and the rules in `AGENTS.md`.
    Evidence: `npm run verify` passes (lint covers size and import rules,

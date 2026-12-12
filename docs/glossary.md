@@ -18,7 +18,8 @@ and use each term the same way in UI copy, code names and docs.
 
 **Acceptance criterion.** A condition a story or plan must meet, written so a
 test can check it. Each one gets tests for its happy path and edge cases
-(`docs/testing.md`).
+(`docs/testing.md`). A small change has one: its one sentence, which says what
+will be true when it is done (`docs/workflow.md`, Modes).
 
 **ADR.** Architecture decision record: one technical decision, its reasons and
 its consequences, in `tech/decisions/` with the ID `ADR-<nnn>`

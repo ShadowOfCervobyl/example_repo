@@ -7,11 +7,11 @@ the rules; this file explains how to follow them. Phases:
 
 ## Modes
 
-| Mode           | Use it for                                                                                           | What happens                                                                                                                       |
-| -------------- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Answer         | questions, explanations, reviews                                                                     | Read and reply. No file changes, no commits.                                                                                       |
-| Small change   | one behaviour you can say in one sentence, with nothing on the approval list in `docs/guardrails.md` | Say the sentence to the user, then run the change loop below, test first.                                                          |
-| Planned change | everything else: several behaviours, several modules, anything on the approval list, phase 1         | Write a plan file in `docs/plans/` (format: `docs/plans/README.md`, skill `plan-a-change`), get the user's approval, then work it. |
+| Mode           | Use it for                                                                                           | What happens                                                                                                                           |
+| -------------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Answer         | questions, explanations, reviews                                                                     | Read and reply. No file changes, no commits.                                                                                           |
+| Small change   | one behaviour you can say in one sentence, with nothing on the approval list in `docs/guardrails.md` | Say the sentence to the user: what will be true when it is done, its acceptance criterion. Then run the change loop below, test first. |
+| Planned change | everything else: several behaviours, several modules, anything on the approval list, phase 1         | Write a plan file in `docs/plans/` (format: `docs/plans/README.md`, skill `plan-a-change`), get the user's approval, then work it.     |
 
 When in doubt, plan. A small change that grows a second behaviour, or touches
 something on the approval list, stops and becomes a plan.
@@ -61,11 +61,12 @@ notes, and how to keep context small on a long task (skill `context-budget`):
    search for every place that uses it and keep them working in the same change.
 5. Run `npm run verify`; for user-facing or cross-module changes also
    `npm run verify:full`.
-6. Check `docs/definition-of-done.md` item by item; run the skills `deslop`,
-   then `independent-review`.
+6. Check items 1 to 10 of `docs/definition-of-done.md` one by one; run the
+   skills `deslop`, then `independent-review`.
 7. Update the memory files (skill `repo-memory`).
 8. Commit each logical step (below); the push rule is in `AGENTS.md` (MUST NOT).
 9. Report (below).
+10. Ask the user for sign-off (item 12), then confirm items 11 to 14.
 
 ## Branches
 
