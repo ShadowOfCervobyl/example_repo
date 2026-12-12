@@ -1603,3 +1603,10 @@ reason.
   every other job | `tech/performance.md` points there for it; `ci.yml` runs it
   on pull requests only, which the doc's "a skipped job counts as failed" does
   not allow, so W5c settles the trigger
+- 2026-12-12 | W5 | orchestrator ruling R14: `ci.yml` also runs on
+  `workflow_dispatch`, with every AC-10 job, so CI can run on a branch by hand
+  (the orchestrator tries it on the working branch before landing); for this
+  event the commit-message step checks the range from the merge-base with
+  `origin/main` to `HEAD` | the landing (W9) pushes straight to `staging` and
+  `main`, so a red run found only afterwards costs a fix-forward on both; a
+  manual run helps projects too
