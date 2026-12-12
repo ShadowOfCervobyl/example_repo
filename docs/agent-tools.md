@@ -9,13 +9,13 @@ often: before you build on a fact, check it and its source there.
 
 ## What each tool reads
 
-| Tool                   | Rules                                             | Skills                                          |
-| ---------------------- | ------------------------------------------------- | ----------------------------------------------- |
-| Claude Code            | `CLAUDE.md`, which imports `@AGENTS.md`           | `.claude/skills`, a symlink to `.agents/skills` |
-| Codex                  | `AGENTS.md`                                       | `.agents/skills`                                |
-| Cursor, now Grok Build | `.cursor/rules/agents.mdc` and `AGENTS.md`        | `.agents/skills`                                |
-| GitHub Copilot         | `.github/copilot-instructions.md` and `AGENTS.md` | `.agents/skills`                                |
-| Gemini CLI             | `AGENTS.md`, listed in `.gemini/settings.json`    | not checked                                     |
+| Tool                   | Rules                                             | Skills                                                                                   |
+| ---------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Claude Code            | `CLAUDE.md`, which imports `@AGENTS.md`           | `.claude/skills`, a symlink to `.agents/skills`                                          |
+| Codex                  | `AGENTS.md`                                       | `.agents/skills`                                                                         |
+| Cursor, now Grok Build | `.cursor/rules/agents.mdc` and `AGENTS.md`        | `.agents/skills`, and `.claude/skills` through the link (each skill may be listed twice) |
+| GitHub Copilot         | `.github/copilot-instructions.md` and `AGENTS.md` | `.agents/skills`, and `.claude/skills` through the link (each skill may be listed twice) |
+| Gemini CLI             | `AGENTS.md`, listed in `.gemini/settings.json`    | not checked                                                                              |
 
 Many other tools read `AGENTS.md` as well (agents.md names Jules, Aider,
 Windsurf, Zed and Devin). For a tool that reads none of these files, add a
@@ -27,10 +27,10 @@ pointer like the three in this repository: a few lines that send it to
 - By default Claude Code reads `AGENTS.md` only when no `CLAUDE.md` exists, so
   `CLAUDE.md` imports `@AGENTS.md` and adds a few notes that apply to Claude
   Code alone.
-- It reads skills only from `.claude/skills`. A request to make it read
-  `.agents/skills` is still open (issue 31005), so `.claude/skills` is a symlink
-  to `.agents/skills`, and `npm run check:docs` fails if the link does not
-  resolve.
+- It reads project skills from `.claude/skills`, and its docs never mention
+  `.agents/skills`. Issue 31005 (2026-03-05), a request to make it read that
+  folder, was still open. So `.claude/skills` is a symlink to `.agents/skills`,
+  and `npm run check:docs` fails if the link does not resolve.
 - On Windows, git creates the symlink only when `core.symlinks` is set before
   checkout. Without it, git writes a small text file in its place and Claude
   Code finds no skills.
