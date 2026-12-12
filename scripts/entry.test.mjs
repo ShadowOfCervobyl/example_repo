@@ -4,7 +4,7 @@ import { git, initRepo, commitAll, removeTrees, runCli } from "./test-support.mj
 import { cpSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 
 import { join } from "node:path";
-import { resolveSkills, route } from "./repo-skills.mjs";
+import { contract, resolveSkills, route } from "./repo-skills.mjs";
 
 function fixture(onTestFinished) {
   const cwd = initRepo();
@@ -98,4 +98,26 @@ it("supports a fresh native project before its first commit", ({ onTestFinished 
   expect(run(start.stdout.match(/--close=\w+/)[0]).code).toBe(0);
   rmSync(join(cwd, ".agents/skills/gam/SKILL.md"));
   expect(JSON.parse(run("--start").stderr)).toMatchObject({ revision: null, missing: ["gam"] });
+});
+
+it.each([
+  ["promotion blocked by unavailable vulnerability audit", ["delivery", "assurance"], ["media"]],
+  ["alternative database choices for ADR", ["data-systems", "project-architecture"], ["platforms"]],
+  [
+    "design an authenticated API",
+    ["project-architecture", "assurance"],
+    ["project-design", "design-system"],
+  ],
+  ["author asks about hotfix delivery", ["delivery"], ["assurance", "diagnosing-bugs", "tdd"]],
+  ["motion fallback for a native screen", ["media", "platforms", "accessibility"], ["delivery"]],
+  ["release a video and fix a bug", ["delivery", "media", "diagnosing-bugs", "tdd"], []],
+])("keeps unrelated words out of routing for %s", (task, needed, extra) => {
+  const matches = route(task);
+  expect(matches).toEqual(expect.arrayContaining(needed));
+  for (const name of extra) expect(matches).not.toContain(name);
+});
+
+it("keeps the combined entry and mandatory reader within the previous byte budget", () => {
+  const entry = readFileSync("AGENTS.md", "utf8");
+  expect(Buffer.byteLength(entry + contract())).toBeLessThanOrEqual(2884 + 7807);
 });

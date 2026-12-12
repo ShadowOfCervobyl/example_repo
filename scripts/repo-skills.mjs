@@ -38,26 +38,29 @@ const rules = {
   "product-definition": /phase 0|new product|product\//i,
   grilling: /ambigui|clarif|grill/i,
   "plan-a-change": /plan|proposal|migration|feature/i,
-  "diagnosing-bugs": /bug|repair|fix|broken|slow|regress|failure|retr(?:y|ies)|time(?:d )?out/i,
-  "codebase-design": /architecture|adr-|decisions\/|module|api|refactor/i,
-  "project-architecture": /tech\/|architecture|module|adr-|api/i,
+  "diagnosing-bugs": /bug|repair|\bfix|broken|slow|regress|failure|retr(?:y|ies)|time(?:d )?out/i,
+  "codebase-design": /architecture|\badr\b|decisions\/|module|api|refactor/i,
+  "project-architecture": /tech\/|architecture|module|\badr\b|api/i,
   "project-stack": /stack|package\.json|framework|runtime|platform|dependency/i,
-  "project-design": /design(?!ers?\b)|component|page|screen|brand|ui\b|src\/app/i,
+  "project-design":
+    /design(?!ers?\b|\s+(?:an?\s+)?(?:authenticated\s+)?api\b)|component|page|screen|brand|ui\b|src\/app/i,
   "analytics-tracking": /tracking|analytics|metric|event|funnel/i,
-  "design-system": /design(?!ers?\b)|component|page|screen|token|theme|ui\b|src\/app/i,
+  "design-system":
+    /design(?!ers?\b|\s+(?:an?\s+)?(?:authenticated\s+)?api\b)|component|page|screen|token|theme|ui\b|src\/app/i,
   "visual-design": /redesign|brand|layout|visual|identity|typography/i,
   accessibility: /accessib|component|page|screen|ui\b|wcag|src\/app/i,
-  platforms: /ios\b|android|macos|native|mobile|landing page|swift|kotlin/i,
+  platforms: /\bios\b|android|macos|\bnative\b|mobile|landing page|swift|kotlin/i,
   "data-systems": /storage|cache|database|schema|migration|sql|redis|retrieval/i,
-  delivery: /deploy|reliability|observability|telemetry|ci\b|workflows\/|infra\/|release/i,
+  delivery:
+    /\b(?:delivery|staging|promot\w*|hotfix|audit|vulnerabil\w*)\b|deploy|reliability|observability|telemetry|ci\b|workflows\/|infra\/|release/i,
   assurance:
-    /analytics|event|auth|payment|security|privacy|tracking|consent|personal data|telemetry|schema|migration/i,
+    /analytics|event|\bauth(?:enticat|ori[sz]|\b)|vulnerabil|audit|payment|security|privacy|tracking|consent|personal data|telemetry|schema|migration/i,
   engineering: /api|refactor|performance|src\/|implement|feature/i,
   knowledge: /memory|context|documentation|learning|skill/i,
   discovery: /research|evidence|competitive|competitor|compare/i,
   growth: /pricing|launch|conversion|seo|acquisition|competitor/i,
-  media: /motion|audio|video|image|animation/i,
-  tdd: /repair|retr(?:y|ies)|time(?:d )?out|component|tracking|analytics|event|test|implement|fix|feature|src\/|scripts\/|behavior|behaviour/i,
+  media: /\b(?:motion|audio|video|image|animation)/i,
+  tdd: /repair|retr(?:y|ies)|time(?:d )?out|component|tracking|analytics|event|test|implement|\bfix|feature|src\/|scripts\/|behavior|behaviour/i,
   "independent-review": /review|sign.off/i,
   "repo-memory": /handoff|memory/i,
   "context-budget": /compact|context|long task/i,
@@ -227,7 +230,15 @@ function closeSession(token) {
   const { revision, status, digest } = state();
   const unchanged = token === "--close=" + digest;
   const workflow = section("docs/workflow.md", "Read-only close");
-  process.stdout.write(JSON.stringify({ revision, status, unchanged, workflow }) + "\n");
+  process.stdout.write(
+    JSON.stringify({
+      revision,
+      status: status.slice(0, 600),
+      truncated: status.length > 600,
+      unchanged,
+      workflow,
+    }) + "\n",
+  );
   if (!unchanged) process.exitCode = 1;
 }
 

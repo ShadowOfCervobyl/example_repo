@@ -5,8 +5,8 @@ description: Required at task entry and exit, including interrupted work.
 
 # Hygiene
 
-At entry record the working directory, branch and existing status including untracked paths. Keep a list of files, processes and temporary directories you create. Use isolated scratch paths.
+Record directory, branch and status including untracked files. Track owned paths and processes. Isolate scratch.
 
-Before handing off or finishing, stop your own temporary processes. Delete your obsolete drafts, generated scratch, test residue, logs and debug files. Remove unnecessary code you introduced. Retain required evidence, fixtures, deliverables and intentional generated sources. Check for edits by others before removing anything.
+At handoff and exit stop your processes. Check others’ edits before deleting your obsolete drafts, temporary files, logs, test residue and unnecessary code. Keep evidence, fixtures, deliverables and intended generated sources.
 
-Never infer ownership from an untracked flag. Do not clean the whole tree, reset work, follow symlinks outside scratch or delete shared, pre-existing or uncertain files. Ask about ambiguous artifacts. Recheck status before every reply that ends work, even read-only. Compare with entry and review the staged diff. Stage only intended paths. Confirm no task debris remains after verification and commit. Report any unresolved residue.
+Untracked never proves ownership. Preserve shared and pre-existing work. Ask if uncertain. Never clean wholesale, reset work or follow links outside scratch. Recheck status against entry even read-only. Inspect staged diff, stage intended paths only, check again after verification and commit. Report residue.

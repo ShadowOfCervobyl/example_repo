@@ -258,3 +258,14 @@ JSON answer. Do not pipe secrets, raw conversation logs or untrusted task lists.
 For measurements compare the same prompts, model, permissions and client
 version. Report host discovery savings separately from the compact skill bodies,
 record the cold start cost and count failed or truncated turns.
+
+### Regression checks
+
+Run `npm test -- scripts/entry.test.mjs` after changing entry or routing. Keep
+the combined entry and contract below the previous 10,691-byte ceiling. Bytes
+provide a cheap CI check. Measure tokens separately with o200k_base using the
+six brief scopes in order: answer, fix broken validation, implement missing
+component, architecture decision, analytics event and handoff. Prefix each with
+`Query ` as the reader does. The original packet ceilings are 1,523, 1,742,
+2,116, 1,770, 1,871 and 1,523 tokens respectively. Compare the same prompts on
+the same client before claiming runtime gains.
