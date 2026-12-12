@@ -46,3 +46,21 @@ isolates the outputs. The SwiftUI view uses semantic brand and spacing bindings
 from the shared graph. Inspect keyboard activation, larger text, VoiceOver and
 window resize on the target hardware before shipping. Replace sample
 identifiers, content and signing settings for real distribution.
+
+## Export one profile
+
+From a clean checkout of the original template with Git, Python 3.10+ and Node
+24, run `python3 -B scripts/platforms/profile.py ios ../new-product`. Choose
+ios, macos, web, landing or combined. The output must be a new sibling
+directory. The exporter uses tracked files from the clean index. It initializes
+staging without a remote or commit. Review the project before making the first
+local commit. Push staging first and require successful CI before creating main
+at that revision. Apply branch protection. Never point a generated project at
+the template remote.
+
+Web and landing retain the Next starter and static home. Native profiles remove
+the web app and npm lock, retain the standalone Node skill resolver and select
+one Apple build. The generated README takes precedence over web examples in
+inherited guides. Combined keeps both stacks. Export is one-time. Run
+`python3 -B scripts/platforms/profile.py verify` on a Mac in the original
+template to test the five exports and isolated Apple builds.

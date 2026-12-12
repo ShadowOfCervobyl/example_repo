@@ -33,6 +33,14 @@ def validate(jobs):
     for job in jobs:
         if job["conclusion"] != "success":
             raise ValueError(f'{job["name"]} did not pass')
+        if not job.get("steps"):
+            raise ValueError(f'{job["name"]}: no step evidence')
+        for step in job["steps"]:
+            diagnostic = (job["name"] == "smoke e2e with axe"
+                          and step["name"] == "Keep the traces of failed tests"
+                          and step["conclusion"] == "skipped")
+            if step["conclusion"] != "success" and not diagnostic:
+                raise ValueError(f'{job["name"]}: incomplete step {step["name"]}')
 
 
 def run_step(script):
@@ -74,7 +82,7 @@ def check_run():
     for job in jobs:
         check_id = job["check_run_url"].split("/")[-1]
         notes = request(f"check-runs/{check_id}/annotations?per_page=100")
-        if any(note["annotation_level"] in ("failure", "warning") for note in notes):
+        if len(notes) >= 100 or any(note["annotation_level"] in ("failure", "warning") for note in notes):
             raise ValueError(f'{job["name"]}: inspect check annotations')
     print(f"Verified {len(jobs)} job results, step output checks and annotations")
 
@@ -85,7 +93,7 @@ def promotion(sha):
     runs = request(f"actions/workflows/ci.yml/runs?branch=staging&event=push&head_sha={sha}")
     run = runs["workflow_runs"][0]
     age = datetime.now(timezone.utc) - datetime.fromisoformat((run.get("run_started_at") or run["created_at"]).replace("Z","+00:00"))
-    if run["conclusion"] != "success" or age.total_seconds() > 86400:
+    if run["conclusion"] != "success" or not 0 <= age.total_seconds() <= 86400:
         raise ValueError("Require successful staging CI within 24 hours")
     jobs = request(f'actions/runs/{run["id"]}/jobs?filter=latest&per_page=100')["jobs"]
     validate([j for j in jobs if j["name"] != "staging verified"])

@@ -9,6 +9,7 @@ enum Copy {
 
 struct StatusPanel: View {
     @Binding var feedback: Feedback
+    @FocusState private var active: Bool
     @ScaledMetric(relativeTo: .title) private var size = Theme.title
 
     var body: some View {
@@ -21,6 +22,8 @@ struct StatusPanel: View {
             }
             .buttonStyle(.borderedProminent)
             .tint(Theme.brand)
+            .focused($active)
+            .onAppear { active = true }
             .keyboardShortcut(.defaultAction)
         }
         .padding(Theme.inset)
@@ -36,5 +39,15 @@ struct Home: View {
 struct Starter: App {
     var body: some Scene {
         WindowGroup { Home() }
+        #if os(macOS)
+        .windowResizability(.contentMinSize)
+        .commands {
+            CommandGroup(after: .windowArrangement) {
+                Button("Bring windows forward") {
+                    NSApplication.shared.arrangeInFront(nil)
+                }.keyboardShortcut("0", modifiers: [.command, .shift])
+            }
+        }
+        #endif
     }
 }

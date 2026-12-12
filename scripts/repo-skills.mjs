@@ -49,13 +49,13 @@ const rules = {
   "data-systems": /storage|cache|database|schema|migration|sql|redis|retrieval/i,
   delivery: /deploy|reliability|observability|telemetry|ci\b|workflows\/|infra\/|release/i,
   assurance:
-    /auth|payment|security|privacy|tracking|consent|personal data|telemetry|schema|migration/i,
+    /analytics|event|auth|payment|security|privacy|tracking|consent|personal data|telemetry|schema|migration/i,
   engineering: /api|refactor|performance|src\/|implement|feature/i,
   knowledge: /memory|context|documentation|learning|skill/i,
   discovery: /research|evidence|competitive|competitor|compare/i,
   growth: /pricing|launch|conversion|seo|acquisition|competitor/i,
   media: /motion|audio|video|image|animation/i,
-  tdd: /test|implement|fix|feature|src\/|scripts\/|behavior|behaviour/i,
+  tdd: /component|tracking|analytics|event|test|implement|fix|feature|src\/|scripts\/|behavior|behaviour/i,
   "independent-review": /review|sign.off/i,
   "repo-memory": /handoff|memory/i,
   "context-budget": /compact|context|long task/i,
@@ -63,6 +63,27 @@ const rules = {
 };
 export function route(task) {
   return Object.keys(rules).filter((name) => rules[name].test(task));
+}
+
+export function resolveSkills(args) {
+  const explicit = args.filter((arg) => arg.startsWith("--skill=")).map((arg) => arg.slice(8));
+  const task = args
+    .filter((arg) => !arg.startsWith("--skill="))
+    .join(" ")
+    .replaceAll("\\", "/");
+  const names = new Set([...core, ...route(task), ...explicit]);
+  return [...names].map((name) => {
+    const required = core.includes(name);
+    if (!required && !Object.hasOwn(rules, name)) throw new Error("Unknown skill " + name);
+    const path = ".agents/skills/" + name + "/SKILL.md";
+    if (!existsSync(path)) throw new Error("Missing " + path);
+    const reason = required
+      ? "mandatory"
+      : explicit.includes(name)
+        ? "explicit"
+        : "matched " + rules[name].source;
+    return { name, path, reason };
+  });
 }
 
 function blob(path) {
@@ -139,7 +160,24 @@ function main(args) {
     process.exitCode = 1;
   }
   if (args[0] === "--check") return;
-  process.stdout.write(contract() + "\n\nTask skills: " + route(args.join(" ")).join(", ") + "\n");
+  const skills = resolveSkills(args);
+  if (args.includes("--evidence")) {
+    process.stdout.write(
+      JSON.stringify(
+        skills.map((skill) => ({ ...skill, evidence: "" })),
+        null,
+        2,
+      ) + "\n",
+    );
+    return;
+  }
+  const task = skills.slice(core.length);
+  process.stdout.write(
+    contract() + "\n\nTask skills: " + task.map((s) => s.name).join(", ") + "\n",
+  );
+  if (args.includes("--load"))
+    for (const skill of task)
+      process.stdout.write("\n" + skill.path + "\n" + read(skill.path) + "\n");
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
   main(process.argv.slice(2));

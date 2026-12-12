@@ -49,8 +49,8 @@ def registry(pair):
         raise ValueError(f"Deprecated dependency {name}@{version}")
 
 
-def check_batch(batch):
-    queries = [{"package":{"ecosystem":"npm", "name":n},"version":v} for n,v in batch]
+def check_batch(batch, ecosystem="npm"):
+    queries = [{"package":{"ecosystem":ecosystem, "name":n},"version":v} for n,v in batch]
     results = fetch("https://api.osv.dev/v1/querybatch", {"queries":queries})["results"]
     if len(results) != len(batch):
         raise ValueError("Incomplete OSV response")
@@ -64,7 +64,30 @@ def check_batch(batch):
         raise ValueError("\n".join(findings))
 
 
+def actions(workflow):
+    import re
+    pins = {}
+    uses = re.findall(r"^\s*(?:-\s*)?uses:\s*(\S+)([^\n]*)", workflow, re.M)
+    for pin, comment in uses:
+        name, _, commit = pin.partition("@")
+        if not re.fullmatch(r"[a-f0-9]{40}",commit):
+            raise ValueError(f"Unpinned action {name}")
+        tag = re.fullmatch(r"\s*#\s*v?(\d+\.\d+\.\d+)\s*",comment)
+        if tag:
+            pins[pin] = (name,tag.group(1))
+    if not uses or any(pin not in pins for pin,_ in uses):
+        raise ValueError("Missing version metadata on an action pin")
+    return sorted(set(pins.values()))
+
+
 if __name__ == "__main__":
+    pins = actions(Path(".github/workflows/ci.yml").read_text())
+    check_batch(pins, "GitHub Actions")
+    print(f"Checked {len(pins)} CI action versions against OSV")
+    if not Path("package-lock.json").exists() and Path("profile.txt").exists() and Path("profile.txt").read_text().strip() in {"ios","macos"}:
+        if list(Path(".").rglob("Package.resolved")) or Path("package.json").exists():
+            raise ValueError("Configure dependency checks for the new package manager")
+        raise SystemExit(0)
     locked = packages(json.loads(Path("package-lock.json").read_text()))
     for index in range(0,len(locked),100):
         check_batch(locked[index:index+100])

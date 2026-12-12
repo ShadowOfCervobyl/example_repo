@@ -6,7 +6,7 @@ import policy
 
 class PolicyTests(unittest.TestCase):
     def setUp(self):
-        self.jobs = [dict(name=name, conclusion="success") for name in policy.REQUIRED]
+        self.jobs = [dict(name=name, conclusion="success", steps=[dict(name="check", conclusion="success")]) for name in policy.REQUIRED]
 
     def test_real_step(self):
         from tempfile import TemporaryDirectory
@@ -51,3 +51,15 @@ class PolicyTests(unittest.TestCase):
         read.side_effect = [tip, {"workflow_runs":[dict(run, conclusion="failure")]}]
         with self.assertRaises(ValueError):
             policy.promotion("abc")
+
+    def test_incomplete_steps(self):
+        for result in ("skipped", "cancelled", "failure", None):
+            with self.assertRaises(ValueError):
+                policy.validate([dict(job, steps=[dict(name="audit", conclusion=result)])
+                                 for job in self.jobs])
+        with self.assertRaises(ValueError):
+            policy.validate([dict(job, steps=[]) for job in self.jobs])
+        for job in self.jobs:
+            if job["name"] == "smoke e2e with axe":
+                job["steps"].append(dict(name="Keep the traces of failed tests", conclusion="skipped"))
+        policy.validate(self.jobs)

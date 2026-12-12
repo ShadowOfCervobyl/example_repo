@@ -189,3 +189,14 @@ bug reproduction, ADRs, module boundary, disputed failures and content. Require
 the corresponding repository references. Restart midway and check handoff
 recovery. File tests prove discoverability only. Record live client versions and
 failures separately.
+
+## Task evidence
+
+Run `node scripts/repo-skills.mjs --load "task and paths" --skill=media` to read
+the contract and matched procedures together. Omit the explicit flag unless
+needed. Add one flag per extra procedure. Use safe keywords. The same command
+with `--evidence` instead of `--load` prints a checklist including IDs, paths
+and trigger expressions. Attach a check, artifact or justified exclusion for
+each item in the handoff. Never commit empty forms. Recompute after scope
+changes, delegation or resume. Apply every applicable procedure. Report
+conflicts with the mandatory contract before continuing.

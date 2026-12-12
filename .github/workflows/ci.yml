@@ -72,6 +72,8 @@ jobs:
           node-version-file: .nvmrc
       - name: Audit the dependencies
         run: npm audit --audit-level=low
+      - name: Validate token interoperability
+        run: python3 -B scripts/platforms/bindings.py verify
       - name: Verify policy fixtures
         run: python3 -B -m unittest discover -s scripts/ci
       - name: Check OSV and registry status for every locked version
@@ -121,7 +123,11 @@ jobs:
             git merge-base --is-ancestor "$BEFORE" HEAD 2>/dev/null; then
             base=$BEFORE
           else
-            base=$(git merge-base origin/main HEAD)
+            if git rev-parse --verify --quiet origin/main >/dev/null; then
+              base=$(git merge-base origin/main HEAD)
+            else
+              base=$(git rev-list --max-parents=0 HEAD | head -1)
+            fi
           fi
           echo "Base of the change: $base"
           echo "sha=$base" >> "$GITHUB_OUTPUT"
@@ -371,9 +377,13 @@ jobs:
             next-${{ runner.os }}-${{ github.job }}-${{ hashFiles('package-lock.json') }}-
       - name: Populate incremental type cache
         run: npm run typecheck -- --tsBuildInfoFile .next/cache/tsconfig.tsbuildinfo
-      - run: npm run verify:full
-        env:
-          CHECK_TESTS_BASE: origin/main
+      - name: Verify the full tree
+        run: |
+          base=origin/main
+          if ! git rev-parse --verify --quiet origin/main >/dev/null; then
+            base=$(git rev-list --max-parents=0 HEAD | head -1)
+          fi
+          CHECK_TESTS_BASE="$base" npm run verify:full
 
   apple:
     name: Apple platforms
@@ -383,8 +393,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
       - name: Verify isolated native targets
-        run: python3 -B scripts/platforms/apple.py verify
+        run: |
+          python3 -B scripts/platforms/apple.py verify
+          python3 -B scripts/platforms/profile.py verify
 
   gate:
     name:

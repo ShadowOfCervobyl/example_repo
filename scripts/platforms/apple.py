@@ -73,7 +73,7 @@ def compile_app(target, folder, tokens):
     print("Built", target, app)
 
 
-def verify(tokens):
+def verify(tokens, targets):
     import copy
     changed = copy.deepcopy(tokens)
     changed["semantic"]["space"]["component"]["md"]["$value"] = "33px"
@@ -81,7 +81,7 @@ def verify(tokens):
         raise AssertionError("Native spacing did not follow the design source")
     with tempfile.TemporaryDirectory() as work:
         root = Path(work)
-        for target in ["macos","ios"]:
+        for target in targets:
             compile_app(target,root,tokens)
         subprocess.run(["xcrun","swiftc","-warnings-as-errors","-parse-as-library",
                         str(SOURCE/"Feedback.swift"),str(SOURCE/"Tests"/"Journey.swift"),
@@ -92,8 +92,13 @@ def verify(tokens):
 if __name__ == "__main__":
     graph = json.loads((ROOT/"design/tokens/tokens.json").read_text())
     if sys.argv[1:] == ["verify"]:
-        verify(graph)
+        selected = ROOT/"profile.txt"
+        profile = selected.read_text().strip() if selected.exists() else "combined"
+        verify(graph, ["macos","ios"] if profile=="combined" else [profile])
     elif sys.argv[1:] in (["ios"], ["macos"]):
+        profile = ROOT/"profile.txt"
+        if profile.exists() and profile.read_text().strip() not in ("combined",sys.argv[1]):
+            raise SystemExit("Target outside selected profile")
         compile_app(sys.argv[1],ROOT/".build",graph)
     else:
         raise SystemExit("Choose ios, macos or verify")

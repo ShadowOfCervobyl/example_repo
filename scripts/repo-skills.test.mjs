@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { contract, route, stale, snapshot } from "./repo-skills.mjs";
+import { contract, resolveSkills, route, stale, snapshot } from "./repo-skills.mjs";
 import { violations, visualOverrides } from "./lib/composition.mjs";
 
 describe("entry and maintenance", () => {
@@ -105,4 +105,22 @@ describe("shared visual values", () => {
   ])("preserves %s", (source) => {
     expect(visualOverrides(source)).toHaveLength(0);
   });
+});
+
+it("explains explicit and cross-platform skill selection without duplicates", () => {
+  const skills = resolveSkills([
+    "src\\app\\screen.tsx",
+    "analytics",
+    "--skill=media",
+    "--skill=media",
+  ]);
+  expect(skills.filter((s) => s.reason === "mandatory")).toHaveLength(13);
+  expect(skills.filter((s) => s.name === "media")).toEqual([
+    { name: "media", reason: "explicit", path: ".agents/skills/media/SKILL.md" },
+  ]);
+  expect(skills.map((s) => s.name)).toEqual(
+    expect.arrayContaining(["tdd", "assurance", "accessibility", "project-design"]),
+  );
+  expect(() => resolveSkills(["--skill=../unknown"])).toThrow("Unknown skill");
+  expect(resolveSkills(["typo"])).toHaveLength(13);
 });

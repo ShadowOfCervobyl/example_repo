@@ -197,3 +197,14 @@ numeric lengths in directly referenced style objects. ESLint covers inline
 numeric lengths. Review computed styles, indirect aliases and native APIs
 against generated bindings. These checks complement the component-only rule for
 page entry points.
+
+## Interchange
+
+Run `python3 -B scripts/platforms/bindings.py dtcg` to print the graph with
+structured sRGB colors, dimensions and durations for DTCG 2025.10 consumers. It
+preserves aliases. The supported input subset uses hex RGB, pixel dimensions and
+millisecond durations. Use `compose` or `react-native` as the argument for the
+status panel action and gap bindings. Generate into the chosen platform's build
+directory. These adapters require platform compilation when adopted. CI checks
+the interchange format and propagates a changed role through both emitters and
+the Swift theme.

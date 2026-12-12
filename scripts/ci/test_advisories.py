@@ -30,3 +30,10 @@ class AdvisoryTests(unittest.TestCase):
             fetch.return_value = {"results":blocked}
             with self.assertRaises(ValueError):
                 advisories.check_batch([("demo","1")])
+
+    def test_action_pins(self):
+        pin = "uses: org/tool@" + "a"*40
+        self.assertEqual(advisories.actions(pin+" # v1.2.3"),[("org/tool","1.2.3")])
+        for bad in (pin,"uses: org/tool@main # v1.2.3",""):
+            with self.assertRaises(ValueError):
+                advisories.actions(bad)

@@ -147,3 +147,8 @@ alert on a branch from `staging`.
 A repository made from this template does not inherit its rulesets. Use
 `docs/start-a-new-project.md` and `.github/main-rules.json` to require staging
 evidence on main.
+
+Each required job must supply successful step results. The only allowed skipped
+step is uploading browser traces on a failed test when the tests actually
+passed. Missing step evidence and an annotation page too large to inspect block
+promotion.
