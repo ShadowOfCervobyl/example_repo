@@ -91,9 +91,10 @@ Checks back the rule:
 
 - `npm run check:tests` reports `.skip`, `.only`, `.todo` and `.fixme` calls and
   the `xit`, `xdescribe` and `xtest` forms in any test file. Against the
-  merge-base with `origin/main`, it also reports deleted test files whose code
-  is still there, and any coverage threshold that was lowered or removed. It
-  runs in `npm run verify` and in CI.
+  merge-base with `origin/staging`, where feature branches start, it also
+  reports deleted test files whose code is still there, and any coverage
+  threshold that was lowered or removed. It runs in `npm run verify` and in CI,
+  which passes the base of the change instead (`docs/git-and-ci.md`, CI).
 - A focused test (`.only`) fails the run when the `CI` variable is set: Vitest
   (`allowOnly`) and Playwright (`forbidOnly`) both refuse it.
 - A threshold is a quality gate: lowering one to get green is never allowed, and

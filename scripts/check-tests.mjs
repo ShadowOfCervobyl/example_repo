@@ -9,8 +9,8 @@ import { stripComments } from "./lib/source.mjs";
 
 const NAME = checkName(import.meta.url);
 const USAGE =
-  "node scripts/check-tests.mjs [--base <ref>]   (default: $CHECK_TESTS_BASE, else origin/main)";
-const DEFAULT_BASE = "origin/main";
+  "node scripts/check-tests.mjs [--base <ref>]   (default: $CHECK_TESTS_BASE, else origin/staging)";
+const DEFAULT_BASE = "origin/staging";
 const CODE = /\.[cm]?[jt]sx?$/;
 const TEST_NAME = /\.(?:test|spec)\.[^/]+$/;
 const BANNED_CALL = /(?:\.(?:skip|todo|only|fixme)|(?<![\w$.])(?:xit|xdescribe|xtest))\s*\(/g;
@@ -37,7 +37,7 @@ function baseRefFinding(base) {
     file: base,
     rule: "base-ref",
     message: `cannot find "${base}" or its merge-base with HEAD, so deleted tests and coverage thresholds were not compared.`,
-    fix: "Fetch the base with `git fetch origin main`, or name another one: `npm run check:tests -- --base <ref>` (or CHECK_TESTS_BASE=<ref>).",
+    fix: "Fetch the base with `git fetch origin staging`, or name another one: `npm run check:tests -- --base <ref>` (or CHECK_TESTS_BASE=<ref>).",
   };
 }
 

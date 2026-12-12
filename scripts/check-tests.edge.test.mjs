@@ -42,7 +42,7 @@ const BASE_FILES = {
 function featureRepo(files = BASE_FILES) {
   const root = initRepo(files);
   commitAll(root, "chore: base");
-  git(root, "update-ref", "refs/remotes/origin/main", "HEAD");
+  git(root, "update-ref", "refs/remotes/origin/staging", "HEAD");
   git(root, "checkout", "-q", "-b", "feature");
   return root;
 }
@@ -144,9 +144,9 @@ describe("base-ref edges", () => {
     const root = featureRepo();
     git(root, "checkout", "-q", "--orphan", "other");
     commitAll(root, "chore: unrelated root");
-    git(root, "update-ref", "refs/remotes/origin/main", "HEAD");
+    git(root, "update-ref", "refs/remotes/origin/staging", "HEAD");
     git(root, "checkout", "-q", "feature");
-    expect(await check(root)).toMatchObject([{ rule: "base-ref", file: "origin/main" }]);
+    expect(await check(root)).toMatchObject([{ rule: "base-ref", file: "origin/staging" }]);
   });
 
   it("does not read a base that starts with a dash as an option", async () => {

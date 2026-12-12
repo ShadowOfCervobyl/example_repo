@@ -73,11 +73,11 @@ const BASE_FILES = {
   "vitest.config.ts": vitestConfig(),
 };
 
-/** A repo whose `main` (also `origin/main`) holds BASE_FILES, checked out on branch `feature`. */
+/** A repo whose `main` holds BASE_FILES, also as `origin/staging` (the default); on `feature`. */
 function featureRepo({ withOrigin = true } = {}) {
   const root = initRepo(BASE_FILES);
   commitAll(root, "chore: base");
-  if (withOrigin) git(root, "update-ref", "refs/remotes/origin/main", "HEAD");
+  if (withOrigin) git(root, "update-ref", "refs/remotes/origin/staging", "HEAD");
   git(root, "checkout", "-q", "-b", "feature");
   return root;
 }
@@ -149,7 +149,7 @@ describe("rule deleted-test", () => {
     git(root, "checkout", "-q", "main");
     writeTree(root, { "src/lib/late.test.ts": testFile('it("came later", () => {});') });
     commitAll(root, "test: add a test on main after the fork");
-    git(root, "update-ref", "refs/remotes/origin/main", "HEAD");
+    git(root, "update-ref", "refs/remotes/origin/staging", "HEAD");
     git(root, "checkout", "-q", "feature");
     expect(await check(root)).toEqual([]);
   });
@@ -240,7 +240,7 @@ describe("rule base-ref", () => {
   it("flags a missing base ref and says how to get it", async () => {
     const findings = await check(featureRepo({ withOrigin: false }));
     expect(findings).toMatchObject([{ rule: "base-ref" }]);
-    expect(findings[0].fix).toContain("git fetch origin main");
+    expect(findings[0].fix).toContain("git fetch origin staging");
     expect(findings[0].fix).toContain("--base");
   });
 
@@ -252,6 +252,17 @@ describe("rule base-ref", () => {
     expect(byRule(findings, "skip-or-focus")).toMatchObject([
       { file: "src/lib/math.test.ts", line: 2 },
     ]);
+  });
+
+  it("compares with origin/staging by default, where feature branches start", async () => {
+    const root = featureRepo({ withOrigin: false });
+    git(root, "update-ref", "refs/remotes/origin/main", "main");
+    git(root, "checkout", "-q", "-b", "staging", "main");
+    remove(root, "src/lib/math.test.ts");
+    commitAll(root, "test: drop math test, merged into staging earlier");
+    git(root, "update-ref", "refs/remotes/origin/staging", "HEAD");
+    git(root, "checkout", "-q", "-b", "next-feature");
+    expect(await check(root)).toEqual([]);
   });
 
   it("compares with another base given as an option", async () => {
