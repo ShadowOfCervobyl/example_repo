@@ -1,4 +1,4 @@
-# pre-commit — Tier 1 local CI gate (~5–15s)
+# pre-commit: lint the staged files and check types (docs/git-and-ci.md, Hooks)
 #
 # Runs on staged files via lint-staged (Prettier + ESLint zero warnings),
 # then project-wide typecheck.

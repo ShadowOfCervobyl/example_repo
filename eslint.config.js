@@ -108,7 +108,7 @@ export default tseslint.config(
         {
           selector: "Program",
           message:
-            "Shared folders have no barrel file: delete this index file and import the file you need, such as `@/components/ui/Button`; only `src/modules/<name>/index.ts` may exist.",
+            "No barrel files: delete this index file and import the file you need, such as `@/components/ui/Button`; only `src/modules/<name>/index.ts` may exist.",
         },
       ],
     },

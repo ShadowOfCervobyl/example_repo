@@ -1,5 +1,6 @@
-# CI: the checks of `npm run verify` and `npm run verify:full`, one job each
-# (docs/git-and-ci.md, CI). Runs on every push to main and staging, on every pull
+# CI: the checks of `npm run verify` and `npm run verify:full` (e2e: the smoke
+# specs only), plus audit, workflow lint and lighthouse; the jobs are listed in
+# docs/git-and-ci.md (CI). Runs on every push to main and staging, on every pull
 # request, and by hand. Only lighthouse has an `if:`: GitHub reports a job that a
 # condition skips as a success, even when a ruleset requires it.
 

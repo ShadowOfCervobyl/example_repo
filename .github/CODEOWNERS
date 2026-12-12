@@ -11,15 +11,20 @@
 /design/            @your-org/design @your-org/frontend-lead
 /src/styles/        @your-org/design @your-org/frontend-lead
 
-# AI tooling configuration — team lead reviews changes to agent behavior
+# AI tooling, hooks and checks — team lead reviews changes to agent behavior
 CLAUDE.md           @your-org/team-lead
 AGENTS.md           @your-org/team-lead
+/.agents/           @your-org/team-lead
+/.claude/           @your-org/team-lead
 /.cursor/           @your-org/team-lead
+/.gemini/           @your-org/team-lead
+/.husky/            @your-org/team-lead
+/scripts/           @your-org/team-lead
 
 # CI/CD — devops / team lead
 /.github/           @your-org/team-lead
 /infra/             @your-org/devops
 
-# Security-sensitive areas — require security review
-/src/auth/          @your-org/security @your-org/team-lead
-/src/middleware.ts  @your-org/security @your-org/team-lead
+# Security-sensitive areas — require security review. Auth and middleware do not
+# exist yet: phase 1 adds their owners here when it creates them
+# (tech/architecture.md).

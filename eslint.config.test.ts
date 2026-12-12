@@ -94,6 +94,17 @@ describe("eslint.config.js barrel files", { timeout: 60_000 }, () => {
     expect(messages[0]).toContain("only `src/modules/<name>/index.ts` may exist");
   });
 
+  it("rejects an index file nested inside a module, with a message that fits it", async () => {
+    const messages = await ruleMessages(
+      "no-restricted-syntax",
+      BARREL_CODE,
+      "src/modules/feedback/sub/index.ts",
+    );
+
+    expect(messages).toHaveLength(1);
+    expect(messages[0]).toMatch(/^No barrel files: /);
+  });
+
   it("accepts a module's index.ts, its public API", async () => {
     const messages = await ruleMessages(
       "no-restricted-syntax",
