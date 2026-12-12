@@ -61,6 +61,7 @@ const OTHER_SPELLINGS = [
   [`the test-context ${SKIP}()`, `test("case", ({ ${SKIP} }) => { ${SKIP}(); });`],
 ];
 const ALLOWED_SPELLINGS = [
+  ["a test title about skipping", `it("${SKIP} (and resume)", () => {});`],
   [
     "skipIf with a real condition",
     `${dot("it", "skipIf")}(process.platform === "win32")("case", () => {});`,
