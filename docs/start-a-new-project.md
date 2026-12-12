@@ -3,7 +3,8 @@
 The steps that turn this template into a project's own repository, done once
 before phase 0. They need admin rights on the new repository, so the user runs
 them, or tells an agent to run each one. Then phase 0 starts
-(`docs/development-plan.md`).
+(`docs/development-plan.md`). Step 6 waits for the first real screen, in
+phase 2.
 
 You need the GitHub CLI, signed in (`gh auth status`), and the local tools in
 `infra/README.md` (Local setup).
@@ -145,3 +146,22 @@ Deploys stay off until phase 1 chooses a host (`infra/README.md`).
 Add the first entry to `docs/memory/progress.md` (format:
 `docs/context-and-memory.md`): setup done, next phase 0. Then start phase 0 in a
 fresh session: `docs/development-plan.md` and the `product/README.md` hub.
+
+## 6. Remove the demo with the first real screen
+
+The home page is a demo of the tokens, icons and copy rules, with one analytics
+event. It stays until phase 2 builds the first real screen; that change removes
+it:
+
+- `src/app/page.tsx`: the real screen replaces the demo content; delete the
+  demo's copy (`home`, `feedback`) from `src/content/strings.ts`.
+- `src/modules/feedback`: delete the module and its row in
+  `tech/architecture.md` (Module map).
+- `feedback_sent`: delete it from `src/lib/analytics/events.ts` and its row from
+  `product/metrics.md`; `src/lib/analytics/analytics.test.ts` then tracks a real
+  event.
+- `tests/e2e/home.spec.ts`: rewrite it for the real screen. Do not delete it:
+  with no spec, Playwright exits 1 and CI fails.
+- `tests/integration/feedback-analytics.integration.test.tsx`: replace it with a
+  real integration test; with none, `npm run test:integration` fails.
+- `tests/e2e/axe.ts` is not part of the demo; it stays.

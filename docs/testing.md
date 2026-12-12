@@ -53,6 +53,8 @@ come back unseen. The skill `diagnosing-bugs` helps find the cause first.
   `npm run build`, then `npm run start` on port 3100 (`playwright.config.ts`).
   It uses the Chrome that `CHROME_PATH` names when that is set, and otherwise
   its own Chromium (`npx playwright install chromium`).
+- Stop `npm run dev` before `npm run test:e2e` or `npm run verify:full`: their
+  `next build` replaces the `.next` folder the dev server uses.
 
 ## Writing tests
 
