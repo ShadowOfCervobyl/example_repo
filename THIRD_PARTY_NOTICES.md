@@ -16,8 +16,8 @@ change made here.
 
 Modified here, so that their paths, skill names and frontmatter fit this
 repository: `ponytail`, `tdd`, `diagnosing-bugs`, `codebase-design` and
-`ux-writing`. `grilling` and `frontend-design` are unchanged from their pinned
-commits.
+`ux-writing`; `.agents/skills/README.md` lists each change. `grilling` and
+`frontend-design` are unchanged from their pinned commits.
 
 Apache-2.0 section 4(b): any `frontend-design` file changed here must say that
 it was changed.
