@@ -119,7 +119,7 @@ jobs:
           fi
           echo "Base of the change: $base"
           echo "sha=$base" >> "$GITHUB_OUTPUT"
-      - name: Check that changed code has tests
+      - name: Check that no test was weakened
         env:
           BASE: ${{ steps.base.outputs.sha }}
         run: npm run check:tests -- --base "$BASE"

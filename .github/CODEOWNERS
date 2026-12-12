@@ -2,28 +2,39 @@
 # See: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
 
 # Default owner — reviewed by at least 1 team member
-*                   @your-org/team
+*                       @your-org/team
 
 # Product documentation — product team reviews
-/product/           @your-org/product
+/product/               @your-org/product
 
 # Design system & tokens — design team + frontend lead
-/design/            @your-org/design @your-org/frontend-lead
-/src/styles/        @your-org/design @your-org/frontend-lead
+/design/                @your-org/design @your-org/frontend-lead
+/src/styles/            @your-org/design @your-org/frontend-lead
 
-# AI tooling, hooks and checks — team lead reviews changes to agent behavior
-CLAUDE.md           @your-org/team-lead
-AGENTS.md           @your-org/team-lead
-/.agents/           @your-org/team-lead
-/.claude/           @your-org/team-lead
-/.cursor/           @your-org/team-lead
-/.gemini/           @your-org/team-lead
-/.husky/            @your-org/team-lead
-/scripts/           @your-org/team-lead
+# AI tooling, hooks, checks and the configs the checks read — team lead reviews
+# changes to agent behavior and to the checks
+CLAUDE.md               @your-org/team-lead
+AGENTS.md               @your-org/team-lead
+/.agents/               @your-org/team-lead
+/.claude/               @your-org/team-lead
+/.cursor/               @your-org/team-lead
+/.gemini/               @your-org/team-lead
+/.husky/                @your-org/team-lead
+/scripts/               @your-org/team-lead
+/package.json           @your-org/team-lead
+/tsconfig.json          @your-org/team-lead
+/eslint.config.js       @your-org/team-lead
+/eslint.config.test.ts  @your-org/team-lead
+/prettier.config.js     @your-org/team-lead
+/.prettierignore        @your-org/team-lead
+/vitest.config.ts       @your-org/team-lead
+/playwright.config.ts   @your-org/team-lead
+/knip.json              @your-org/team-lead
+/.lighthouserc.json     @your-org/team-lead
 
 # CI/CD — devops / team lead
-/.github/           @your-org/team-lead
-/infra/             @your-org/devops
+/.github/               @your-org/team-lead
+/infra/                 @your-org/devops
 
 # Security-sensitive areas — require security review. Auth and middleware do not
 # exist yet: phase 1 adds their owners here when it creates them
