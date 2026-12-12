@@ -6,7 +6,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { checkName, report, runIfEntry, sortFindings, usageError } from "./lib/cli.mjs";
 import { readTextOrUndefined } from "./lib/files.mjs";
-import { git, gitError, listFiles, tryGit } from "./lib/git.mjs";
+import { git, gitError, listFiles, topLevel, tryGit } from "./lib/git.mjs";
 import { stripComments } from "./lib/source.mjs";
 
 const NAME = checkName(import.meta.url);
@@ -221,8 +221,16 @@ function thresholdFindings(root, commit, base, env) {
     );
 }
 
-/** Findings for the repository at `root`, compared with merge-base(`base`, HEAD). */
-export function checkTests({ root = process.cwd(), base = DEFAULT_BASE, env = process.env } = {}) {
+/**
+ * Findings for the git checkout that holds `root` (its top folder or any folder in it), compared
+ * with merge-base(`base`, HEAD). Paths are relative to the top folder.
+ */
+export function checkTests({
+  root: folder = process.cwd(),
+  base = DEFAULT_BASE,
+  env = process.env,
+} = {}) {
+  const root = topLevel(folder, env);
   const present = listFiles(root, env).filter((file) => existsSync(join(root, file)));
   const commit = mergeBase(root, base, env);
   const compared =

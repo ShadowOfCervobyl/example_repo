@@ -982,6 +982,14 @@ describe("main", () => {
     expect(lastLine(result.stdout)).toBe("check-docs: 1 finding(s)");
   });
 
+  it("finds the same from a subfolder as from the repository root", async () => {
+    const root = docsRoot({ "notes.md": md("# Notes", "", "See [gone](missing.md).") });
+    const fromRoot = await runMain(main, [], { cwd: root });
+    const fromSubfolder = await runMain(main, [], { cwd: join(root, "docs") });
+    expect(outputLines(fromRoot.stdout)[0]).toMatch(/^notes\.md:3 link: /);
+    expect(fromSubfolder).toEqual(fromRoot);
+  });
+
   it("returns 2 with git's error on stderr outside a git repository", async () => {
     const result = await runMain(main, [], { cwd: makeTree({ "README.md": md("# Readme") }) });
     expect(result.code).toBe(2);

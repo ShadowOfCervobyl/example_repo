@@ -8,7 +8,7 @@ import { dodFindings } from "./lib/doc-dod.mjs";
 import { entrySizeFindings, pointerFindings } from "./lib/doc-entry.mjs";
 import { markdownFindings, packageFindings, refContext } from "./lib/doc-refs.mjs";
 import { skillFindings, skillLinkFindings } from "./lib/doc-skills.mjs";
-import { gitError, listFiles } from "./lib/git.mjs";
+import { gitError, listFiles, topLevel } from "./lib/git.mjs";
 
 const NAME = checkName(import.meta.url);
 const USAGE = "node scripts/check-docs.mjs [--gate=product]";
@@ -22,10 +22,12 @@ function markdownFiles(root, env) {
 }
 
 /**
- * Every finding for the docs in the git checkout at `root`; `gate: "product"` also flags open
- * TODO(phase-0) markers. Throws when git cannot list the files.
+ * Every finding for the docs in the git checkout that holds `root` (its top folder or any folder in
+ * it), read from the top folder; `gate: "product"` also flags open TODO(phase-0) markers. Throws
+ * when git cannot list the files.
  */
-export function checkDocs({ root = process.cwd(), gate, env = process.env } = {}) {
+export function checkDocs({ root: folder = process.cwd(), gate, env = process.env } = {}) {
+  const root = topLevel(folder, env);
   const context = refContext(root, gate);
   const markdown = markdownFiles(root, env);
   return sortFindings([

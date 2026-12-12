@@ -424,6 +424,29 @@ describe("rule base-ref", () => {
   });
 });
 
+describe("from a subfolder", () => {
+  it("finds the same as from the repository root", async () => {
+    const root = featureRepo({
+      files: {
+        "src/modules/feedback/index.ts": "export const ask = () => 1;\n",
+        "tests/integration/feedback.integration.test.ts": testFile(
+          'import { ask } from "@/modules/feedback";',
+          'it("asks", () => {});',
+        ),
+      },
+    });
+    remove(root, "tests/integration/feedback.integration.test.ts");
+    writeTree(root, { "vitest.config.ts": vitestConfig({ ...THRESHOLDS, lines: 70 }) });
+    commitAll(root, "test: drop a test and lower a threshold");
+    const fromRoot = await runMain(main, [], { cwd: root });
+    const fromSubfolder = await runMain(main, [], { cwd: join(root, "src", "modules") });
+    expect(fromRoot.code).toBe(1);
+    expect(fromRoot.stdout).toContain(" deleted-test: ");
+    expect(fromRoot.stdout).toContain(" coverage-threshold: ");
+    expect(fromSubfolder).toEqual(fromRoot);
+  });
+});
+
 describe("main", () => {
   function repoWithDeletedTest() {
     const root = featureRepo({ withOrigin: false });

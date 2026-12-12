@@ -21,6 +21,14 @@ export function tryGit(root, args, env = process.env) {
   }
 }
 
+/**
+ * The top folder of the git checkout that holds `folder`, so that a check run from a subfolder
+ * reads and compares the same files as from the top. Throws outside a git checkout.
+ */
+export function topLevel(folder, env = process.env) {
+  return git(folder, ["rev-parse", "--show-toplevel"], env).replace(/\r?\n$/, "");
+}
+
 /** The tracked and unignored files under `root` (paths relative to it), each once, sorted. */
 export function listFiles(root, env = process.env) {
   const output = git(root, ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], env);
