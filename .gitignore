@@ -72,3 +72,8 @@ yarn.lock
 pnpm-lock.yaml
 # (uncomment the one you DON'T use)
 # package-lock.json
+
+# Native builds and validation helpers
+.build/
+__pycache__/
+*.pyc

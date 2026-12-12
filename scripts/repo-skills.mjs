@@ -7,6 +7,7 @@ const core = [
   "gam",
   "repo-skills",
   "hygiene",
+  "ci",
   "project-context",
   "ponytail",
   "deslop",

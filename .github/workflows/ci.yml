@@ -1,9 +1,4 @@
-# CI: the checks of `npm run verify` and `npm run verify:full` (e2e: the smoke
-# specs only), plus audit, workflow lint and lighthouse; the jobs are listed in
-# docs/git-and-ci.md (CI). Runs on every push to main and staging, on every pull
-# request, and by hand. Only lighthouse has an `if:`: GitHub reports a job that a
-# condition skips as a success, even when a ruleset requires it.
-
+# Run every gate on staging, main, pull requests and manual checks.
 name: CI
 
 on:
@@ -11,6 +6,13 @@ on:
     branches: [main, staging]
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: "21 4 * * *"
+
+env:
+  GIT_CONFIG_COUNT: "1"
+  GIT_CONFIG_KEY_0: init.defaultBranch
+  GIT_CONFIG_VALUE_0: main
 
 permissions:
   contents: read
@@ -18,7 +20,8 @@ permissions:
 concurrency:
   # A pull request keeps only its newest run. Each push or manual run has a group
   # of its own, so no later run cancels or replaces it.
-  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  group:
+    ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 defaults:
@@ -69,7 +72,11 @@ jobs:
         with:
           node-version-file: .nvmrc
       - name: Audit the dependencies
-        run: npm audit --audit-level=high
+        run: npm audit --audit-level=low
+      - name: Verify policy fixtures
+        run: python3 -B -m unittest discover -s scripts/ci
+      - name: Check OSV and registry status for every locked version
+        run: python3 -B scripts/ci/advisories.py
 
   quality:
     name: quality
@@ -201,10 +208,21 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Restore Next build cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .next/cache
+          key:
+            next-${{ runner.os }}-${{ github.job }}-${{ hashFiles('package-lock.json') }}-${{
+            github.sha }}
+          restore-keys: |
+            next-${{ runner.os }}-${{ github.job }}-${{ hashFiles('package-lock.json') }}-
+      - name: Populate incremental type cache
+        run: npm run typecheck -- --tsBuildInfoFile .next/cache/tsconfig.tsbuildinfo
       - name: Install Chromium for Playwright
         run: npx playwright install --with-deps chromium
       - name: Run the smoke specs (Playwright builds and starts the app)
-        run: npm run test:e2e:smoke
+        run: npm run test:e2e
       - name: Keep the traces of failed tests
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -229,6 +247,17 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Restore Next build cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .next/cache
+          key:
+            next-${{ runner.os }}-${{ github.job }}-${{ hashFiles('package-lock.json') }}-${{
+            github.sha }}
+          restore-keys: |
+            next-${{ runner.os }}-${{ github.job }}-${{ hashFiles('package-lock.json') }}-
+      - name: Populate incremental type cache
+        run: npm run typecheck -- --tsBuildInfoFile .next/cache/tsconfig.tsbuildinfo
       - name: Build the production app
         run: npm run build
 
@@ -274,9 +303,6 @@ jobs:
 
   lighthouse:
     name: lighthouse
-    # Pull requests and manual runs only: a push to main or staging carries a
-    # change that its pull request has already measured.
-    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -291,6 +317,17 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Restore Next build cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .next/cache
+          key:
+            next-${{ runner.os }}-${{ github.job }}-${{ hashFiles('package-lock.json') }}-${{
+            github.sha }}
+          restore-keys: |
+            next-${{ runner.os }}-${{ github.job }}-${{ hashFiles('package-lock.json') }}-
+      - name: Populate incremental type cache
+        run: npm run typecheck -- --tsBuildInfoFile .next/cache/tsconfig.tsbuildinfo
       - name: Build the production app
         run: npm run build
       - name: Run Lighthouse against the budgets in .lighthouserc.json
@@ -299,3 +336,100 @@ jobs:
           configPath: ./.lighthouserc.json
           uploadArtifacts: true
           temporaryPublicStorage: false
+
+  full:
+    name: full verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GITLEAKS_VERSION: 8.30.1
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+    steps:
+      - name: Check out the full history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - name: Install gitleaks
+        run: |
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/$archive" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archive}"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/$archive" | sha256sum --check --strict
+          mkdir -p "$RUNNER_TEMP/bin"
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP/bin" gitleaks
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Restore Next build cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .next/cache
+          key:
+            next-${{ runner.os }}-${{ github.job }}-${{ hashFiles('package-lock.json') }}-${{
+            github.sha }}
+          restore-keys: |
+            next-${{ runner.os }}-${{ github.job }}-${{ hashFiles('package-lock.json') }}-
+      - name: Populate incremental type cache
+        run: npm run typecheck -- --tsBuildInfoFile .next/cache/tsconfig.tsbuildinfo
+      - run: npm run verify:full
+        env:
+          CHECK_TESTS_BASE: origin/main
+
+  apple:
+    name: Apple platforms
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify isolated native targets
+        run: python3 -B scripts/platforms/apple.py verify
+
+  gate:
+    name:
+      ${{ github.event_name == 'push' && github.ref == 'refs/heads/staging' && 'staging verified' ||
+      'delivery verified' }}
+    needs:
+      [
+        secrets,
+        audit,
+        quality,
+        unit,
+        integration,
+        deadcode,
+        e2e,
+        build,
+        docs,
+        actionlint,
+        lighthouse,
+        full,
+        apple,
+      ]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      actions: read
+      checks: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify job conclusions, annotations and warnings
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GATE_NAME:
+            ${{ github.event_name == 'push' && github.ref == 'refs/heads/staging' && 'staging
+            verified' || 'delivery verified' }}
+        run: |
+          python3 -B scripts/ci/policy.py
+          if [[ "$GITHUB_REF" == "refs/heads/main" && "$GITHUB_EVENT_NAME" == "push" ]]; then
+            python3 -B scripts/ci/policy.py "$GITHUB_SHA"
+          fi

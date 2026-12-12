@@ -25,6 +25,7 @@ describe("entry and maintenance", () => {
     const core = contract();
     for (const name of [
       "GAM",
+      "# CI",
       "Ponytail",
       "Deslop",
       "Unslop",

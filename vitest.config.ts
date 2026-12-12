@@ -31,7 +31,7 @@ export default defineConfig({
 
     // Path alias — mirrors tsconfig "paths" so @/ resolves correctly in tests.
     alias: {
-      "@": path.resolve(__dirname, "./src"),
+      "@": path.resolve(import.meta.dirname, "./src"),
     },
 
     // `.only` passes locally but fails the run when CI is set, so a focused test never merges.

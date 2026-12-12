@@ -6,10 +6,10 @@ Every agent, including children and reviewers, must load the full mandatory
 bundle before work and after compaction. Run
 `npm run --silent agent -- "task and paths"` from the root. Without Node or
 shell access read each SKILL.md under `.agents/skills/` in order: gam,
-repo-skills, hygiene, project-context, ponytail, deslop, unslop, orwell-writing,
-caveman, token-efficiency, repo-memory, context-budget. These are mandatory for
-every task. Report any missing file. Read every additional skill applicable to
-the task. Re-evaluate on scope changes.
+repo-skills, hygiene, ci, project-context, ponytail, deslop, unslop,
+orwell-writing, caveman, token-efficiency, repo-memory, context-budget. These
+are mandatory for every task. Report any missing file. Read every additional
+skill applicable to the task. Re-evaluate on scope changes.
 
 Read `docs/development-plan.md` for the current phase and
 `docs/memory/progress.md` for the latest handoff. Inspect status and recent
@@ -39,6 +39,9 @@ and product decisions in `product/decisions/`. Use only public module
 interfaces. Compose pages from registered components. Keep strings in
 `src/content/strings.ts`.
 
+All fixes start from staging. Only the exact verified staging revision may
+advance main.
+
 ## MUST NOT
 
 - Commit directly to staging or main. Push, merge, publish, deploy, tag or open
@@ -67,7 +70,8 @@ All 14 hold before work is called done; details: `docs/definition-of-done.md`.
 6. **Works on the real path.** Seen in the running app, not only in tests.
 7. **Docs updated.** Consistent; `check:docs` passes; decisions recorded.
 8. **Events and budgets hold.** Events fire; a11y and performance budgets met.
-9. **Secure.** No secrets, inputs validated, no high or critical advisory.
+9. **Secure.** No secrets, inputs validated, no vulnerabilities or deprecated
+   packages.
 10. **Independently reviewed.** Fresh reviewer gets the plan and diff, not the
     author's notes; findings fixed or recorded.
 11. **Memory updated.** Progress and gotchas written; follow-ups recorded.
@@ -90,6 +94,7 @@ govern any conflicting procedure.
 - `caveman`: Terse handoffs.
 - `unslop`: Code, text and UI quality.
 - `token-efficiency`: Control token cost.
+- `ci`: Require green staging before promoting the tested SHA to main.
 - `gam`: Run on entry for every agent and every handoff.
 - `repo-skills`: Mandatory project governance for every task.
 - `hygiene`: Required at task entry and exit, including interrupted work.

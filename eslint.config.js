@@ -1,11 +1,11 @@
-// eslint.config.js — ESLint Flat Config (ESLint 9+)
+// eslint.config.js — ESLint Flat Config (ESLint 10+)
 // Docs: https://eslint.org/docs/latest/use/configure/configuration-files-new
 
 import js from "@eslint/js";
 import tseslint from "typescript-eslint";
-import reactPlugin from "eslint-plugin-react";
+import nextPlugin from "@next/eslint-plugin-next";
 import reactHooksPlugin from "eslint-plugin-react-hooks";
-import jsxA11y from "eslint-plugin-jsx-a11y";
+import jsxA11y from "@htmlacademy/eslint-plugin-jsx-a11y";
 
 // Import boundaries (tech/architecture.md, Boundaries and their checks). One list holds every
 // import pattern, and `boundaryRules` gives each scope below its whole list, because a later block's
@@ -130,16 +130,15 @@ export default tseslint.config(
   // React
   {
     plugins: {
-      react: reactPlugin,
+      "@next/next": nextPlugin,
       "react-hooks": reactHooksPlugin,
       "jsx-a11y": jsxA11y,
     },
     rules: {
       // React
-      "react/react-in-jsx-scope": "off", // Not needed with Next.js
-      "react/prop-types": "off", // TypeScript handles this
+      ...nextPlugin.configs.recommended.rules,
       "react-hooks/rules-of-hooks": "error",
-      "react-hooks/exhaustive-deps": "warn",
+      "react-hooks/exhaustive-deps": "error",
 
       // Accessibility (non-negotiable)
       "jsx-a11y/alt-text": "error",
@@ -147,7 +146,7 @@ export default tseslint.config(
       "jsx-a11y/aria-props": "error",
       "jsx-a11y/aria-role": "error",
       "jsx-a11y/interactive-supports-focus": "error",
-      "jsx-a11y/no-autofocus": "warn",
+      "jsx-a11y/no-autofocus": "error",
 
       // TypeScript
       "@typescript-eslint/no-explicit-any": "error",

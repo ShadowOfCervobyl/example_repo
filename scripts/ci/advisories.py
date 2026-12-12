@@ -1,0 +1,69 @@
+"""Check public npm coordinates against current registry and OSV records."""
+import concurrent.futures
+import json
+from pathlib import Path
+import time
+from urllib.parse import quote
+from urllib.request import Request, urlopen
+
+
+def fetch(url, payload=None):
+    data = None if payload is None else json.dumps(payload).encode()
+    for attempt in range(4):
+        try:
+            request = Request(url, data, headers={"Content-Type": "application/json"})
+            with urlopen(request, timeout=20) as response:
+                return json.load(response)
+        except (OSError, ValueError):
+            if attempt == 3:
+                raise
+            time.sleep(2**attempt)
+
+
+def packages(lock):
+    entries = set()
+    for path, entry in lock["packages"].items():
+        if not path:
+            continue
+        if entry.get("deprecated"):
+            raise ValueError(f"Deprecated lock entry at {path}")
+        if not entry.get("resolved", "").startswith("https://registry.npmjs.org/"):
+            raise ValueError(f"Configure a private advisory source for {path}")
+        name = entry.get("name", path.split("node_modules/")[-1])
+        entries.add((name, entry["version"]))
+    if not entries:
+        raise ValueError("Empty dependency inventory")
+    return sorted(entries)
+
+
+def registry(pair):
+    name, version = pair
+    record = fetch(f"https://registry.npmjs.org/{quote(name, safe='@')}/{quote(version)}")
+    if record.get("name") != name or record.get("version") != version:
+        raise ValueError(f"Unverified dependency {name}@{version}")
+    if record.get("deprecated"):
+        raise ValueError(f"Deprecated dependency {name}@{version}")
+
+
+def check_batch(batch):
+    queries = [{"package":{"ecosystem":"npm", "name":n},"version":v} for n,v in batch]
+    results = fetch("https://api.osv.dev/v1/querybatch", {"queries":queries})["results"]
+    if len(results) != len(batch):
+        raise ValueError("Incomplete OSV response")
+    findings = []
+    for pair, result in zip(batch, results):
+        if result.get("next_page_token"):
+            raise ValueError(f"Additional OSV findings for {pair}")
+        for issue in result.get("vulns", []):
+            findings.append(f"{pair}: https://osv.dev/vulnerability/{issue['id']}")
+    if findings:
+        raise ValueError("\n".join(findings))
+
+
+if __name__ == "__main__":
+    locked = packages(json.loads(Path("package-lock.json").read_text()))
+    for index in range(0,len(locked),100):
+        check_batch(locked[index:index+100])
+    with concurrent.futures.ThreadPoolExecutor(max_workers=10) as pool:
+        list(pool.map(registry, locked))
+    print(f"Checked {len(locked)} exact npm versions against OSV and npm")
