@@ -1,13 +1,15 @@
 // Shared helpers for scripts/*.test.mjs: temp trees, temp git repos and CLI runs.
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
-import { devNull, tmpdir } from "node:os";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, vi } from "vitest";
 
 const SCRIPTS_DIR = dirname(fileURLToPath(import.meta.url));
 const roots = new Set();
+// Git for Windows recognizes /dev/null. Node's Windows device path is invalid in git config.
+const emptyGitConfig = "/dev/null";
 
 /** One CLI line per finding: `<file>[:<line>] <rule>: <message> Fix: <fix>`. */
 export const FINDING_LINE = /^(\S+?)(?::(\d+))? ([a-z0-9-]+): (.+) Fix: (.+)$/;
@@ -53,7 +55,7 @@ export function cleanEnv(extra = {}) {
   return {
     ...Object.fromEntries(entries),
     GIT_CONFIG_NOSYSTEM: "1",
-    GIT_CONFIG_GLOBAL: devNull,
+    GIT_CONFIG_GLOBAL: emptyGitConfig,
     ...extra,
   };
 }
@@ -64,7 +66,7 @@ export function isolateEnv() {
     if (isLeaky(key)) vi.stubEnv(key, undefined);
   }
   vi.stubEnv("GIT_CONFIG_NOSYSTEM", "1");
-  vi.stubEnv("GIT_CONFIG_GLOBAL", devNull);
+  vi.stubEnv("GIT_CONFIG_GLOBAL", emptyGitConfig);
 }
 
 export function git(root, ...args) {

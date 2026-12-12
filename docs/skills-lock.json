@@ -86,7 +86,7 @@
   "docs/platforms.md": "git:sha1:4e167e4d533b750b292808aca27e732ace540738",
   "docs/runbooks/incident-response.md": "git:sha1:9222813a2355dca7a5e6c20b2617cb31920383e1",
   "docs/start-a-new-project.md": "git:sha1:f632fc8afe7339806691a46fe28d92a800bf3952",
-  "docs/testing.md": "git:sha1:635c6bac336494501785a30fc3255a656dccd361",
+  "docs/testing.md": "git:sha1:ccf8b5e37be2d39c241007f14de1a55d963a07c7",
   "docs/workflow.md": "git:sha1:3e12d5c976620b5e36e3c4a78957e5dfee8c7319",
   "eslint.config.js": "git:sha1:32905d041210b1fb98723f36a71518e35469f2c6",
   "package.json": "git:sha1:c17ee1503a9c8c44389232e0379f2c2ef20dd1a2",

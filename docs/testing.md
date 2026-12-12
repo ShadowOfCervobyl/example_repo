@@ -140,3 +140,13 @@ Exercise boundary and failure cases, retries, permissions and empty states as
 applicable. A bug requires reproduction first. Record suite counts, current
 revision and real-path evidence. No skipped required tests. Verify the failure
 of a deliberately broken fixture before trusting a new guard.
+
+## Windows portability
+
+Use a checkout with symlinks enabled and LF line endings. On Windows configure
+Git with `git config core.symlinks true` and `git config core.autocrlf false`
+before checkout. Run `npm run skills:check` and
+`npm run test -- scripts/check-tests scripts/lib/files scripts/repo-skills scripts/onboarding`
+for path, skill and test guard regressions. Temporary Git fixtures must use
+Git's portable null path to suppress user configuration. Node's Windows device
+spelling fails in Git for Windows.
