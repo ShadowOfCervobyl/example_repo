@@ -167,8 +167,11 @@ describe("scanSecrets", () => {
   });
 });
 
-/** PATH with node and git only, plus a fake gitleaks when `leaks` is given. */
-function pathFor(leaks) {
+/**
+ * PATH with node and git only, plus a fake gitleaks when `leaks` is given. The fake writes `leaks`
+ * as the git report and `[]` as the dir report, prints nothing and exits with `exitCode`.
+ */
+function pathFor(leaks, { exitCode = 0 } = {}) {
   const dirs = [dirname(process.execPath), execFileSync("git", ["--exec-path"]).toString().trim()];
   if (leaks === undefined) return { PATH: dirs.join(delimiter) };
   const bin = makeTree({
@@ -178,6 +181,7 @@ function pathFor(leaks) {
       'const report = args[args.indexOf("--report-path") + 1];',
       `const leaks = { git: ${JSON.stringify(JSON.stringify(leaks))}, dir: "[]" };`,
       'require("node:fs").writeFileSync(report, leaks[args[0]]);',
+      `process.exitCode = ${exitCode};`,
       "",
     ].join("\n"),
   });
@@ -205,6 +209,12 @@ describe("main", () => {
     const result = await runMain(main, [], { cwd: repo(), env: pathFor(undefined) });
     expect(result.code).toBe(2);
     for (const hint of INSTALL_HINTS) expect(result.stderr).toContain(hint);
+  });
+
+  it("returns 2 when gitleaks exits non-zero and prints nothing", async () => {
+    const result = await runMain(main, [], { cwd: repo(), env: pathFor([], { exitCode: 1 }) });
+    expect(result.code).toBe(2);
+    expect(result.stderr).toContain("failed (exit 1)");
   });
 
   it("returns 2 with usage for an argument", async () => {
