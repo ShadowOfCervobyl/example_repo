@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { contract, route, stale, snapshot } from "./repo-skills.mjs";
-import { violations } from "./lib/composition.mjs";
+import { violations, visualOverrides } from "./lib/composition.mjs";
 
 describe("entry and maintenance", () => {
   it("loads the same bundle from the client entry command", () => {
@@ -85,5 +85,24 @@ describe("page composition", () => {
   });
   it("keeps the demo compliant", () => {
     expect(violations(readFileSync("src/app/page.tsx", "utf8"))).toEqual([]);
+  });
+});
+
+describe("shared visual values", () => {
+  it.each([
+    '<path fill="red"/>',
+    '<circle stroke={"blue"}/>',
+    "const card={padding:12}; const element=<div style={card}/>",
+    '<div className="p-[2rem]" />',
+  ])("identifies %s", (source) => {
+    expect(visualOverrides(source)).toHaveLength(1);
+  });
+  it.each([
+    "const image={width:400}; const node=<img {...image}/>",
+    '<path fill="currentColor"/>',
+    "const card={padding:tokens.space}; const node=<div style={card}/>",
+    '<div className="p-[var(--space)]" />',
+  ])("preserves %s", (source) => {
+    expect(visualOverrides(source)).toHaveLength(0);
   });
 });

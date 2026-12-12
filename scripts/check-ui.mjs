@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { violations } from "./lib/composition.mjs";
+import { violations, visualOverrides } from "./lib/composition.mjs";
 // Checks UI code. In the JavaScript, TypeScript and CSS files under src/, except the generated
 // tokens, tests and the copy in src/content/strings.ts: no raw colours (hex, colour functions,
 // named colours), absolute lengths (px, pt, pc, cm, mm, in, Q) or font stacks; use tokens.
@@ -148,6 +148,10 @@ function fileFindings(root, file) {
   const text = readTextOrUndefined(join(root, file)) ?? "";
   const code = stripComments(text, file.endsWith(".css") ? "css" : "ts");
   const raw = code.split("\n").flatMap((line, index) => lineFindings(file, line, index + 1));
+  if (/\.[jt]sx$/.test(file)) {
+    for (const issue of visualOverrides(text))
+      raw.push({ ...issue, file, rule: "visual-token", fix: NEW_TOKEN });
+  }
   if (!/^src\/app\/(?:.*\/)?page\.[jt]sx?$/.test(file)) return raw;
   return [
     ...raw,

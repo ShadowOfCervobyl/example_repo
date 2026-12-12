@@ -189,3 +189,11 @@ Review focus, borders, density, type, motion and breakpoints across every
 selected platform. Validate references, theme parity and regenerated bindings.
 Keep the current component inventory in `design/components.md` and update
 project-design whenever the direction changes.
+
+## Guard coverage
+
+The UI check parses JSX to catch literal SVG paint, arbitrary class values and
+numeric lengths in directly referenced style objects. ESLint covers inline
+numeric lengths. Review computed styles, indirect aliases and native APIs
+against generated bindings. These checks complement the component-only rule for
+page entry points.

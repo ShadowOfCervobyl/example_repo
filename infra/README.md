@@ -107,3 +107,8 @@ observability).
 | Performance, Web Vitals | `<tool>` | `<link>` |
 | Uptime                  | `<tool>` | `<link>` |
 | Logs                    | `<tool>` | `<link>` |
+
+Use AUTH_URL and AUTH_SECRET for the example auth adapter. A configured
+production workflow maps its protected PROD_AUTH_SECRET to AUTH_SECRET. Set
+values in the environment, never in the template. The sample app does not
+require credentials.

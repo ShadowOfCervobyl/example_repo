@@ -84,7 +84,7 @@ def promotion(sha):
         raise ValueError("The proposed revision is not the current staging tip")
     runs = request(f"actions/workflows/ci.yml/runs?branch=staging&event=push&head_sha={sha}")
     run = runs["workflow_runs"][0]
-    age = datetime.now(timezone.utc) - datetime.fromisoformat(run["created_at"].replace("Z","+00:00"))
+    age = datetime.now(timezone.utc) - datetime.fromisoformat((run.get("run_started_at") or run["created_at"]).replace("Z","+00:00"))
     if run["conclusion"] != "success" or age.total_seconds() > 86400:
         raise ValueError("Require successful staging CI within 24 hours")
     jobs = request(f'actions/runs/{run["id"]}/jobs?filter=latest&per_page=100')["jobs"]
