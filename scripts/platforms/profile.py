@@ -1,5 +1,6 @@
 """Export a new starter from the committed template. Never change the source."""
 from pathlib import Path
+import ast
 import re
 import subprocess
 import sys
@@ -96,13 +97,25 @@ def export(target, dest):
             path.write_text(path.read_text().replace("Apple samples share the token graph.",f"Only the {target} surface is enabled."))
     workflow = dest/CI
     workflow.write_text(workflow.read_text().replace("          python3 -B scripts/platforms/profile.py verify\n",""))
+    workflow.write_text(workflow.read_text().replace("      - name: Lint generated profiles\n        run: python3 -B scripts/platforms/profile.py lint\n",""))
     (dest/"scripts/platforms/profile.py").unlink()
     run(dest,"git","init","-q","-b","staging")
     run(dest,"node","scripts/repo-skills.mjs","--sync")
     run(dest,"node","scripts/repo-skills.mjs","--check")
 
 
-def verify():
+def check_jobs(dest):
+    workflow = (dest/CI).read_text()
+    jobs = workflow.split("\njobs:\n")[1]
+    actual = set(re.findall(r"^    name: (.+)$", jobs, re.M))
+    policy = ast.parse((dest/"scripts/ci/policy.py").read_text())
+    required = next(ast.literal_eval(stmt.value) for stmt in policy.body
+                    if isinstance(stmt, ast.Assign) and stmt.targets[0].id=="REQUIRED")
+    if actual != required or "profile.py" in jobs:
+        raise ValueError(f"Stale generated workflow {actual ^ required}")
+
+
+def verify(lint=False):
     with tempfile.TemporaryDirectory() as work:
         for target in TARGETS:
             dest = Path(work)/target
@@ -112,14 +125,17 @@ def verify():
             if ("  apple:" in (dest/CI).read_text()) != (target in NATIVE or target=="combined"):
                 raise ValueError("Wrong target jobs")
             run(dest,"python3","-B","-m","unittest","discover","-s","scripts/ci")
-            if target in NATIVE:
+            check_jobs(dest)
+            if lint:
+                run(dest,"actionlint")
+            elif target in NATIVE:
                 run(dest,"python3","-B","scripts/platforms/apple.py","verify")
             print("Verified profile",target)
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["verify"]:
-        verify()
+    if sys.argv[1:] in (["verify"],["lint"]):
+        verify(sys.argv[1]=="lint")
     elif len(sys.argv)==3:
         export(sys.argv[1],Path(sys.argv[2]).resolve())
     else:

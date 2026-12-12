@@ -64,3 +64,8 @@ one Apple build. The generated README takes precedence over web examples in
 inherited guides. Combined keeps both stacks. Export is one-time. Run
 `python3 -B scripts/platforms/profile.py verify` on a Mac in the original
 template to test the five exports and isolated Apple builds.
+
+With actionlint installed, run `python3 -B scripts/platforms/profile.py lint` in
+the source template. This checks every exported workflow against its own
+required job set, runs the policy fixtures, and rejects broken dependencies
+between jobs. Generated projects do not re-export themselves.

@@ -152,3 +152,9 @@ Each required job must supply successful step results. The only allowed skipped
 step is uploading browser traces on a failed test when the tests actually
 passed. Missing step evidence and an annotation page too large to inspect block
 promotion.
+
+The audit also checks the CI workflow's pinned action versions against the
+[OSV GitHub Actions ecosystem](https://ossf.github.io/osv-schema/). Keep a full
+commit pin and its matching release version comment when upgrading an action.
+Review the pin against the publisher's release before merging. CI runs both
+verification commands and lints the generated workflows.
