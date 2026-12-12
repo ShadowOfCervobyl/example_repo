@@ -13,7 +13,9 @@ const TYPES = [
   ...["test", "build", "ci", "chore", "revert"],
 ];
 const SUBJECT = new RegExp(`^(?:${TYPES.join("|")})(?:\\([a-z0-9]+(?:-[a-z0-9]+)*\\))?!?: \\S`);
-const GIT_SUBJECT = /^(?:Merge |Revert ")/;
+/** Subjects git and GitHub write (the CI test merge is `Merge <sha> into <sha>`); no other is exempt. */
+const GIT_SUBJECT =
+  /^(?:Merge (?:branch |remote-tracking branch |pull request #\d+ from |tag )\S|Merge [0-9a-f]{7,40} into [0-9a-f]{7,40}$|Revert ".+"$)/;
 const SCISSORS = /^# -+ >8 -+$/;
 const MAX_SUBJECT = 72;
 const FORMAT_FIX =
@@ -71,7 +73,8 @@ export function checkMessage(text, { file = "COMMIT_EDITMSG" } = {}) {
 
 /** Findings for every commit in `range` (`<from>..<to>`), filed under each commit's short SHA. */
 export function checkRange(range, { root = process.cwd(), env = process.env } = {}) {
-  const log = git(root, ["log", "--reverse", "-z", "--format=%h%n%B", range, "--"], env);
+  const args = ["log", "--reverse", "-z", "--format=%h%n%B", "--end-of-options", range, "--"];
+  const log = git(root, args, env);
   return log
     .split("\0")
     .filter((entry) => entry.trim() !== "")
@@ -81,9 +84,20 @@ export function checkRange(range, { root = process.cwd(), env = process.env } = 
     });
 }
 
+/** Why `range` is not `<from>..<to>`: it starts with `-`, or a side of `..` or `...` is empty. */
+function rangeError(range) {
+  if (range.startsWith("-")) return `--range takes <from>..<to>, not an option: ${range}`;
+  const sides = range.split(/\.{2,3}/);
+  if (range === "" || sides.some((side) => side === ""))
+    return `--range needs both sides of <from>..<to>: "${range}"`;
+  return undefined;
+}
+
 function parseArgs(argv) {
   if (argv[0] === "--range") {
-    return argv.length === 2 ? { range: argv[1] } : { error: "--range takes one <from>..<to>." };
+    if (argv.length !== 2) return { error: "--range takes one <from>..<to>." };
+    const error = rangeError(argv[1]);
+    return error === undefined ? { range: argv[1] } : { error };
   }
   if (argv.length === 1 && !argv[0].startsWith("-")) return { file: argv[0] };
   return { error: argv.length === 0 ? "missing <msg-file>." : `bad arguments: ${argv.join(" ")}` };

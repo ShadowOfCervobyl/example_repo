@@ -1,4 +1,6 @@
 // @vitest-environment node
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { checkMessage, checkRange, main } from "./check-commit-msg.mjs";
 import {
@@ -129,15 +131,23 @@ describe("checkMessage body", () => {
 describe("git-generated subjects", () => {
   it.each([
     "Merge branch 'main' into feat/login",
+    "Merge branch 'feature'",
     "Merge pull request #12 from example/feat-login",
     "Merge remote-tracking branch 'origin/main'",
+    "Merge tag 'v1.2.0'",
+    `Merge ${"4f2a9c1e".repeat(5)} into ${"7b3d0e5a".repeat(5)}`,
     'Revert "feat: add login"',
     `Revert "feat: ${"a".repeat(70)}"`,
   ])("accepts %j", async (subject) => {
     expect(await check(`${subject}\n`)).toEqual([]);
   });
 
-  it.each(["Merged the login work", "Revert the login work"])("flags %j", async (subject) => {
+  it.each([
+    "Merged the login work",
+    "Revert the login work",
+    "Merge everything into one big change",
+    'Revert "feat: add login',
+  ])("flags %j", async (subject) => {
     expect(await check(`${subject}\n`)).toMatchObject([{ rule: "subject-format", line: 1 }]);
   });
 });
@@ -165,6 +175,13 @@ describe("checkRange", () => {
     const { root } = repoWithCommits("bad message");
     expect(expectWellFormed(await checkRange("feature..feature", { root }))).toEqual([]);
   });
+
+  it("passes the range to git as a revision, never as an option", async () => {
+    const { root } = repoWithCommits("feat: one");
+    const output = join(makeTree(), "log.txt");
+    expect(() => checkRange(`--output=${output}`, { root })).toThrow();
+    expect(existsSync(output)).toBe(false);
+  });
 });
 
 describe("main", () => {
@@ -190,6 +207,32 @@ describe("main", () => {
     expect(
       outputLines(result.stdout)[0].startsWith(`${shortSha(root, shas[1])}:1 subject-format: `),
     ).toBe(true);
+    expect(lastLine(result.stdout)).toBe("check-commit-msg: 1 finding(s)");
+  });
+
+  it("returns 2 for a --range that starts with -, and git writes no file", async () => {
+    const { root } = repoWithCommits("feat: one");
+    const output = join(makeTree(), "log.txt");
+    const result = await runMain(main, ["--range", `--output=${output}`], { cwd: root });
+    expect(result.code).toBe(2);
+    expect(result.stderr).toMatch(/usage/i);
+    expect(existsSync(output)).toBe(false);
+  });
+
+  it.each(["..HEAD", "HEAD..", "...HEAD", "HEAD...", ""])(
+    "returns 2 for the range %j, which has an empty side",
+    async (range) => {
+      const { root } = repoWithCommits("feat: one");
+      const result = await runMain(main, ["--range", range], { cwd: root });
+      expect(result.code).toBe(2);
+      expect(result.stderr).toMatch(/usage/i);
+    },
+  );
+
+  it("checks a symmetric range main...feature", async () => {
+    const { root } = repoWithCommits("feat: one", "bad message");
+    const result = await runMain(main, ["--range", "main...feature"], { cwd: root });
+    expect(result.code).toBe(1);
     expect(lastLine(result.stdout)).toBe("check-commit-msg: 1 finding(s)");
   });
 
