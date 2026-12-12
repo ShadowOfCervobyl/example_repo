@@ -14,10 +14,12 @@ accessible authentication (3.3.8). Each has a rule below.
 - Lint: `npm run lint` runs the jsx-a11y rules (alt text, valid anchors, ARIA
   props and roles, focusable interactive elements, no autofocus).
 - axe: each critical journey in `product/prd.md` has a Playwright smoke spec in
-  `tests/e2e/`, tagged `@smoke`. It runs `@axe-core/playwright` with the tags
-  wcag2a, wcag2aa, wcag21a, wcag21aa and wcag22aa, and expects zero violations.
-  `npm run test:e2e:smoke` runs the smoke specs; `npm run verify:full` and CI
-  run them with the rest of e2e.
+  `tests/e2e/`, tagged `@smoke`. After each step that changes the page, it calls
+  `expectNoAxeViolations` from `tests/e2e/axe.ts`, which runs
+  `@axe-core/playwright` with the tags wcag2a, wcag2aa, wcag21a, wcag21aa and
+  wcag22aa and expects zero violations. `npm run test:e2e:smoke` runs the smoke
+  specs; `npm run verify:full` runs them with the rest of e2e, and CI runs them
+  (`docs/git-and-ci.md`, CI).
 - By hand: axe finds about half of all issues (Deque puts it at 57% on average),
   so check every UI change with the keyboard only, with a screen reader
   (VoiceOver on macOS and iOS, NVDA on Windows, TalkBack on Android), at 200%

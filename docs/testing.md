@@ -46,8 +46,13 @@ come back unseen. The skill `diagnosing-bugs` helps find the cause first.
 - Tests that need a database run against a local or CI database with the
   migrations applied, never against staging or production.
 - The critical journeys are listed in `product/prd.md`. Each smoke spec walks
-  its journey and runs axe; the tags and the zero-violation rule are in
+  its journey and calls `expectNoAxeViolations` from `tests/e2e/axe.ts` after
+  each step that changes the page; the tags and the zero-violation rule are in
   `design/accessibility.md` (How it is checked).
+- Playwright runs the specs in Chromium against the production build: it runs
+  `npm run build`, then `npm run start` on port 3100 (`playwright.config.ts`).
+  It uses the Chrome that `CHROME_PATH` names when that is set, and otherwise
+  its own Chromium (`npx playwright install chromium`).
 
 ## Writing tests
 

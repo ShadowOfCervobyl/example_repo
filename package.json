@@ -19,7 +19,6 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:e2e:smoke": "playwright test --grep @smoke",
-    "test:a11y": "vitest run tests/accessibility",
     "tokens:build": "node scripts/build-tokens.mjs",
     "tokens:check": "node scripts/build-tokens.mjs --check",
     "deadcode": "knip",
@@ -48,6 +47,7 @@
     "react-dom": "19.x"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^9.x",
     "@playwright/test": "^1.x",
     "@tailwindcss/postcss": "^4.3.5",
