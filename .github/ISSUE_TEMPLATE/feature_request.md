@@ -17,17 +17,16 @@ assignees: ""
 
 ## User Story
 
-<!-- As a [user type], I want to [action] so that [benefit]. -->
+<!-- The story format of product/user-stories.md, for one persona in product/personas.md. -->
 
-As a [USER TYPE], I want to [ACTION] so that [BENEFIT].
+As [persona], I want [goal], so that [outcome].
 
 ## Acceptance Criteria
 
-<!-- Testable conditions that define "done". What must be true for this to be complete? -->
+<!-- Conditions a test can check, in Given, When, Then form: the happy path and at least one error or edge case (product/user-stories.md). -->
 
-- [ ]
-- [ ]
-- [ ]
+- [ ] Given [context], when [action], then [observable result].
+- [ ] Given [error or edge case], when [action], then [how it recovers].
 
 ## Design & UX Considerations
 
@@ -39,10 +38,11 @@ As a [USER TYPE], I want to [ACTION] so that [BENEFIT].
 
 ## Priority
 
-- [ ] 🔴 Must Have — critical for the product to function
-- [ ] 🟠 Should Have — important but not blocking launch
-- [ ] 🟡 Nice to Have — adds value but can be deferred
-- [ ] 🟢 Future Consideration — log for the roadmap
+<!-- As the Scope section of product/prd.md defines it. -->
+
+- [ ] P0: must ship
+- [ ] P1: should ship
+- [ ] P2: could ship
 
 ## Alternatives Considered
 

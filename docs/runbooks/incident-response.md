@@ -10,11 +10,11 @@ users waits for the user's yes (`AGENTS.md`).
 1. Check the error tracking tool for a spike and the release it started with
    (`infra/README.md`, Monitoring).
 2. Check the host's deploy status.
-3. Classify the incident:
-   - P0: user data exposed, or auth bypassed.
-   - P1: a critical journey is down for everyone.
-   - P2: degraded, or down for some users.
-   - P3: minor.
+3. Classify the incident by severity (`docs/glossary.md`):
+   - SEV1: user data exposed, or auth bypassed.
+   - SEV2: a critical journey is down for everyone.
+   - SEV3: degraded, or down for some users.
+   - SEV4: minor.
 
 ## 2. Contain
 

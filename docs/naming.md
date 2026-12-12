@@ -44,7 +44,7 @@ in `scripts/`.
 | Module-level constants        | SCREAMING_SNAKE                            | `MAX_RETRY_COUNT`                     |
 | Config objects                | camelCase                                  | `authConfig`                          |
 | Environment variables         | SCREAMING_SNAKE                            | `DATABASE_URL`                        |
-| Variables the browser may see | `NEXT_PUBLIC_` prefix                      | `NEXT_PUBLIC_SITE_URL`                |
+| Variables the browser may see | `NEXT_PUBLIC_` prefix                      | `NEXT_PUBLIC_APP_URL`                 |
 | Test ids                      | kebab-case, the fallback when no role fits | `data-testid="order-total"`           |
 
 - Name things for what they hold or do: `invoiceDueDate`, not `date2`. Never

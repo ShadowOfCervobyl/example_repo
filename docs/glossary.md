@@ -80,7 +80,9 @@ change (`docs/workflow.md`).
 used by other code only through its `index.ts` (`tech/architecture.md`). In this
 repository's docs a bare "module" means this; the `codebase-design` skill uses
 the word for any unit with an interface, such as a function, a class or a
-package.
+package. That skill's ban on "component", "service", "API" and "boundary"
+applies to describing module design; Public API, Trust boundary and a React
+component keep their meanings here.
 
 **North Star metric.** The one number that best captures the value users get
 from the product. Defined, with its input and guardrail metrics, in
@@ -101,6 +103,9 @@ such as `.github/copilot-instructions.md` ([agent-tools.md](agent-tools.md)).
 **PRD.** Product requirements document: what the product does, for whom, and
 what is in and out of scope (`product/prd.md`).
 
+**Priority.** How much a capability, story or feature request matters to the
+release: P0 must ship, P1 should, P2 could (`product/prd.md`, Scope).
+
 **Progress file.** `docs/memory/progress.md`: what was done, what is next and
 what is open, read at the start of every session.
 
@@ -113,6 +118,10 @@ that other code may use.
 **Server Component.** A React component that renders on the server and sends no
 JavaScript to the browser; the default in the Next.js App Router
 ([coding-standards.md](coding-standards.md#react-and-nextjs)).
+
+**Severity.** How bad an incident or a bug is, from SEV1, the worst, to SEV4
+(`docs/runbooks/incident-response.md`, Triage). The bug report's four words,
+Critical, High, Medium and Low, map to SEV1 to SEV4 in that order.
 
 **Skill.** A procedure an agent loads when a task needs it: a folder in
 `.agents/skills/` with a `SKILL.md`. `AGENTS.md` (Skills) says which skill fits
@@ -138,4 +147,5 @@ pass; `npm run verify:full` adds the slow ones (`docs/git-and-ci.md`).
 
 **Vertical slice.** One user story built end to end, from screen to data, with
 its copy, events and tests, so it works on its own (`docs/development-plan.md`,
-Phase 2).
+Phase 2). The `tdd` skill uses the words for one test and the code that makes it
+pass (a tracer bullet); in this repository a vertical slice is a whole story.
