@@ -32,3 +32,10 @@ service, name the trigger: deploy cadence, scaling or isolation.
 
 What gets easier, what gets harder, which docs, checks and packages change, and
 when to look at this decision again.
+
+## Verification and evolution
+
+Name the invariant and the test that fails if it breaks. Describe rollout,
+rollback and the condition for reconsidering this decision. Identify the
+affected skills, platform guides and module owners. Link the superseded record
+and update its status when accepted.

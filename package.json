@@ -28,7 +28,10 @@
     "gitleaks": "node scripts/gitleaks-local.mjs",
     "verify": "node scripts/verify.mjs",
     "verify:full": "node scripts/verify.mjs --full",
-    "prepare": "husky"
+    "prepare": "husky",
+    "agent": "node scripts/repo-skills.mjs",
+    "skills:sync": "node scripts/repo-skills.mjs --sync",
+    "skills:check": "node scripts/repo-skills.mjs --check"
   },
   "lint-staged": {
     "*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}": [

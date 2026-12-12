@@ -1,85 +1,58 @@
-# AGENTS.md
-
-Rules for every agent in this repository, a project template for a web app,
-mobile app, landing page or full product. Default stack: Next.js App Router,
-TypeScript, Tailwind CSS on design tokens, Vitest, Playwright; an ADR can
-replace it. A rule lives here once; the docs explain it, and if one disagrees,
-fix the doc. Checks enforce most rules; each finding says how to fix it.
+# Agent entry
 
 ## Session
 
-- Start: read `docs/memory/progress.md`, run `git log -10` and `npm run verify`,
-  then pick one task.
-- End: update `docs/memory/progress.md`, add what surprised you to
-  `docs/memory/gotchas.md`, update the docs your change made stale, commit.
-- One task per session. Search before opening; read sections, not whole files
-  (`docs/context-and-memory.md`).
+Every agent, including children and reviewers, must load the full mandatory
+bundle before work and after compaction. Run
+`npm run --silent agent -- "task and paths"` from the root. Without Node or
+shell access read each SKILL.md under `.agents/skills/` in order: gam,
+repo-skills, hygiene, project-context, ponytail, deslop, unslop, orwell-writing,
+caveman, token-efficiency, repo-memory, context-budget. These are mandatory for
+every task. Report any missing file. Read every additional skill applicable to
+the task. Re-evaluate on scope changes.
+
+Read `docs/development-plan.md` for the current phase and
+`docs/memory/progress.md` for the latest handoff. Inspect status and recent
+history. At close follow `docs/workflow.md` and `docs/definition-of-done.md`.
+Update memory and remove your temporary artifacts. Report any missing gate.
 
 ## Modes
 
-- **Answer**: questions and reviews; no writes.
-- **Small change**: say it in one sentence, with nothing on the approval list;
-  still test first.
-- **Planned change**: write a plan file in `docs/plans/` first.
-- Unclear request: ask numbered questions, each with a recommended answer.
+Answer read-only. For a small change state one testable sentence. Otherwise
+agree a plan in `docs/plans/`. Search before asking for decisions.
 
 ## Phases
 
-Each phase starts after the previous gate; details: `docs/development-plan.md`.
-
-0. **Define**: complete the `product/` docs with the user. Gate: user sign-off
-   and `npm run check:docs -- --gate=product` clean (no `TODO(phase-0)` left).
-1. **Architect**: stack ADR, module map, data model, design-system foundation,
-   tracking plan, CI and environments. Gate: user sign-off.
-2. **Build** in vertical slices, test first. Gate: each slice meets the DoD.
-3. **Verify**: `npm run verify:full`, real path, fresh review. Gate: all pass.
-4. **Sign-off and commit**. Gate: the user signs off; the work is committed.
-5. **Launch and learn**: release when the user says. Gate: metrics reviewed.
+0. Define. Product gate and user sign-off.
+1. Architect. Agree ADRs, design and tests. Obtain sign-off.
+2. Build. Deliver tested vertical slices.
+3. Verify. Run all suites, exercise the real path and review independently.
+4. Sign-off and commit. Require both before declaring done.
+5. Launch and learn. Release when authorized and review outcomes.
 
 ## MUST
 
-- Work inside the approved scope; commit on a feature branch with a conventional
-  message (`docs/workflow.md`).
-- Before fixing a bug, write a regression test that fails on the current code.
-- Take colour, space, type, radius, shadow and motion only from
-  `design/tokens/`, then run `npm run tokens:build`; icons only from
-  `src/components/icons`.
-- Keep user-facing copy in `src/content/strings.ts`, written to
-  `product/voice-and-tone.md`; `npm run check:ui` rejects banned phrases.
-- Type analytics events in `src/lib/analytics` as `object_action` snake_case
-  (`docs/analytics.md`); map each to a metric in `product/metrics.md`.
-- Use another module only through `@/modules/<name>` (its `index.ts`).
-- Record each decision: ADRs in `tech/decisions/`, product decisions in
-  `product/decisions/`.
-- Ask the user before any change `docs/guardrails.md` lists as needing approval
-  (such as a dependency, schema, auth, CI, environment variables, payments or
-  deleting files).
+Follow the master plan, mandatory skills, `docs/guardrails.md`, `docs/naming.md`
+and `docs/coding-standards.md`. Commit locally on a feature branch. Run
+regression tests before fixes. Document technical decisions in `tech/decisions/`
+and product decisions in `product/decisions/`. Use only public module
+interfaces. Compose pages from registered components. Keep strings in
+`src/content/strings.ts`.
 
 ## MUST NOT
 
-- Commit straight to `staging` or `main`; push, tag, deploy or publish, or open
-  or merge a pull request, unless the user says so.
-- Use `--no-verify`, force-push, `git reset --hard` or rewrite pushed history.
-- Edit, skip or delete a failing test you think is wrong. Stop, ask the user,
-  log it in `docs/memory/progress.md`.
-- Disable a lint rule, lower a threshold or weaken a check to get green.
-- Hard-code colours, px sizes or font stacks; edit the generated
-  `src/styles/tokens.css` or `src/styles/tokens.ts`.
-- Read `.env`, `.env.local`, `.env.*.local`, `.env.production` or
-  `.env.staging`, or commit a secret. Variable names live in `.env.example`.
+- Commit directly to staging or main. Push, merge, publish, deploy, tag or open
+  a PR without user authorization.
+- Force push, reset hard, bypass hooks, weaken tests or lower thresholds. If a
+  test seems wrong, stop that change, log it and ask.
+- Read secret environment files or commit secrets. Use `.env.example` for names.
+- Hardcode visual values or edit generated bindings.
 
 ## Commands
 
-```bash
-npm ci                 # install; also sets up the git hooks
-npm run dev            # dev server on http://localhost:3000
-npm run verify         # fast checks, one line each; must pass
-npm run verify:full    # verify, then integration, e2e with axe, build
-npm run tokens:build   # after editing design/tokens/
-npm run check:docs -- --gate=product   # phase 0 gate
-```
-
-Run one check alone with `npm run <name>`, using the name verify prints.
+Run `npm ci` for setup, `npm run dev` for web, `npm run verify` for fast checks
+and `npm run verify:full` before completion. Use `npm run tokens:build` after
+token changes and `npm run check:docs -- --gate=product` before architecture.
 
 ## Definition of done
 
@@ -87,11 +60,10 @@ All 14 hold before work is called done; details: `docs/definition-of-done.md`.
 
 1. **Built to plan.** Every acceptance criterion of the approved plan or the
    small change is met.
-2. **Conventions followed.** `docs/coding-standards.md` and `docs/naming.md`.
+2. **Conventions followed.** Master plan, repo skills, naming and rules.
 3. **Tests first.** Red for the right reason, then green; happy and edge cases.
-4. **Verify passes.** `npm run verify` exits 0; `npm run verify:full` too for
-   user-facing or cross-module changes.
-5. **Clean and lean.** Lint, types, format clean; ponytail followed; deslop run.
+4. **Verify passes.** All suites green on final code via `npm run verify:full`.
+5. **Clean and lean.** Hygiene complete. No debris or disabled checks.
 6. **Works on the real path.** Seen in the running app, not only in tests.
 7. **Docs updated.** Consistent; `check:docs` passes; decisions recorded.
 8. **Events and budgets hold.** Events fire; a11y and performance budgets met.
@@ -99,52 +71,60 @@ All 14 hold before work is called done; details: `docs/definition-of-done.md`.
 10. **Independently reviewed.** Fresh reviewer gets the plan and diff, not the
     author's notes; findings fixed or recorded.
 11. **Memory updated.** Progress and gotchas written; follow-ups recorded.
-12. **Signed off.** By the user or whoever asked.
-13. **Committed; pushed only when told.** Conventional message, hooks on.
+12. **Signed off.** Prompt initiator accepts the final result.
+13. **Committed; pushed only when told.** Local SHA, hooks on.
 14. **Evidence for every claim.** Results shown; partial work called partial.
 
 ## Docs index
 
-- Process: `docs/development-plan.md`, `docs/workflow.md`,
-  `docs/definition-of-done.md`, `docs/guardrails.md`,
-  `docs/context-and-memory.md`, `docs/git-and-ci.md`, `docs/plans/`,
-  `docs/start-a-new-project.md`, `docs/checklists/`, `docs/runbooks/`
-- Engineering: `docs/coding-standards.md`, `docs/naming.md`, `docs/testing.md`,
-  `docs/analytics.md`, `docs/agent-tools.md`, `docs/glossary.md`,
-  `docs/research/`
-- Product (phase 0): `product/README.md`, `product/vision-and-strategy.md`,
-  `product/personas.md`, `product/positioning.md`,
-  `product/competitive-analysis.md`, `product/go-to-market.md`,
-  `product/prd.md`, `product/metrics.md`, `product/brand.md`,
-  `product/voice-and-tone.md`, `product/roadmap.md`, `product/user-stories.md`,
-  `product/assumptions.md`, `product/open-questions.md`, `product/decisions/`
-- Design: `design/design-system.md`, `design/tokens/`, `design/components.md`,
-  `design/accessibility.md`, `design/ux-guidelines.md`,
-  `design/design-workflow.md`, `design/ux-flows/`
-- Tech: `tech/architecture.md`, `tech/tech-stack.md`, `tech/data-model.md`,
-  `tech/api-spec.md`, `tech/security.md`, `tech/performance.md`, `tech/seo.md`,
-  `tech/decisions/`, `infra/README.md`
+Start with `docs/agent-tools.md`, `docs/context-and-memory.md`,
+`docs/start-a-new-project.md`, `docs/testing.md`, `docs/observability.md`,
+`docs/analytics.md`, `tech/architecture.md`, `design/design-system.md` and
+`product/README.md`.
 
 ## Skills
 
-Read `.agents/skills/<name>/SKILL.md` for the skill that fits the task; where it
-disagrees with this file or the docs indexed here, this file and those docs win.
+Read the corresponding SKILL.md. The mandatory bundle and approved repo rules
+govern any conflicting procedure.
 
-- `plan-a-change`: a Planned change; write the plan file, then work it.
-- `grilling`: a request or plan is unclear; question the user.
-- `tdd`: any behaviour change; red, green, refactor.
-- `diagnosing-bugs`: something is broken, failing or slow.
-- `codebase-design`: designing a module, its interface or its seams.
-- `ponytail`: any coding task; the smallest change that fully works.
-- `deslop`: before review; strip generic machine-written patterns.
-- `independent-review`: before sign-off; fresh-context review of plan and diff.
-- `repo-memory`: session start and end; progress, gotchas, handoff notes.
-- `context-budget`: long tasks; keep context small and work resumable.
-- `product-definition`: phase 0; fill the `product/` templates with the user.
-- `design-system`: changing tokens, icons or components; adding a colour.
-- `accessibility`: any UI change; WCAG 2.2 AA and the axe smoke specs.
-- `analytics-tracking`: adding or changing an analytics event.
-- `frontend-design`: phase 1; propose type, palette and layout options for the
-  direction in `product/brand.md`; `design-system` turns the choice into tokens.
-- `ux-writing`: writing interface copy: labels, errors, empty states.
-- `orwell-writing`: writing docs or prose in plain, concrete English.
+- `caveman`: Terse handoffs.
+- `unslop`: Code, text and UI quality.
+- `token-efficiency`: Control token cost.
+- `gam`: Run on entry for every agent and every handoff.
+- `repo-skills`: Mandatory project governance for every task.
+- `hygiene`: Required at task entry and exit, including interrupted work.
+- `project-context`: Read on entry and update alongside project decisions.
+- `project-architecture`: Apply the current module map and boundary decisions.
+- `project-stack`: Use the selected runtimes, commands and integration
+  conventions.
+- `project-design`: Use current brand decisions and the actual component
+  catalog.
+- `product-management`: Shape a problem, PRD, roadmap, experiment or backlog.
+- `discovery`: Research markets, competitors, APIs and uncertain claims.
+- `visual-design`: Develop or revise visual direction, brand and interactions.
+- `platforms`: Select and verify web, landing, iOS, Android or macOS profiles.
+- `data-systems`: Design storage, migrations, caching, search and retrieval.
+- `delivery`: Operate CI, infrastructure, releases and reliability.
+- `assurance`: Review privacy, security, access and data handling.
+- `engineering`: Implement APIs, web features, extensions and performance work.
+- `growth`: Evaluate search, acquisition, experiments, pricing and launch.
+- `media`: Plan imagery, video, motion, diagrams and sound.
+- `knowledge`: Manage durable memory, documentation, learning and agent
+  workflows.
+- `plan-a-change`: Plan scope.
+- `grilling`: Resolve ambiguity.
+- `tdd`: Behavior changes.
+- `diagnosing-bugs`: Failures.
+- `codebase-design`: Module seams.
+- `ponytail`: Minimal diff.
+- `deslop`: Review edits.
+- `independent-review`: Fresh probes.
+- `repo-memory`: Record handoffs.
+- `context-budget`: Long tasks.
+- `product-definition`: Define the product.
+- `design-system`: Tokens and components.
+- `accessibility`: All UI.
+- `analytics-tracking`: Events.
+- `frontend-design`: Design options.
+- `ux-writing`: Legacy reference, excluded from routing.
+- `orwell-writing`: Clear prose.

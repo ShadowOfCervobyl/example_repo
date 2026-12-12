@@ -1,9 +1,9 @@
 # Agent tools
 
 How each coding agent finds the rules in `AGENTS.md` and the skills in
-`.agents/skills`. The rules live only in `AGENTS.md`; every other entry file
-points to it, and `docs/context-and-memory.md` (Always-loaded files) gives their
-size limits. The tool facts here come from
+`.agents/skills`. The entry contract lives in `AGENTS.md`; every other entry
+file points to it, and `docs/context-and-memory.md` (Always-loaded files) gives
+their size limits. The tool facts here come from
 `docs/research/agentic-repo-practices.md`, checked on 2026-12-11. Tools change
 often: before you build on a fact, check it and its source there.
 
@@ -105,6 +105,46 @@ pointer like the three in this repository: a few lines that send it to
   reports a folder in `.agents/skills` without `SKILL.md`. `AGENTS.md` (Skills)
   says which skill fits which task; the check reports a skill that list does not
   name, and a name in it with no skill folder.
+
+## Living skills
+
+Every agent runs `npm run --silent agent -- "task path"` or reads all mandatory
+skills in the entry file directly. Load the complete compact GAM, even when the
+host only advertises metadata. Use the same entry in every delegated brief. Read
+the suggested procedures and any further ones required by actual scope. The
+router suggests additional skills for ambiguous prompts. The mandatory set is
+fixed. Never put secrets, private prompts or personal data in command arguments.
+Supply sanitized keywords.
+
+For example, a mobile tracking change needs the platform, UI, analytics, consent
+and test procedures. A question about a recorded decision needs the decision and
+project context. Avoid copying the whole library into prompts. Summarize
+selected skills, inputs and proof in the handoff. CI can validate files and
+outputs. A client that ignores instructions cannot attest to reading them.
+
+### Maintain with the code
+
+1. Inspect `npm run skills:check` and the diff. A changed project rule,
+   decision, UI surface, module entry, product file or package invalidates the
+   reviewed snapshot. Resolve stale content before refreshing it.
+2. Keep reusable principles in repo-skills. Update project-context and the
+   relevant project-architecture, project-stack or project-design skill with
+   actual choices and examples. Replace obsolete starter material. Read the
+   affected guide and rerun its check.
+3. For a new recurring procedure add a folder under `.agents/skills/` with a
+   concise SKILL.md, trigger, inputs, steps, failure cases and proof. Include a
+   realistic example. Register its name in the Skills list, add a trigger to
+   `scripts/repo-skills.mjs`, test positive and negative routing, and record
+   provenance. Keep large reference material outside startup.
+4. Run `npm run skills:sync` after review. Inspect and commit
+   `docs/skills-lock.json` with the change. CI compares current Git blob
+   fingerprints to reviewed sources. A hash refresh alone cannot establish
+   semantic correctness. The reviewer must compare the decision and skill, or
+   document why no instruction changed.
+5. Check on a clean client without global skills. Test a read-only question, a
+   bug, a design change, a handoff, a conflicting recalled instruction and a
+   stale ADR. Verify the client applies hygiene and leaves sign-off pending
+   until acceptance.
 
 ## MCP servers
 

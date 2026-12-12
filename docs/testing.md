@@ -129,5 +129,14 @@ Checks back the rule:
 | `npm run verify`           | the fast checks, with coverage and `check:tests`     |
 | `npm run verify:full`      | verify, then the slow checks (`AGENTS.md`, Commands) |
 
-Run `npm run verify:full` before a pull request with a user-facing or
-cross-module change (`docs/git-and-ci.md`, Hooks).
+Run `npm run verify:full` before closing any change (`docs/git-and-ci.md`,
+Hooks).
+
+## Acceptance evidence
+
+For each criterion write one public behavior test, run it and capture the
+expected failure. Implement only enough for green. Refactor with tests running.
+Exercise boundary and failure cases, retries, permissions and empty states as
+applicable. A bug requires reproduction first. Record suite counts, current
+revision and real-path evidence. No skipped required tests. Verify the failure
+of a deliberately broken fixture before trusting a new guard.

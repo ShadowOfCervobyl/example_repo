@@ -144,7 +144,10 @@ function markerFinding(file, code, match, effect) {
 }
 
 function callFindings(file, text) {
-  const code = stripComments(text, "ts");
+  const code = stripComments(text, "ts").replace(
+    /"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/g,
+    (literal) => literal[0] + " ".repeat(literal.length - 2) + literal.at(-1),
+  );
   return MARKERS.flatMap(({ pattern, effect }) =>
     [...code.matchAll(pattern)].map((match) => markerFinding(file, code, match, effect)),
   );

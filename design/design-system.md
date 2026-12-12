@@ -179,3 +179,13 @@ typeface changes the direction the user chose then, so ask the user first.
    `var(--color-<name>)`.
 5. Commit the JSON with both generated files. `npm run verify` runs
    `tokens:check` and `check:ui`.
+
+## Product-wide governance
+
+One project owns one token source. Derive semantic roles from primitive values,
+component decisions from semantic roles and platform bindings from the same
+source. Keep visual constants in the source only. Add missing roles before use.
+Review focus, borders, density, type, motion and breakpoints across every
+selected platform. Validate references, theme parity and regenerated bindings.
+Keep the current component inventory in `design/components.md` and update
+project-design whenever the direction changes.

@@ -1,10 +1,26 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { contract, route, stale, snapshot } from "./repo-skills.mjs";
 import { violations } from "./lib/composition.mjs";
 
 describe("entry and maintenance", () => {
+  it("loads the same bundle from the client entry command", () => {
+    const text = execFileSync(
+      process.execPath,
+      ["scripts/repo-skills.mjs", "fix", "mobile", "tracking"],
+      { encoding: "utf8" },
+    );
+    expect(text).toContain(contract());
+    expect(text).toContain("analytics-tracking");
+    expect(text).toContain("platforms");
+  });
+  it("checks the live project without writing", () => {
+    expect(
+      execFileSync(process.execPath, ["scripts/repo-skills.mjs", "--check"], { encoding: "utf8" }),
+    ).toBe("");
+  });
   it("provides the mandatory contract on every task", () => {
     const core = contract();
     for (const name of [

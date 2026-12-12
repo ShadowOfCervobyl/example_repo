@@ -58,3 +58,11 @@ To contribute, see `CONTRIBUTING.md`.
 MIT, copyright abyssLabs (`LICENSE`). Skills copied from other projects keep
 their own licences (`THIRD_PARTY_NOTICES.md`). A project made from this template
 chooses its own licence (`docs/start-a-new-project.md`).
+
+## Agent startup
+
+Read `AGENTS.md`. Run `npm run --silent agent -- "task and paths"` to load the
+mandatory contract and select task skills. Keep project skills current with
+`docs/agent-tools.md`. See `docs/platforms.md` for platform selection,
+`docs/observability.md` for signal rules and `docs/definition-of-done.md` for
+completion evidence.

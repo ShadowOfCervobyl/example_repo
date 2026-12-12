@@ -56,23 +56,26 @@ notes, and how to keep context small on a long task (skill `context-budget`):
    current code (`docs/testing.md`, skill `tdd`). When a bug's cause is not
    clear, find it with skill `diagnosing-bugs`.
 3. Write the smallest code that makes it pass (skill `ponytail`). For UI, follow
-   the skills `design-system`, `accessibility` and `ux-writing`;
+   the skills `design-system`, `project-design` and `accessibility`;
    `frontend-design` only proposes, in phase 1, type, palette and layout options
    for the direction in `product/brand.md`, and `design-system` turns the choice
    into tokens. For an event, follow `analytics-tracking`; for a module's
    interface, `codebase-design`; for docs, `orwell-writing`.
 4. Before you change a shared type, an external API contract, auth or a token,
    search for every place that uses it and keep them working in the same change.
-5. Run `npm run verify`; for user-facing or cross-module changes also
-   `npm run verify:full`.
+5. Update affected skills and guides. Run `npm run verify:full` and all platform
+   suites on final code.
 6. Check items 1 to 10 of `docs/definition-of-done.md` one by one; run the
    skills `deslop`, then `independent-review`.
-7. Update the memory files (skill `repo-memory`).
-8. Commit each logical step (below); the push rule is in `AGENTS.md` (MUST NOT).
+7. Record memory and run `hygiene`. Review the final diff and repeat
+   verification after substantive changes.
+8. Commit each logical step locally (below); the push rule is in `AGENTS.md`
+   (MUST NOT).
 9. Report (below).
-10. Ask the user for sign-off (item 12), then confirm items 11 to 14. After
-    sign-off, the branch goes through its pull request into `staging` when the
-    user says so (`docs/git-and-ci.md`, Pull requests).
+10. Ask the prompt initiator for explicit acceptance of the tested result (item
+    12), then confirm items 11 to 14. After sign-off, the branch goes through
+    its pull request into `staging` when the user says so (`docs/git-and-ci.md`,
+    Pull requests).
 
 ## Branches
 

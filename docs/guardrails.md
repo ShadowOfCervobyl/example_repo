@@ -21,7 +21,8 @@ Ask the user, and wait for a yes, before a change to any of these:
 8. Pricing, billing or payments.
 9. Business logic, calculations or access control: who can see or do what.
 10. Deleting files (components, API routes, types, migrations) or config
-    (`package.json`, the schema).
+    (`package.json`, the schema). Hygiene includes removing your own disposable
+    scratch files. Preserve pre-existing or shared files.
 
 An approved plan that names the change counts as the yes; anything beyond the
 plan needs a new one. Record the answer in the plan file.

@@ -42,8 +42,9 @@ const BASE_FILES = {
   "product/voice-and-tone.md": VOICE,
   "src/content/strings.ts": STRINGS,
   "src/app/page.tsx": md(
+    'import { PageFrame } from "@/components/patterns/PageFrame";',
     "export default function Page() {",
-    '  return <main className="bg-background-default p-component-md text-lg">Hello</main>;',
+    "  return <PageFrame>Hello</PageFrame>;",
     "}",
   ),
   "src/styles/globals.css": md(

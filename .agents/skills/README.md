@@ -10,7 +10,27 @@ records where each skill comes from, its licence and what was changed here.
 folder when the file is there, otherwise a path from the repository root, as
 `check:docs` reads it (`scripts/lib/doc-refs.mjs`).
 
-## The 17 skills
+## Repository and project skills
+
+The mandatory compact GAM and repo skills include the common operating
+procedures. Hygiene and project-context complete the entry bundle.
+Project-specific architecture, stack and design skills evolve with each accepted
+decision. See `docs/agent-tools.md` for lifecycle and checks.
+
+The new procedures are original syntheses under the template licence. They
+consolidate local product, research, engineering, operations, data, assurance,
+platform, growth, visual, media and knowledge workflows. No personal memory,
+plugin code or vendor credentials are included. The existing licensed procedures
+below retain their individual terms. The pre-existing UX writing reference is
+excluded from automatic routing.
+
+The compact entry skills for Ponytail, Deslop, Orwell Writing, repo memory and
+context budget retain longer procedures as guide.md files beside their entry
+points. Unslop covers code, UI and prose. Caveman governs brief handoffs. Token
+efficiency limits reads and repeated work. The original source details below
+refer to the extended guides where present.
+
+## Original 17 skills
 
 | Skill                | Purpose                                                             | Source                                                                                          | Licence    | Local changes                                                                                                                                                                                                                                                                                                                                                                                 |
 | -------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -100,3 +100,21 @@ that adds, changes or retires the component.
    replacement, and set the row to Deprecated.
 2. Move every caller to the replacement.
 3. Delete the old code (`npm run deadcode` lists unused exports) and its row.
+
+## Page composition
+
+Use PageFrame for the main landmark, Introduction for the page heading and
+supporting text, and Steps for an accessible ordered sequence. These patterns
+live in `src/components/patterns/`. The demo in `src/app/page.tsx` composes them
+with a public feature component.
+
+Before adding a component search the registry by purpose. Inspect the nearest
+pattern and reuse its token roles, density, states and interaction model. Extend
+a compatible variant or build a shared component. Document API, examples,
+ownership, loading, empty, error, disabled, focus and success states as
+applicable. Test appearance, keyboard and screen reader behavior before
+composing the page.
+
+`npm run check:ui` rejects intrinsic JSX tags, unapproved imports, spread props
+and visual overrides in page files. Review dynamic composition, platform
+adapters and rendered results separately.

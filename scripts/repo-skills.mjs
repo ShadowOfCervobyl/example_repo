@@ -1,0 +1,136 @@
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+
+const core = [
+  "gam",
+  "repo-skills",
+  "hygiene",
+  "project-context",
+  "ponytail",
+  "deslop",
+  "unslop",
+  "orwell-writing",
+  "caveman",
+  "token-efficiency",
+  "repo-memory",
+  "context-budget",
+];
+const lock = "docs/skills-lock.json";
+const read = (path) => readFileSync(path, "utf8");
+const body = (name) =>
+  read(".agents/skills/" + name + "/SKILL.md")
+    .split("\n---\n")[1]
+    .trim();
+
+export function contract() {
+  return core
+    .map((name) => body(name).replaceAll("(guide.md)", "(.agents/skills/" + name + "/guide.md)"))
+    .join("\n\n");
+}
+
+const rules = {
+  "product-management": /prd|roadmap|prioriti|persona|market fit|product|stories|backlog|issues/i,
+  "product-definition": /phase 0|new product|product\//i,
+  grilling: /ambigui|clarif|grill/i,
+  "plan-a-change": /plan|proposal|migration|feature/i,
+  "diagnosing-bugs": /bug|fix|broken|slow|regress|failure/i,
+  "codebase-design": /architecture|adr-|decisions\/|module|api|refactor/i,
+  "project-architecture": /tech\/|architecture|module|adr-|api/i,
+  "project-stack": /stack|package\.json|framework|runtime|platform|dependency/i,
+  "project-design": /design|component|page|screen|brand|ui\b|src\/app/i,
+  "analytics-tracking": /tracking|analytics|metric|event|funnel/i,
+  "design-system": /design|component|page|screen|token|theme|ui\b|src\/app/i,
+  "visual-design": /redesign|brand|layout|visual|identity|typography/i,
+  accessibility: /accessib|component|page|screen|ui\b|wcag|src\/app/i,
+  platforms: /ios\b|android|macos|native|mobile|landing page|swift|kotlin/i,
+  "data-systems": /storage|cache|database|schema|migration|sql|redis|retrieval/i,
+  delivery: /deploy|reliability|observability|telemetry|ci\b|workflows\/|infra\/|release/i,
+  assurance: /auth|payment|security|privacy|tracking|consent|personal data|telemetry/i,
+  engineering: /api|refactor|performance|src\/|implement|feature/i,
+  knowledge: /memory|context|documentation|learning|skill/i,
+  discovery: /research|evidence|competitive|competitor|compare/i,
+  growth: /pricing|launch|conversion|seo|acquisition/i,
+  media: /motion|audio|video|image|animation/i,
+  tdd: /test|implement|fix|feature|src\/|scripts\/|behavior|behaviour/i,
+  "independent-review": /review|sign.off/i,
+  "repo-memory": /handoff|memory/i,
+  "context-budget": /compact|context|long task/i,
+  "frontend-design": /phase 1|design direction/i,
+};
+export function route(task) {
+  return Object.keys(rules).filter((name) => rules[name].test(task));
+}
+
+function blob(path) {
+  const data = readFileSync(path);
+  return (
+    "git:sha1:" +
+    createHash("sha1")
+      .update("blob " + data.length + "\0")
+      .update(data)
+      .digest("hex")
+  );
+}
+
+export function snapshot() {
+  const paths = execFileSync(
+    "git",
+    [
+      "ls-files",
+      "-z",
+      "--cached",
+      "--others",
+      "--exclude-standard",
+      "--",
+      "AGENTS.md",
+      "package.json",
+      "tech",
+      "design",
+      "product",
+      "docs/*.md",
+      ".agents/skills",
+      "scripts/repo-skills.mjs",
+      "src/modules/*/index.ts",
+      "src/components/*.tsx",
+    ],
+    { encoding: "utf8" },
+  )
+    .split("\0")
+    .filter(Boolean);
+  const watched = paths.filter(
+    (path) => !/^docs\/(?:memory|plans|research)\//.test(path) && !path.includes(".test."),
+  );
+  return Object.fromEntries(
+    watched
+      .filter((path) => existsSync(path))
+      .sort()
+      .map((path) => [path, blob(path)]),
+  );
+}
+
+export function stale(before, after) {
+  return [...new Set([...Object.keys(before), ...Object.keys(after)])]
+    .filter((key) => before[key] !== after[key])
+    .sort();
+}
+
+function main(args) {
+  if (args[0] === "--sync") {
+    writeFileSync(lock, JSON.stringify(snapshot(), null, 2) + "\n");
+    return;
+  }
+  const changes = stale(JSON.parse(read(lock)), snapshot());
+  if (changes.length) {
+    console.error(
+      "Review affected project skills, then run npm run skills:sync. Changed: " +
+        changes.join(", "),
+    );
+    process.exitCode = 1;
+  }
+  if (args[0] === "--check") return;
+  process.stdout.write(contract() + "\n\nTask skills: " + route(args.join(" ")).join(", ") + "\n");
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
+  main(process.argv.slice(2));

@@ -7,6 +7,14 @@ right and this file gets fixed.
 
 Set up the repository before phase 0: `docs/start-a-new-project.md`.
 
+## Every task
+
+Follow the complete entry contract in `AGENTS.md`. At each decision update the
+relevant project skills, docs and tests in the same change. A phase gate never
+waives `docs/definition-of-done.md`. Require all tests green, real-path
+evidence, hygiene, current documentation, a local commit and acceptance by the
+prompt initiator before describing a change as done.
+
 ## How the phases run
 
 - A phase starts after the previous gate. When a gate passes, record it in

@@ -121,3 +121,14 @@ moved out later without changing its callers.
 - With those tools' environment variables empty, the app sends no telemetry.
 - Users see a plain message from the strings file; details go to the server logs
   (`tech/security.md`).
+
+## Change a boundary
+
+Trace a real request and failure through the module map first. Compare two
+interface designs against the same callers. Keep implementation details behind
+the smallest stable public surface. For an accepted choice use
+`tech/decisions/adr-000-template.md`. Record the constraint, options,
+consequences, migration, rollback, review trigger and executable fitness check.
+Update project-architecture, the module map and dependency tests together.
+Preserve history by explicitly superseding earlier decisions. Use
+`docs/platforms.md` to replace the web defaults.

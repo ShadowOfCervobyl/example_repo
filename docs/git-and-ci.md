@@ -16,8 +16,8 @@ Branch names and the commit format: `docs/workflow.md`.
 
 When a hook fails, read the finding, fix the cause and commit again; push again
 only as the push rule allows. `npm run verify:full` runs the slower checks too
-(`AGENTS.md`, Commands); it is not a hook, so run it before a pull request with
-a user-facing or cross-module change.
+(`AGENTS.md`, Commands); it is not a hook, so run it before completing any
+change.
 
 ## Branch flow
 
@@ -44,8 +44,7 @@ The push rule in `AGENTS.md` (MUST NOT) covers each step below.
 1. Bring the branch up to date with `staging`: rebase it before its first push;
    once it is pushed, merge `staging` into it instead, because pushed history is
    never rewritten (`AGENTS.md`).
-2. Run `npm run verify`, and `npm run verify:full` for a user-facing or
-   cross-module change.
+2. Run `npm run verify:full` and all selected platform suites.
 3. Push, then open the pull request into `staging`:
    `gh pr create --base staging --title "<type>(<scope>): <summary>" --body-file <file>`,
    where the body is the filled-in `.github/PULL_REQUEST_TEMPLATE.md`.
