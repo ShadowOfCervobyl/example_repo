@@ -34,6 +34,9 @@ answer first; ask only what changes the work.
    Recommended: cards only; the roadmap puts invoices in Next.
 ```
 
+Phase 0 fills the `product/` files with questions like these, one file at a time
+(skill `product-definition`).
+
 ## Session loop
 
 Each session starts and ends as `AGENTS.md` (Session) says (skill
@@ -46,8 +49,13 @@ notes, and how to keep context small on a long task (skill `context-budget`):
 1. Branch from an up-to-date `staging` (names below).
 2. Write the failing test first: the happy path and edge cases of each
    acceptance criterion, or for a bug a regression test that fails on the
-   current code (`docs/testing.md`, skill `tdd`).
-3. Write the smallest code that makes it pass (skill `ponytail`).
+   current code (`docs/testing.md`, skill `tdd`). When a bug's cause is not
+   clear, find it with skill `diagnosing-bugs`.
+3. Write the smallest code that makes it pass (skill `ponytail`). For UI, follow
+   the skills `design-system`, `accessibility` and `ux-writing`, and
+   `frontend-design` when the UI needs a new look. For an event, follow
+   `analytics-tracking`; for a module's interface, `codebase-design`; for docs,
+   `orwell-writing`.
 4. Before you change a shared type, a public API, auth or a token, search for
    every place that uses it and keep them working in the same change.
 5. Run `npm run verify`; for user-facing or cross-module changes also
