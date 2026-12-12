@@ -46,8 +46,9 @@ or a duration, kept as JSON in `design/tokens/`. `npm run tokens:build` writes
 it as a CSS variable and as a TypeScript value (`design/tokens/README.md`). Not
 the same as the tokens a model counts.
 
-**DTCG.** The Design Tokens Community Group, whose JSON format, with `$value`
-and `$type`, the token files follow (`design/tokens/README.md`, Format).
+**DTCG.** The Design Tokens Community Group. The token files use a
+`$value`/`$type` JSON format close to DTCG's, not the strict 2025.10 spec
+(`design/tokens/README.md`, Format).
 
 **Event.** A product analytics event, named `object_action` in the past tense,
 such as `invoice_sent` ([analytics.md](analytics.md)).
@@ -75,7 +76,10 @@ outside tools and data. Rules for adding a server:
 change (`docs/workflow.md`).
 
 **Module.** One feature in `src/modules/<name>/`: its logic, data and tests,
-used by other code only through its `index.ts` (`tech/architecture.md`).
+used by other code only through its `index.ts` (`tech/architecture.md`). In this
+repository's docs a bare "module" means this; the `codebase-design` skill uses
+the word for any unit with an interface, such as a function, a class or a
+package.
 
 **North Star metric.** The one number that best captures the value users get
 from the product. Defined, with its input and guardrail metrics, in
@@ -116,8 +120,8 @@ which task.
 **Smoke spec.** A Playwright spec in `tests/e2e/`, tagged `@smoke`, that walks
 one critical journey and runs axe ([testing.md](testing.md)).
 
-**Subagent.** A separate agent session that does a broad search or a review and
-returns a short summary, so the main context stays small.
+**Subagent.** A separate agent session that does a broad search, a review or a
+parallel draft and returns a short summary, so the main context stays small.
 
 **Trust boundary.** A place where input reaches the server, such as a route
 handler or a server action; input is validated there (`tech/security.md`).

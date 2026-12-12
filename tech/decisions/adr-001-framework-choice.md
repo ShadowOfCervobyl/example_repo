@@ -1,7 +1,7 @@
 # ADR-001: Next.js App Router with React and TypeScript
 
-Status: accepted. Date: 2026-03-15; revised 2026-12-11. Decided by: the template
-default; a project confirms it or supersedes it in phase 1.
+Status: accepted. Date: 2026-03-15. Decided by: the template default; a project
+confirms it or supersedes it in phase 1.
 
 ## Context
 

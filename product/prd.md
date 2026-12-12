@@ -44,7 +44,7 @@ TODO(phase-0): at least three exclusions with reasons.
 
 The one to three paths that must always work, such as signing up, the core task,
 or paying. Each one becomes a flow in `design/ux-flows/` and a Playwright smoke
-test with axe in `tests/e2e/`.
+spec with axe in `tests/e2e/`.
 
 TODO(phase-0): each journey as three to six steps, from entry point to outcome.
 

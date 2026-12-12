@@ -52,12 +52,13 @@ notes, and how to keep context small on a long task (skill `context-budget`):
    current code (`docs/testing.md`, skill `tdd`). When a bug's cause is not
    clear, find it with skill `diagnosing-bugs`.
 3. Write the smallest code that makes it pass (skill `ponytail`). For UI, follow
-   the skills `design-system`, `accessibility` and `ux-writing`, and
-   `frontend-design` when the UI needs a new look. For an event, follow
-   `analytics-tracking`; for a module's interface, `codebase-design`; for docs,
-   `orwell-writing`.
-4. Before you change a shared type, a public API, auth or a token, search for
-   every place that uses it and keep them working in the same change.
+   the skills `design-system`, `accessibility` and `ux-writing`;
+   `frontend-design` only proposes a visual direction for the user (phase 1,
+   `product/brand.md`), which becomes tokens through `design-system`. For an
+   event, follow `analytics-tracking`; for a module's interface,
+   `codebase-design`; for docs, `orwell-writing`.
+4. Before you change a shared type, an external API contract, auth or a token,
+   search for every place that uses it and keep them working in the same change.
 5. Run `npm run verify`; for user-facing or cross-module changes also
    `npm run verify:full`.
 6. Check `docs/definition-of-done.md` item by item; run the skills `deslop`,

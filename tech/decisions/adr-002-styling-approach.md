@@ -1,7 +1,6 @@
 # ADR-002: Tailwind CSS v4 on generated design tokens
 
-Status: accepted. Date: 2026-03-15; revised 2026-12-11, when a token build
-replaced hand-copied CSS variables. Decided by: the template default.
+Status: accepted. Date: 2026-03-15. Decided by: the template default.
 
 ## Context
 
@@ -27,7 +26,7 @@ keep Tailwind's defaults, as no token group covers them.
 | Option                                  | For                                                                       | Against                                          |
 | --------------------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------ |
 | Tailwind v4 on generated tokens         | one source for web, email and mobile; no runtime cost; checks catch drift | a build step; generated files must not be edited |
-| Tailwind with hand-copied CSS variables | no build step                                                             | the copies drift (the setup this replaced)       |
+| Tailwind with hand-copied CSS variables | no build step                                                             | the copies drift                                 |
 | CSS Modules                             | scoped styles                                                             | tokens still need a pipeline; more code          |
 | CSS-in-JS                               | dynamic styles                                                            | runtime cost; awkward with Server Components     |
 

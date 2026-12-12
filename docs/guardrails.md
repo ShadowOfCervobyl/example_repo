@@ -13,7 +13,7 @@ Ask the user, and wait for a yes, before a change to any of these:
 3. Dependencies: a new npm package or a major upgrade (registry check below).
 4. CI/CD workflows in `.github/workflows/`.
 5. Environment variable names, or `.env.example`.
-6. A public API contract: an endpoint or server action that something outside
+6. An external API contract: an endpoint or server action that something outside
    the app calls (`tech/api-spec.md`).
 7. Quality gates: coverage thresholds, lint rules, the checks and the git hooks
    that run them. Lowering or weakening one to get green is never allowed

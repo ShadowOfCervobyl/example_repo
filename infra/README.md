@@ -89,7 +89,9 @@ version working against the new schema.
 
 ## Monitoring
 
-Phase 1 fills this in with the tools it chooses (`tech/architecture.md`).
+Phase 1 records the choice in `tech/tech-stack.md`, with an ADR, and fills in
+here where each tool lives (requirements: `tech/architecture.md`, Errors and
+observability).
 
 | What                    | Tool     | Where    |
 | ----------------------- | -------- | -------- |

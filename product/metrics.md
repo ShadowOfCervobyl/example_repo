@@ -2,10 +2,10 @@
 
 How the project knows the product works: one North Star, the input metrics that
 move it, the guardrails that must not get worse, and the events behind each
-number. In phase 1 the event map becomes typed events in `src/lib/analytics`, as
-`docs/analytics.md` describes; DoD item 8 (Events and budgets hold) requires the
-planned events to fire. Landing page: the North Star is usually the conversion
-the page exists for.
+number. Phase 1 checks the map against the chosen provider; each slice adds its
+events to `src/lib/analytics`, test first (`docs/analytics.md`, Add an event).
+DoD item 8 (Events and budgets hold) requires the planned events to fire.
+Landing page: the North Star is usually the conversion the page exists for.
 
 ## North Star
 

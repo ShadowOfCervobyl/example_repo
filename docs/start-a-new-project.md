@@ -74,8 +74,8 @@ gh api "repos/$REPO/rulesets" --jq '.[].name'
 
 The push of `staging` in step 1 started the first CI run. When it has finished,
 list its check names: every CI job in `docs/git-and-ci.md` but lighthouse, which
-runs on pull requests only. Then add a ruleset that requires all eleven jobs on
-both branches:
+runs on pull requests and manual runs only. Then add a ruleset that requires all
+eleven jobs on both branches:
 
 ```bash
 gh api "repos/$REPO/commits/$(git rev-parse origin/staging)/check-runs" --jq '.check_runs[].name'

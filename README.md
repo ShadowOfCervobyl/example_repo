@@ -16,9 +16,10 @@ design tokens, Vitest and Playwright; a project can replace it through an ADR.
 - Templates for the product (`product/`), filled in with the user in phase 0.
 - One design token system for every surface (`design/`).
 - Checks behind the rules: `npm run verify` runs lint, types, formatting, unit
-  tests with coverage, docs, test, UI, token, dead code and secret checks. Git
-  hooks run them on commit and push, and CI runs them on pull requests and on
-  pushes to `staging` and `main` (`docs/git-and-ci.md`).
+  tests with coverage, docs, test, UI, token, dead code and secret checks. The
+  pre-push hook runs them; the pre-commit hook lints the staged files and checks
+  types. CI runs them on pull requests and on pushes to `staging` and `main`
+  (`docs/git-and-ci.md`).
 - Agent skills in `.agents/skills/`, linked from `.claude/skills`.
 
 ## Quick start

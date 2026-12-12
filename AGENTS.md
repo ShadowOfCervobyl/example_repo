@@ -83,8 +83,7 @@ Run one check alone with `npm run <name>`, using the name verify prints.
 
 ## Definition of done
 
-All 14 hold before work is called done. What each needs and the evidence:
-`docs/definition-of-done.md`.
+All 14 hold before work is called done; details: `docs/definition-of-done.md`.
 
 1. **Built to plan.** Every acceptance criterion of the approved plan or the
    small change is met.
@@ -111,13 +110,14 @@ All 14 hold before work is called done. What each needs and the evidence:
   `docs/context-and-memory.md`, `docs/git-and-ci.md`, `docs/plans/`,
   `docs/start-a-new-project.md`, `docs/checklists/`, `docs/runbooks/`
 - Engineering: `docs/coding-standards.md`, `docs/naming.md`, `docs/testing.md`,
-  `docs/analytics.md`, `docs/agent-tools.md`, `docs/glossary.md`
-- Product (phase 0): `product/vision-and-strategy.md`, `product/personas.md`,
-  `product/positioning.md`, `product/competitive-analysis.md`,
-  `product/go-to-market.md`, `product/prd.md`, `product/metrics.md`,
-  `product/brand.md`, `product/voice-and-tone.md`, `product/roadmap.md`,
-  `product/user-stories.md`, `product/assumptions.md`,
-  `product/open-questions.md`, `product/decisions/`
+  `docs/analytics.md`, `docs/agent-tools.md`, `docs/glossary.md`,
+  `docs/research/`
+- Product (phase 0): `product/README.md`, `product/vision-and-strategy.md`,
+  `product/personas.md`, `product/positioning.md`,
+  `product/competitive-analysis.md`, `product/go-to-market.md`,
+  `product/prd.md`, `product/metrics.md`, `product/brand.md`,
+  `product/voice-and-tone.md`, `product/roadmap.md`, `product/user-stories.md`,
+  `product/assumptions.md`, `product/open-questions.md`, `product/decisions/`
 - Design: `design/design-system.md`, `design/tokens/`, `design/components.md`,
   `design/accessibility.md`, `design/ux-guidelines.md`,
   `design/design-workflow.md`, `design/ux-flows/`
@@ -127,7 +127,8 @@ All 14 hold before work is called done. What each needs and the evidence:
 
 ## Skills
 
-Read `.agents/skills/<name>/SKILL.md` for the skill that fits the task.
+Read `.agents/skills/<name>/SKILL.md` for the skill that fits the task; where it
+disagrees with this file or the docs indexed here, this file and those docs win.
 
 - `plan-a-change`: a Planned change; write the plan file, then work it.
 - `grilling`: a request or plan is unclear; question the user.
@@ -137,12 +138,13 @@ Read `.agents/skills/<name>/SKILL.md` for the skill that fits the task.
 - `ponytail`: any coding task; the smallest change that fully works.
 - `deslop`: before review; strip generic machine-written patterns.
 - `independent-review`: before sign-off; fresh-context review of plan and diff.
-- `repo-memory`: session start and end; progress, gotchas, hand-offs.
+- `repo-memory`: session start and end; progress, gotchas, handoff notes.
 - `context-budget`: long tasks; keep context small and work resumable.
 - `product-definition`: phase 0; fill the `product/` templates with the user.
 - `design-system`: changing tokens, icons or components; adding a colour.
 - `accessibility`: any UI change; WCAG 2.2 AA and the axe smoke specs.
 - `analytics-tracking`: adding or changing an analytics event.
-- `frontend-design`: new UI that needs a distinctive visual direction.
+- `frontend-design`: proposing a visual direction for the user (phase 1,
+  `product/brand.md`); `design-system` turns the result into tokens.
 - `ux-writing`: writing interface copy: labels, errors, empty states.
 - `orwell-writing`: writing docs or prose in plain, concrete English.
