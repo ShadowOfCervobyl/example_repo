@@ -1,6 +1,7 @@
 ---
 name: orwell-writing
-description: Use when asked to draft, rewrite, edit, review, polish, copyedit, simplify, humanize, or create prose, including creative writing, essays, posts, scripts, speeches, emails, documentation, and product copy. Apply George Orwell's six rules and ASD-STE100 Simplified Technical English as a plain-English discipline while preserving the user's meaning, audience, tone, and explicit constraints.
+description: Use when asked to draft, rewrite, edit, review, polish, copyedit, simplify, humanize, or create prose, including creative writing, essays, posts, scripts, speeches, emails, and documentation. Apply George Orwell's six rules and ASD-STE100 Simplified Technical English as a plain-English discipline while preserving the user's meaning, audience, tone, and explicit constraints.
+license: MIT
 ---
 
 # Orwell Writing
@@ -34,7 +35,7 @@ For technical and instructional prose:
 6. Keep noun groups short. Use prepositions to show relationships between terms.
 7. Write procedures as direct instructions. State the condition, action, and expected result.
 8. Use positive instructions when they are clear. State what the reader must do.
-9. Use consistent American English spelling unless the user's style guide requires another variety.
+9. Keep the spelling variant the file already uses.
 10. Preserve code, commands, identifiers, product names, legal text, and required quotations. Do not simplify them silently.
 
 When strict STE is not possible, keep the text clear and mark the terms or passages that need a domain-specific exception.

@@ -298,7 +298,7 @@ Writing accessible content ensures all users, including those using assistive te
 ### Core Accessibility Principles
 
 **Screen Reader Optimization**
-- Label all interactive elements explicitly ("Submit form" not just "Submit")
+- Label all interactive elements explicitly ("Send invoice" not "Submit")
 - Write descriptive link text ("Read pricing details" not "Click here")
 - Structure error messages to work with screen readers (error + field label read together)
 - Use ARIA labels when visual context isn't sufficient
@@ -325,7 +325,7 @@ Writing accessible content ensures all users, including those using assistive te
 
 **Buttons**
 - ❌ Poor: "Submit" (context missing for screen readers)
-- ✅ Good: "Submit application"
+- ✅ Good: "Send application"
 
 **Links**
 - ❌ Poor: "Click here for more information"
