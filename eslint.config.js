@@ -28,10 +28,11 @@ const LUCIDE_PATTERN = {
 };
 
 // A file in a module's own folder is at depth 1, a file one folder below it at depth 2, and so on;
-// from depth n, n steps up (`../`) leave the module. Files deeper than MODULE_DEPTH are not checked.
+// from depth n, n steps up (`../`, each with any number of `./` before it) leave the module.
+// Files deeper than MODULE_DEPTH are not checked.
 const MODULE_DEPTH = 6;
 const leavesModule = (depth) => ({
-  regex: `^(?:\\.\\./){${depth}}`,
+  regex: `^(?:(?:\\./)*\\.\\./){${depth}}`,
   message:
     "This relative path leaves the module: import another module through `@/modules/<name>` and shared code through `@/`.",
 });

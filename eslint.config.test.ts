@@ -124,6 +124,30 @@ describe("eslint.config.js import boundaries", { timeout: 60_000 }, () => {
     expect(messages).toEqual([expect.stringContaining(LEAVES_MODULE)]);
   });
 
+  it.each([
+    [1, "./../feedback/FeedbackPrompt"],
+    [2, ".././../feedback/x"],
+  ])(
+    "rejects a path out of a module with ./ before a step up, from depth %i: %s",
+    async (depth, source) => {
+      const messages = await importMessages(
+        `import { thing } from "${source}";`,
+        billingFile(depth),
+      );
+
+      expect(messages).toEqual([expect.stringContaining(LEAVES_MODULE)]);
+    },
+  );
+
+  it.each(["./sub/file", "../sibling"])(
+    "accepts %s from depth 2, which stays inside the module",
+    async (source) => {
+      expect(await importMessages(`import { thing } from "${source}";`, billingFile(2))).toEqual(
+        [],
+      );
+    },
+  );
+
   it.each(DEPTHS)("accepts a relative path inside the module, from depth %i", async (depth) => {
     const source = depth === 1 ? "./Totals" : `${"../".repeat(depth - 1)}Totals`;
 
@@ -170,6 +194,25 @@ describe("eslint.config.js dynamic imports", { timeout: 60_000 }, () => {
       expect.stringContaining(LEAVES_MODULE),
     ]);
   });
+
+  it.each([
+    [1, "./../feedback/FeedbackPrompt"],
+    [2, ".././../feedback/x"],
+  ])(
+    "rejects import() out of a module with ./ before a step up, from depth %i: %s",
+    async (depth, source) => {
+      expect(await syntaxMessages(loadCode(source), billingFile(depth))).toEqual([
+        expect.stringContaining(LEAVES_MODULE),
+      ]);
+    },
+  );
+
+  it.each(["./sub/file", "../sibling"])(
+    "accepts import() of %s from depth 2, which stays inside the module",
+    async (source) => {
+      expect(await syntaxMessages(loadCode(source), billingFile(2))).toEqual([]);
+    },
+  );
 
   it.each([
     [PAGE, "@/modules/feedback"],
