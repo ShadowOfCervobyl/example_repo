@@ -852,6 +852,49 @@ result.
   98.56% functions, 98.95% lines; `npm run verify:full` -> 51.9 s, exit 1: 12 of
   13 pass (test:integration 1.3 s, test:e2e 17.8 s, build 13.5 s), the same 3
   findings; no server left on port 3100; both privacy greps -> no output
+- 2026-12-12 | W5 | W5c: dependencies refreshed within current majors:
+  `npm update`, vitest and `@vitest/coverage-v8` raised together to ^4.1.12, the
+  `postcss` override raised to ^8.5.25; next 15.5.19 -> 15.5.29, postcss 8.5.15
+  -> 8.5.35, sharp 0.34.5 -> 0.35.6, vite 8.0.16 -> 8.4.2, vitest 4.1.8 ->
+  4.1.12, prettier 3.8.3 -> 3.10.2, knip 6.16.0 -> 6.55.0, typescript-eslint
+  8.60.1 -> 8.75.0, react 19.2.7 -> 19.3.1; no major bump |
+  `npm audit --audit-level=high` -> exit 0, "found 0 vulnerabilities" (before:
+  22: 2 critical, 10 high, 10 moderate); `npm ci` -> exit 0
+- 2026-12-12 | W5 | W5c: `ci.yml` rewritten: one job per check (secrets, audit,
+  quality, unit and coverage, integration, dead code, smoke e2e with axe, build,
+  docs check, workflow lint, lighthouse) on push to `main` and `staging`,
+  `pull_request` and `workflow_dispatch`; `lint-workflows.yml` folded in; deploy
+  and release workflows hardened; Dependabot grouped with a cooldown |
+  `actionlint` 1.7.12 with shellcheck 0.9.0 -> no findings, exit 0
+- 2026-12-12 | W5 | W5c: every action pinned to a commit SHA with its version in
+  a comment | `grep -rn 'uses:' .github/workflows | grep -vE '@[0-9a-f]{40}'` ->
+  no output (34 `uses:` lines)
+- 2026-12-12 | W5 | W5c: CI jobs replayed in fresh clones (`CI=true`, no global
+  git config, no `node_modules`, `.next` or `next-env.d.ts`; quality in a full
+  clone, the rest at depth 1) | secrets, audit and docs check before `npm ci` ->
+  ok, 0 vulnerabilities, W6b's 3 findings; lint, typecheck, format:check,
+  check:ui, tokens:check, test:coverage (448 tests), test:integration, deadcode,
+  build, test:e2e:smoke (3 passed) -> exit 0 each
+- 2026-12-12 | W5 | W5c: the quality job's base-of-change step, run with each
+  event | pull_request, push with a valid `before`, with zeros, with an unknown
+  SHA, after a force push (scratch repo) and workflow_dispatch -> the expected
+  base each time; check:tests and check-commit-msg over `origin/main..HEAD` (93
+  commits) and `origin/staging..HEAD` (89) -> ok
+- 2026-12-12 | W5 | W5c: `.github/dependabot.yml` checked | validated against
+  SchemaStore's dependabot-2.0 schema with jsonschema -> 0 errors; every option
+  read in GitHub's Dependabot options reference
+- 2026-12-12 | W5 | W5c: docs match the workflows: `docs/git-and-ci.md` (CI,
+  Dependabot), `infra/README.md` (Deploys), `docs/start-a-new-project.md`
+  (require CI; step 6, remove the demo), `docs/testing.md` (stop `npm run dev`),
+  `tech/security.md` and `tech/tech-stack.md` (Dependabot) |
+  `npm run check:docs` -> W6b's 3 findings only
+- 2026-12-12 | W5 | W5c: Lighthouse not run locally |
+  `npx @lhci/cli@0.17.0 autorun` in a scratch clone -> refused by the session's
+  permission check; the lighthouse job runs in CI only
+- 2026-12-12 | W5 | W5c: final checks | `npm ci` -> exit 0;
+  `npm audit --audit-level=high` -> exit 0; `npm run verify` -> 18 s, exit 1, 9
+  of 10 pass (check:docs: W6b's 3); `npm run verify:full` -> 50 s, exit 1, 12 of
+  13 pass (the same 3); both privacy greps -> no output
 
 ## Decision log
 
@@ -1611,3 +1654,84 @@ reason.
   `origin/main` to `HEAD` | the landing (W9) pushes straight to `staging` and
   `main`, so a red run found only afterwards costs a fix-forward on both; a
   manual run helps projects too
+- 2026-12-12 | W5 | W5c: the lockfile was resolved with npm 11.21.3
+  (`--package-lock-only --ignore-scripts`), then normalised with npm 10.9.9,
+  which changed no version | npm 10.9.9 and 10.9.11 crash on vite 8.4's optional
+  peers (`Cannot read properties of null (reading 'edgesOut')`); the result
+  installs with `npm ci` on npm 10
+- 2026-12-12 | W5 | W5c: vitest and `@vitest/coverage-v8` raised together in
+  `package.json` | each pins the other's exact version, so `npm update` cannot
+  move one alone
+- 2026-12-12 | W5 | W5c: Prettier 3.10.2 reformatted 4 files in the dependency
+  commit (one old Decision log line, `scripts/check-tests.mjs`,
+  `scripts/lib/frontmatter.mjs`, `src/types/shared.types.ts`) | format:check
+  failed on them after the update; formatting only
+- 2026-12-12 | W5 | W5c: actions moved to a newer major: actions/checkout v4 ->
+  v7.0.1, actions/setup-node v4 -> v7.2.0, actions/upload-artifact v4 -> v7.0.2,
+  actions/download-artifact v4 -> v8.0.2, treosh/lighthouse-ci-action v11 ->
+  13.8.0, softprops/action-gh-release v2 -> v3.0.5; orhun/git-cliff-action stays
+  on v3.3.0 | each old major runs on node20, which GitHub removed from its
+  hosted runners on 2026-09-23 (GitHub changelog, Node 20 deprecation); each
+  move is to the newest major, on node24, and no breaking change in them touches
+  these workflows; git-cliff-action v3 is a supported Docker action
+- 2026-12-12 | W5 | W5c: the Lighthouse pin comment is `# 13.8.0` | treosh's
+  tags have no `v`; the comment names the real tag
+- 2026-12-12 | W5 | W5c: workflow lint is the `actionlint` job (check name
+  "workflow lint") in `ci.yml`, run on every push, pull request and manual run;
+  `lint-workflows.yml` deleted | R14 wants every AC-10 job in one manual run of
+  `ci.yml`; GitHub leaves a required check pending when a paths filter skips its
+  workflow; always is a superset of the plan's "when workflows change"
+- 2026-12-12 | W5 | W5c: CI installs gitleaks 8.30.1 and actionlint 1.7.12 from
+  their release archives, checked against the published SHA-256 sums, instead of
+  gitleaks-action and rhysd/actionlint | gitleaks-action needs a licence key for
+  organisation repositories and scans git history only; the CLI runs the same
+  `npm run gitleaks` (git and dir) as verify
+- 2026-12-12 | W5 | W5c: the CI workflow is named `CI` (was "Quality Gates &
+  Tests"), and `cd-staging.yml` listens for that name | `infra/README.md` calls
+  it the CI workflow; on the landing push to `staging` the old `cd-staging` copy
+  waits for the old name and the new one's gate is off, so no echo-only deploy
+  runs (the Risks note expected one)
+- 2026-12-12 | W5 | W5c: no `ci.yml` job has `needs:`; only lighthouse has an
+  `if:` (pull_request or workflow_dispatch); no summary job;
+  `docs/git-and-ci.md` drops "a skipped job counts as failed" | each job reports
+  its own check; GitHub Docs (control jobs with conditions; troubleshooting
+  required status checks, read 2026-12-12): a job skipped by a condition reports
+  success, even when required
+- 2026-12-12 | W5 | W5c: `ci.yml` concurrency groups a pull request by ref and
+  gives each push or manual run its own group (`github.run_id`); deploy and
+  release workflows queue (`cancel-in-progress: false`) | with one group per
+  branch, a third quick push replaces the pending run of the second, which
+  leaves a commit on `main` or `staging` without CI
+- 2026-12-12 | W5 | W5c: every checkout sets `persist-credentials: false`, every
+  job has `timeout-minutes`, and `run:` uses bash with pipefail; the e2e job
+  uploads `test-results/` only when it fails | no step pushes; a hung job stops;
+  a failed e2e run keeps its Playwright traces
+- 2026-12-12 | W5 | W5c: `release.yml` loses the "Append to release notes" step,
+  its setup-node and the publish job's checkout | the step wrote
+  `docs/release-notes.md` on the runner and never committed it, and put the
+  changelog into shell through `${{ }}`; the changelog now reaches the release
+  only as an action input
+- 2026-12-12 | W5 | W5c: the deploy workflows pass the version and SHA to shell
+  through `env:`, and their commented Vercel example became a note to pin the
+  host's action | no event data inside `run:`; the example was an unpinned
+  `uses:` line, which the pin check flags
+- 2026-12-12 | W5 | W5c: Dependabot: groups `npm` (minor and patch) and
+  `actions` (all), `target-branch: staging`, cooldown npm 7 days default and
+  minor, 3 days patch, Actions 7 days default; commit prefixes `build` and `ci`
+  with scope | GitHub's options reference (read 2026-12-12) does not support
+  days per semver level for GitHub Actions; short group names keep a grouped
+  title within 72 characters; the prefixes pass check-commit-msg
+- 2026-12-12 | W5 | W5c: Dependabot still ignores npm majors but includes
+  Actions majors; `tech/security.md` and `tech/tech-stack.md` now say "major npm
+  updates" | the old config already allowed Actions majors; runners drop old
+  action runtimes (node20 in 2026) and a new major is often the only release on
+  the new one; merging one is a CI change that needs the user's approval
+- 2026-12-12 | W5 | W5c: the "remove the demo" step is step 6 of
+  `docs/start-a-new-project.md`, done by the change that builds the first real
+  screen in phase 2 | before phase 0 there is no real screen, event or
+  integration test to replace the demo's; `src/app/page.tsx` and
+  `tests/e2e/home.spec.ts` already say phase 2
+- 2026-12-12 | W5 | W5c: the "require CI" ruleset in
+  `docs/start-a-new-project.md` lists all eleven check names, lighthouse
+  included | lighthouse runs on every pull request, the only event the ruleset
+  gates; it is missing from the first push run, and the step says so
