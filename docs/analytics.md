@@ -64,9 +64,10 @@ with consent, or when it is needed for one of the purposes they list.
 2. Add a row to the metric-to-event map: metric, event name, the moment it
    fires, and its properties with their types.
 3. Add the event and its properties to the event list.
-4. Write the test first. With a fake provider and consent given, it expects the
-   event once, at the moment the map names, with its typed properties. With no
-   consent, it expects nothing sent. Watch it fail.
+4. Write the tests first, with a fake provider. With consent given, the first
+   expects the event once, at the moment the map names, with its typed
+   properties. With no consent, the second expects nothing sent. Watch the first
+   fail for the right reason; the second passes from the start.
 5. Send the event at that moment, from the code that owns it: the module for a
    business event, the component for a UI-only one.
 6. Run `npm run verify`.

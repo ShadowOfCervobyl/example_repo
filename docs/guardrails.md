@@ -16,16 +16,15 @@ Ask the user, and wait for a yes, before a change to any of these:
 6. An external API contract: an endpoint or server action that something outside
    the app calls (`tech/api-spec.md`).
 7. Quality gates: coverage thresholds, lint rules, the checks and the git hooks
-   that run them. Lowering or weakening one to get green is never allowed
-   (`AGENTS.md`); any other change to them still needs a yes.
+   that run them. What is never allowed is in `AGENTS.md` (MUST NOT); any other
+   change to them needs a yes.
 8. Pricing, billing or payments.
 9. Business logic, calculations or access control: who can see or do what.
 10. Deleting files (components, API routes, types, migrations) or config
     (`package.json`, the schema).
 
 An approved plan that names the change counts as the yes; anything beyond the
-plan needs a new one. Record the answer in the plan file, or in
-`docs/memory/progress.md` for a small change.
+plan needs a new one. Record the answer in the plan file.
 
 ## Check the registry before you add a package
 
@@ -65,9 +64,9 @@ seen deleting tests to make them pass
 (`docs/research/agentic-repo-practices.md`, Tests with agents), so the rule in
 `AGENTS.md` is strict.
 
-1. Stop. Do not edit, skip or delete the test, and do not bend the code to fit a
-   test you think is wrong. `npm run check:tests` reports skip and focus
-   markers, deleted test files and lowered coverage thresholds anyway.
+1. Stop, as `AGENTS.md` (MUST NOT) says, and do not bend the code to fit a test
+   you think is wrong. `npm run check:tests` reports skip and focus markers,
+   deleted test files and lowered coverage thresholds anyway.
 2. Collect the evidence: the test, its failure message, the requirement it
    checks (story, acceptance criterion or plan) and why you think it is wrong.
 3. Ask the user, with your recommendation: change the test, the code or the
@@ -79,8 +78,9 @@ seen deleting tests to make them pass
 ## When you are blocked
 
 A failing check, a denied permission, missing access or an open question can
-block the work. Never work around the block: no `--no-verify`, and no other
-tool, script or agent to do what a rule or a permission stopped.
+block the work. Never work around the block: besides what `AGENTS.md` (MUST NOT)
+forbids, use no other tool, script or agent to do what a rule or a permission
+stopped.
 
 - Tell the user what blocks you, what you tried, the exact question or access
   you need, and your recommendation.

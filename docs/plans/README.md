@@ -81,7 +81,9 @@ crosses modules, and the real-path steps: what to open and what to see.
 - Take the tasks in order, one per session where you can; each starts with its
   failing test (skill `tdd`).
 - After each task, add a line to the progress log and commit.
-- A choice made during the work goes into the decision log; one that changes
-  scope or acceptance criteria is asked first.
+- A choice made during the work goes into the decision log; if it is a kind the
+  ADR or product decision template lists, write that record too (skill
+  `repo-memory`). A choice that changes scope or acceptance criteria is asked
+  first.
 - When every acceptance criterion holds and the definition of done is met, set
   the status to done.

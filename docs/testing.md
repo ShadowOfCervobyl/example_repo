@@ -94,7 +94,9 @@ Checks back the rule:
   merge-base with `origin/staging`, where feature branches start, it also
   reports deleted test files whose code is still there, and any coverage
   threshold that was lowered or removed. It runs in `npm run verify` and in CI,
-  which passes the base of the change instead (`docs/git-and-ci.md`, CI).
+  which passes the base of the change instead (`docs/git-and-ci.md`, CI). A
+  manual CI run, or the first push of a branch, compares with where `HEAD`
+  leaves `main` (`docs/git-and-ci.md`).
 - A focused test (`.only`) fails the run when the `CI` variable is set: Vitest
   (`allowOnly`) and Playwright (`forbidOnly`) both refuse it.
 - A threshold is a quality gate: lowering one to get green is never allowed, and
