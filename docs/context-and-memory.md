@@ -14,7 +14,9 @@ tasks.
 2. Run `git log -10` to see the latest commits.
 3. Run `npm run verify`. If it fails before you change anything, tell the user
    first: the failure is either the task or a blocker.
-4. Pick one task: the Next step of the newest entry, or what the user asks. For
+4. Skim `docs/memory/gotchas.md` for the area you will touch:
+   `rg -n "^## " docs/memory/gotchas.md` lists its headings.
+5. Pick one task: the Next step of the newest entry, or what the user asks. For
    a Planned change, open its plan file in `docs/plans/`.
 
 ## One task per session

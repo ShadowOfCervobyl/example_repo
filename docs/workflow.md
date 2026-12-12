@@ -62,9 +62,10 @@ notes, and how to keep context small on a long task (skill `context-budget`):
    `npm run verify:full`.
 6. Check `docs/definition-of-done.md` item by item; run the skills `deslop`,
    then `independent-review`.
-7. Commit each logical step (below). Push only when the user says so
+7. Update the memory files (skill `repo-memory`).
+8. Commit each logical step (below). Push only when the user says so
    (`docs/git-and-ci.md`).
-8. Report (below) and update the memory files (skill `repo-memory`).
+9. Report (below).
 
 ## Branches
 

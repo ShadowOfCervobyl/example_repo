@@ -1,10 +1,8 @@
 # Git and CI
 
 How a commit reaches production: the git hooks, the branch flow, pull requests,
-CI, deploys and branch protection. The push rule is in `AGENTS.md` (MUST NOT):
-agents commit on feature branches, never straight to `staging` or `main`, and
-push, merge, deploy or publish only when the user says so. Branch names and the
-commit format: `docs/workflow.md`.
+CI, deploys and branch protection. The push rule is in `AGENTS.md` (MUST NOT).
+Branch names and the commit format: `docs/workflow.md`.
 
 ## Hooks
 
@@ -41,7 +39,7 @@ conflict. A fix for production takes the same path, through `staging`.
 
 ## Pull requests
 
-Pushing, opening a pull request and merging each wait until the user says so.
+The push rule in `AGENTS.md` (MUST NOT) covers each step below.
 
 1. Bring the branch up to date with `staging`: rebase it before its first push;
    once it is pushed, merge `staging` into it instead, because pushed history is

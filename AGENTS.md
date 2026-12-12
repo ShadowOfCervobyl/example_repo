@@ -11,14 +11,15 @@ fix the doc. Checks enforce most rules; each finding says how to fix it.
 - Start: read `docs/memory/progress.md`, run `git log -10` and `npm run verify`,
   then pick one task.
 - End: update `docs/memory/progress.md`, add what surprised you to
-  `docs/memory/gotchas.md`, commit.
+  `docs/memory/gotchas.md`, update the docs your change made stale, commit.
 - One task per session. Search before opening; read sections, not whole files
   (`docs/context-and-memory.md`).
 
 ## Modes
 
 - **Answer**: questions and reviews; no writes.
-- **Small change**: say it in one sentence; still test first.
+- **Small change**: say it in one sentence, with nothing on the approval list;
+  still test first.
 - **Planned change**: write a plan file in `docs/plans/` first.
 - Unclear request: ask numbered questions, each with a recommended answer.
 
@@ -51,12 +52,13 @@ Each phase starts after the previous gate; details: `docs/development-plan.md`.
 - Record each decision: ADRs in `tech/decisions/`, product decisions in
   `product/decisions/`.
 - Ask the user before any change `docs/guardrails.md` lists as needing approval
-  (new dependency, schema, auth, CI, environment variables, payments).
+  (such as a dependency, schema, auth, CI, environment variables, payments or
+  deleting files).
 
 ## MUST NOT
 
-- Commit straight to `staging` or `main`; push, merge, deploy or publish unless
-  the user says so.
+- Commit straight to `staging` or `main`; push, open or merge a pull request,
+  tag, deploy or publish unless the user says so.
 - Use `--no-verify`, force-push, `git reset --hard` or rewrite pushed history.
 - Edit, skip or delete a failing test you think is wrong. Stop, ask the user,
   log it in `docs/memory/progress.md`.

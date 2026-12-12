@@ -121,8 +121,8 @@ The template needs no MCP server. A project that adds one:
   out, all three at once (Simon Willison's lethal trifecta; OWASP's advice is in
   the research doc, Agent security).
 - Ends any agent loop after a set number of iterations.
-- Pushes, merges, deploys or publishes only when the user says so, through a
-  server or `gh` as much as through git (`AGENTS.md`).
+- Follows the push rule in `AGENTS.md` (MUST NOT) through a server or `gh` as
+  much as through git.
 
 A server that serves current library documentation can help an agent check
 framework APIs. It is an option, not a rule.

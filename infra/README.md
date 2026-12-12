@@ -4,8 +4,8 @@ The environments, how to set up the local one, how code reaches staging and
 production, and the rules for each. Hosting, the database and monitoring are
 phase-1 choices (`tech/tech-stack.md`); until then the deploy steps in the
 workflows are placeholders. Infrastructure code (for example Terraform or the
-host's config files) goes in this folder when a project adds it. Pushes, merges,
-releases and deploys happen only when the user says so (`AGENTS.md`).
+host's config files) goes in this folder when a project adds it. The push rule
+is in `AGENTS.md` (MUST NOT).
 
 ## Environments
 

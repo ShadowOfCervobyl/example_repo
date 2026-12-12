@@ -78,8 +78,8 @@ Artifacts:
   `tech/performance.md`; the branch rulesets from `docs/start-a-new-project.md`
   in place. Deploys stay off until the host is chosen (`infra/README.md`).
 
-Much of phase 1 is on the approval list in `docs/guardrails.md` (packages,
-schema, auth, CI, environment variables); the phase 1 plan asks for each.
+Much of phase 1 is on the approval list in `docs/guardrails.md`; the phase 1
+plan asks for each.
 
 Gate: user sign-off.
 
@@ -90,6 +90,14 @@ Build the release in vertical slices, test first. A slice is one user story from
 tests. It works on its own, so it can be reviewed and shipped alone. Take
 stories in the order of the Now list in `product/roadmap.md` and the priorities
 in `product/prd.md`.
+
+Artifacts:
+
+- Per slice: its plan file in `docs/plans/` (or a Small change's sentence), the
+  tests and the code, a smoke spec with axe in `tests/e2e/` for a critical
+  journey, its copy in `src/content/strings.ts` and its typed events.
+- The slice's definition-of-done report with its evidence, and its pull request
+  into `staging`.
 
 For each slice:
 
@@ -107,23 +115,38 @@ For each slice:
    (`docs/analytics.md`), security (`tech/security.md`), and `tech/seo.md` for
    public pages.
 4. Check every item of `docs/definition-of-done.md` and report the evidence.
+5. When the slice meets the definition of done and the user says so, it goes
+   through its pull request into `staging` (`docs/git-and-ci.md`, Pull
+   requests), and `staging` deploys.
 
 Gate: each slice meets the DoD.
 
 ## Phase 3: Verify
 
-Check the release as a whole: every slice since the last release, together.
+Check the release as a whole on `staging`: every slice merged since the last
+release, together.
 
-- `npm run verify:full` exits 0: the fast checks, integration tests, the e2e
-  specs with axe and the production build.
+Artifacts:
+
+- The `npm run verify:full` result on the `staging` commit, and the lab values
+  against the budgets.
+- The real-path record: the staging URL, the steps and what you saw.
+- The fresh review's findings, each fixed or recorded with its reason.
+- Before the first production release, the completed pre-launch checklist.
+
+Steps:
+
+- `npm run verify:full` exits 0 on the `staging` commit: the fast checks,
+  integration tests, the e2e specs with axe and the production build.
 - The lab budgets in `tech/performance.md` hold on the production build,
   measured as its Measuring section says.
-- Real path: run the production build (`npm run build`, then `npm run start`)
-  and walk every critical journey in `product/prd.md` as a user would, on each
-  surface the release covers. Record how it ran, the steps and what you saw.
+- Real path: walk every critical journey in `product/prd.md` on the staging
+  deploy as a user would, on each surface the release covers. Record the URL,
+  the steps and what you saw.
 - Fresh review: a reviewer with fresh context gets the plans and the release
-  diff only, and answers the review question in `tech/security.md` (Review);
-  skill `independent-review`. Each finding is fixed or recorded with its reason.
+  diff (`git diff origin/main...origin/staging`), not the authors' notes, and
+  answers the review question in `tech/security.md` (Review); skill
+  `independent-review`. Each finding is fixed or recorded with its reason.
 - Before the first production release, the pre-launch checklist in
   `docs/checklists/`.
 
@@ -133,14 +156,22 @@ Gate: all pass.
 
 ## Phase 4: Sign-off and commit
 
-The user accepts the release on the evidence.
+The user accepts the release on `staging`, on the evidence.
+
+Artifacts:
+
+- The release report: each definition-of-done item with its evidence.
+- The user's sign-off, quoted or linked, in `docs/memory/progress.md`.
+
+Steps:
 
 - Report each definition-of-done item with its evidence (report shape:
   `docs/workflow.md`): what is done, what is partial, what is open.
-- The user signs off. Record their approval, quoted or linked, in
-  `docs/memory/progress.md`.
-- Everything is committed on its feature branch with conventional messages and
-  the hooks on. Nothing is pushed yet.
+- The user signs off the release on staging. Record their approval, quoted or
+  linked, in `docs/memory/progress.md`.
+- Every change, the phase 3 fixes included, is committed with a conventional
+  message and the hooks on, and merged into `staging` through its pull request.
+  Nothing reaches `main` yet.
 
 Gate: the user signs off; the work is committed.
 
@@ -148,9 +179,20 @@ Gate: the user signs off; the work is committed.
 
 Release when the user says, then learn from real use.
 
-1. Release: push the branches, open the pull requests into `staging`, check the
-   release on staging, then promote `main` and tag it (`docs/git-and-ci.md`,
-   `infra/README.md` "Releasing to production").
+Artifacts:
+
+- `main` promoted to the signed-off `staging` commit, with its version tag.
+- The production check: the critical journeys walked, errors and budgets
+  watched.
+- The metrics review with the user.
+- What you learned, in `product/assumptions.md`, `product/roadmap.md` and
+  `product/decisions/`, and the memory files pruned.
+
+Steps:
+
+1. Release: when the user says, promote `main` to the signed-off `staging`
+   commit and tag it (`docs/git-and-ci.md`, Promote to main; `infra/README.md`,
+   Releasing to production).
 2. After the deploy, walk the critical journeys on production and watch errors
    and budgets (`infra/README.md` Monitoring, `tech/performance.md` Measuring).
    Public pages: the checks in `tech/seo.md` (Checking).

@@ -2,9 +2,9 @@
 
 How to keep secrets out of the code, validate input where it enters, control who
 sees which data and keep dependencies safe. The rules agents must follow are in
-`AGENTS.md`; changes that need the user's approval first (auth, payments,
-environment variables, new packages) are listed in `docs/guardrails.md`. What
-counts as secure for done: item 9 of `docs/definition-of-done.md`.
+`AGENTS.md`; changes that need the user's approval first are on the approval
+list in `docs/guardrails.md`. What counts as secure for done: item 9 of
+`docs/definition-of-done.md`.
 
 ## Secret env files
 
