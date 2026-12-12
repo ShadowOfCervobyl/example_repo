@@ -15,7 +15,7 @@ const TYPES = [
 const SUBJECT = new RegExp(`^(?:${TYPES.join("|")})(?:\\([a-z0-9]+(?:-[a-z0-9]+)*\\))?!?: \\S`);
 /** Subjects git and GitHub write (the CI test merge is `Merge <sha> into <sha>`); no other is exempt. */
 const GIT_SUBJECT =
-  /^(?:Merge (?:branch |remote-tracking branch |pull request #\d+ from |tag )\S|Merge [0-9a-f]{7,40} into [0-9a-f]{7,40}$|Revert ".+"$)/;
+  /^(?:Merge (?:branch |remote-tracking branch |pull request #\d+ from |tag )\S|Merge branches '[^']+'(?:, '[^']+')* and '[^']+'|Merge commit '[0-9a-f]{7,40}'(?: into \S+)?$|Merge [0-9a-f]{7,40} into [0-9a-f]{7,40}$|(?:Revert|Reapply) ".+"$)/;
 const SCISSORS = /^# -+ >8 -+$/;
 const MAX_SUBJECT = 72;
 const FORMAT_FIX =

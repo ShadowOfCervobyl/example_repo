@@ -138,6 +138,11 @@ describe("git-generated subjects", () => {
     `Merge ${"4f2a9c1e".repeat(5)} into ${"7b3d0e5a".repeat(5)}`,
     'Revert "feat: add login"',
     `Revert "feat: ${"a".repeat(70)}"`,
+    "Merge branches 'b' and 'c'",
+    "Merge branches 'b', 'c' and 'd' into feature",
+    `Merge commit '${"35479d66".repeat(5)}'`,
+    "Merge commit '6ee14ce' into feature",
+    'Reapply "feat: change f"',
   ])("accepts %j", async (subject) => {
     expect(await check(`${subject}\n`)).toEqual([]);
   });
@@ -147,6 +152,10 @@ describe("git-generated subjects", () => {
     "Revert the login work",
     "Merge everything into one big change",
     'Revert "feat: add login',
+    "Merge branches into one",
+    "Merge commit history into one file",
+    "Reapply the login work",
+    'Reapply "feat: add login',
   ])("flags %j", async (subject) => {
     expect(await check(`${subject}\n`)).toMatchObject([{ rule: "subject-format", line: 1 }]);
   });
