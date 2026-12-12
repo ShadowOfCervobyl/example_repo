@@ -925,6 +925,39 @@ result.
   (check:docs: W6b's 3); the five frontmatters parsed by js-yaml and yaml ->
   same values as check-docs; listing budget 4,981 of 8,000 characters over 13
   skills; both privacy greps -> no output
+- 2026-12-12 | W6 | W6b1: check-docs reads a backticked path in a file under
+  `.agents/skills/<name>/` from the repo root or from the skill's folder, and
+  the fix text names both; four tests in `scripts/check-docs.test.mjs` (0dbef31)
+  | red run -> 2 of the 4 new tests fail for the right reason: the skill-folder
+  case gets two `path` findings (`SKILL.md:7`, `references/guide.md:3`), the
+  neither-place case gets the root-only fix text; the root and other-files cases
+  pass before and after, as guards; green run -> 4 passed, both check-docs test
+  files 123 passed; `npm run check:docs` -> 1 finding (ponytail)
+- 2026-12-12 | W6 | W6b1: ponytail's `argument-hint` moved under `metadata`
+  (cec8c3c) | `npm run check:docs` -> `check-docs: ok`; yaml and js-yaml
+  (already in node_modules) read `metadata` as a map of strings
+- 2026-12-12 | W6 | W6b1: `tdd`, `diagnosing-bugs` and
+  `codebase-design/DESIGN-IT-TWICE.md` read the Project terms in
+  `docs/glossary.md` (8bcad16); `tdd` sends refactoring to `independent-review`
+  (1eca8d2) | `grep -rn GLOSSARY .agents` -> no output; `npm run check:docs` ->
+  ok
+- 2026-12-12 | W6 | W6b1: `ux-writing`: description 811 -> 395 characters,
+  ChatGPT note dropped, the voice-chart line and the Resources list point at
+  `product/voice-and-tone.md` and `design/accessibility.md` (a146114);
+  `orwell-writing`: description 447 -> 390 characters (a34bc5c) | grep for
+  `references/`, `templates/`, `examples/`, Figma and ChatGPT in `ux-writing` ->
+  no output; `npm run check:docs` -> ok
+- 2026-12-12 | W6 | W6b1: `.prettierignore` excludes `.agents/skills/*/`, with a
+  comment that says why (998d42b); `THIRD_PARTY_NOTICES.md` names the five
+  modified third-party skills (3faff07) | `npx prettier --file-info` -> every
+  skill file ignored, `.agents/skills/README.md` not;
+  `git diff --quiet de6f92c HEAD` per skill folder -> ponytail, tdd,
+  diagnosing-bugs, codebase-design and ux-writing modified, grilling and
+  frontend-design unchanged
+- 2026-12-12 | W6 | W6b1: final checks | `npm run verify` ->
+  `verify: ok (10 checks)`, exit 0; `npm run check:docs` -> `check-docs: ok`;
+  unit tests -> 452 passed in 24 files; listing budget 4,508 of 8,000 characters
+  over 13 skills, every description at most 400; both privacy greps -> no output
 
 ## Decision log
 
@@ -1790,3 +1823,36 @@ reason.
   unfixed blocker or major is named in the report for the user's sign-off | DoD
   item 10 allows fixed or recorded; items 12 and 14 leave a known defect to the
   user
+- 2026-12-12 | W6 | W6b1: in check-docs, a file under `.agents/skills/<name>/`,
+  nested files included, reads a backticked path from the repo root or from the
+  skill's folder, not from its own folder; `.agents/skills/README.md` and every
+  other file keep the root reading; a token still counts as a path only when its
+  first segment names a top-level entry, so `references/x.md` in a skill stays
+  unchecked | Agent Skills files name bundled files from the skill's root;
+  widening rule 3 was not asked for
+- 2026-12-12 | W6 | W6b1: ponytail's `argument-hint` goes under `metadata`;
+  check-docs keeps its key list | the top-level keys stay the set every skill
+  here uses, which reads the same in Codex, Copilot, Cursor and Gemini; the key
+  only drives Claude Code's autocomplete hint, and the body already lists the
+  levels; the cost is one moved key against upstream, listed as a local change
+- 2026-12-12 | W6 | W6b1: the three glossary lines say "the Project terms in
+  `docs/glossary.md`" and drop "(if it exists)" | the file is part of the
+  template, and check-docs flags the path if it is removed
+- 2026-12-12 | W6 | W6b1: `ux-writing` keeps its "Compatible with" line, its
+  readability tools and the rest of its body; the `ux-writing` and
+  `orwell-writing` descriptions keep their trigger words and drop the sentences
+  that list contents | only the ChatGPT note and the links to files that were
+  not copied had to go, and "Includes ... reference materials" was no longer
+  true
+- 2026-12-12 | W6 | W6b1: `.prettierignore` excludes every skill folder
+  (`.agents/skills/*/`), copied and original, but not `.agents/skills/README.md`
+  | a diff of a copied skill against its pinned commit then shows only the local
+  changes; original skills keep one-line descriptions (W6a); the README is an
+  ordinary doc. W6b2's four skills follow this, and its README is formatted on
+  commit and checked by `format:check`
+- 2026-12-12 | W6 | W6b1: left as they are: `tdd`'s "call the Skill tool" (it
+  names one tool's feature but points at `codebase-design`, which is in the
+  set), ponytail's `/ponytail` level command, the ADR wording in `tdd` and
+  `diagnosing-bugs`, and every `frontend-design` file, so no Apache-2.0 change
+  notice is needed | the brief keeps each skill's meaning and changes only what
+  the S0 adaptations need
