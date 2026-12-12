@@ -26,13 +26,10 @@ export const FAST_CHECKS = [
   "gitleaks",
 ].map((script) => npmScript(script));
 
-/** `npm run verify:full`: the fast checks, then integration tests, e2e and the build. */
+/** `npm run verify:full`: the fast checks, then integration tests, e2e with axe and the build. */
 export const FULL_CHECKS = [
   ...FAST_CHECKS,
-  npmScript("test:integration"),
-  // Passes while no e2e spec exists; drop the flag once specs exist.
-  npmScript("test:e2e", ["--pass-with-no-tests"]),
-  npmScript("build"),
+  ...["test:integration", "test:e2e", "build"].map((script) => npmScript(script)),
 ];
 
 /** node + npm's own CLI when run by npm (no shell needed on any OS), else `npm` from PATH. */

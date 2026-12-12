@@ -86,9 +86,9 @@ describe("verify", () => {
     expect(lastLine(fake.text())).toBe("verify: ok (10 checks)");
   });
 
-  it("runs e2e with --pass-with-no-tests until specs exist", () => {
+  it("runs e2e without --pass-with-no-tests, so a run that finds no spec fails", () => {
     const e2e = FULL_CHECKS.find((check) => check.script === "test:e2e");
-    expect(e2e.args).toEqual(["--pass-with-no-tests"]);
+    expect(e2e.args).toEqual([]);
   });
 });
 
