@@ -38,7 +38,7 @@ const rules = {
   "product-definition": /phase 0|new product|product\//i,
   grilling: /ambigui|clarif|grill/i,
   "plan-a-change": /plan|proposal|migration|feature/i,
-  "diagnosing-bugs": /bug|fix|broken|slow|regress|failure|retr(?:y|ies)|time(?:d )?out/i,
+  "diagnosing-bugs": /bug|repair|fix|broken|slow|regress|failure|retr(?:y|ies)|time(?:d )?out/i,
   "codebase-design": /architecture|adr-|decisions\/|module|api|refactor/i,
   "project-architecture": /tech\/|architecture|module|adr-|api/i,
   "project-stack": /stack|package\.json|framework|runtime|platform|dependency/i,
@@ -57,7 +57,7 @@ const rules = {
   discovery: /research|evidence|competitive|competitor|compare/i,
   growth: /pricing|launch|conversion|seo|acquisition|competitor/i,
   media: /motion|audio|video|image|animation/i,
-  tdd: /retr(?:y|ies)|time(?:d )?out|component|tracking|analytics|event|test|implement|fix|feature|src\/|scripts\/|behavior|behaviour/i,
+  tdd: /repair|retr(?:y|ies)|time(?:d )?out|component|tracking|analytics|event|test|implement|fix|feature|src\/|scripts\/|behavior|behaviour/i,
   "independent-review": /review|sign.off/i,
   "repo-memory": /handoff|memory/i,
   "context-budget": /compact|context|long task/i,
@@ -66,7 +66,8 @@ const rules = {
 export function route(task) {
   const lookup =
     /--intent=lookup\b|\b(which file|where is|look up|locate)\b/i.test(task) &&
-    !/\b(fix|change|update|implement|test|review|add|replace|refactor|debug|retry|timeout)\b/i.test(
+    !rules["diagnosing-bugs"].test(task) &&
+    !/\b(plan|verification|pricing|accessibility|change|update|implement|test|review|add|replace|refactor|debug|retry|timeout)\b/i.test(
       task,
     );
   const optionalForLookup = [
@@ -166,7 +167,7 @@ export function stale(before, after) {
 export function packet(args) {
   const task = resolveSkills(args).slice(core.length);
   const blocks = [contract(), "Task skills: " + task.map((s) => s.name).join(", ")];
-  if (args.includes("--load") || args.includes("--brief")) {
+  if (args.includes("--start") || args.includes("--load") || args.includes("--brief")) {
     for (const skill of task) {
       const guide = skill.path.replace("SKILL.md", "guide.md");
       blocks.push(skill.path + "\n" + body(skill.name).replaceAll("(guide.md)", "(" + guide + ")"));
@@ -178,8 +179,13 @@ export function packet(args) {
 
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trimEnd();
 
+function currentRevision() {
+  const oid = git("status", "--porcelain=v2", "--branch", "-uno").split("\n")[0].split(" ")[2];
+  return oid === "(initial)" ? null : oid;
+}
+
 function state() {
-  const revision = git("rev-parse", "HEAD");
+  const revision = currentRevision();
   const status = git("status", "--short", "--branch", "--untracked-files=all");
   const digest = createHash("sha256")
     .update(revision + "\n" + status)
@@ -187,23 +193,32 @@ function state() {
   return { revision, status, digest };
 }
 
+function section(path, heading) {
+  const full = read(path);
+  const start = full.indexOf("## " + heading + "\n");
+  if (start < 0) return full;
+  const end = full.indexOf("\n## ", start);
+  return full.slice(start, end < 0 ? undefined : end).trim();
+}
+
 function context() {
   const { revision, status, digest } = state();
-  const plan = read("docs/development-plan.md");
+
   const progress = read("docs/memory/progress.md").trim();
   return (
     [
       "Entry " + revision,
-      status,
-      git("log", "-3", "--oneline"),
+      status.slice(0, 600),
+      status.length > 600 ? "Status truncated. Inspect git status separately." : "",
+      revision ? git("log", "-3", "--oneline") : "No commits yet.",
       "Decision paths",
-      git("ls-files", "tech/decisions/*.md"),
+      git("ls-files", "--cached", "--others", "--exclude-standard", "--", "tech/decisions/*.md"),
       "docs/development-plan.md",
-      plan.match(/^## Every task\n[\s\S]*?(?=^## |(?![\s\S]))/m)?.[0] || plan.slice(0, 600),
+      section("docs/development-plan.md", "Every task"),
       "docs/memory/progress.md (newest first)",
       progress.slice(0, 800),
       "Read the current phase and full latest handoff if truncated. No recorded gate means start at setup.",
-      "Read-only finish: npm run --silent agent -- --close=" + digest,
+      "Read-only finish: node scripts/repo-skills.mjs --close=" + digest,
     ].join("\n") + "\n"
   );
 }
@@ -211,16 +226,23 @@ function context() {
 function closeSession(token) {
   const { revision, status, digest } = state();
   const unchanged = token === "--close=" + digest;
-  process.stdout.write(JSON.stringify({ revision, status, unchanged }) + "\n");
+  const workflow = section("docs/workflow.md", "Read-only close");
+  process.stdout.write(JSON.stringify({ revision, status, unchanged, workflow }) + "\n");
   if (!unchanged) process.exitCode = 1;
 }
 
+function invalidSkill(name) {
+  try {
+    return !body(name);
+  } catch {
+    return true;
+  }
+}
+
 function main(args) {
-  const missing = core.filter((name) => !existsSync(".agents/skills/" + name + "/SKILL.md"));
+  const missing = core.filter(invalidSkill);
   if (missing.length) {
-    console.error(
-      JSON.stringify({ status: "blocked", revision: git("rev-parse", "HEAD"), missing }),
-    );
+    console.error(JSON.stringify({ status: "blocked", revision: currentRevision(), missing }));
     process.exitCode = 1;
     return;
   }

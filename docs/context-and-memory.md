@@ -9,10 +9,10 @@ tasks.
 
 ## Start a session
 
-1. Read `docs/memory/progress.md`. Its newest entry says where work stopped and
-   what comes next.
-2. Run `git log -10` to see the latest commits.
-3. Load the mandatory skills at entry. For a change establish a focused
+1. Start with the `--start` command in `AGENTS.md`. Stop on missing skills.
+2. Check the returned status, commits and newest `docs/memory/progress.md`
+   entry. Read any truncated context you need directly.
+3. Use the returned skill bodies once. For a change establish a focused
    baseline. For a read-only answer avoid installs and test startup. Full
    verification remains mandatory before closing changes.
 4. Skim `docs/memory/gotchas.md` for the area you will touch:

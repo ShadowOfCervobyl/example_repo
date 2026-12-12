@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { expect, it } from "vitest";
-import { initRepo, commitAll, removeTrees, runCli } from "./test-support.mjs";
+import { git, initRepo, commitAll, removeTrees, runCli } from "./test-support.mjs";
 import { cpSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 
 import { join } from "node:path";
@@ -12,6 +12,7 @@ function fixture(onTestFinished) {
   for (const path of [
     ".agents/skills",
     "docs/memory",
+    "docs/workflow.md",
     "docs/development-plan.md",
     "tech/decisions",
   ])
@@ -65,8 +66,36 @@ it("compares read-only status without storing state or deleting files", ({ onTes
   expect(start.stdout).toContain("Follow the complete entry contract");
   const token = start.stdout.match(/--close=([a-f0-9]{64})/)[0];
   expect(run(token).code).toBe(0);
+  expect(JSON.parse(run(token).stdout).workflow).toContain("## Read-only close");
   const file = join(cwd, "other.txt");
   writeFileSync(file, "not ours");
   expect(run(token).code).toBe(1);
   expect(readFileSync(file, "utf8")).toBe("not ours");
+});
+
+it.each([
+  "locate duplicate after retries",
+  "locate why request timed out",
+  "locate and repair inaccessible screen",
+])("keeps diagnosis for %s", (task) => {
+  expect(route(task)).toEqual(expect.arrayContaining(["tdd", "diagnosing-bugs"]));
+});
+it("blocks hollow skill files even during lock refresh", ({ onTestFinished }) => {
+  const { cwd, run } = fixture(onTestFinished);
+  writeFileSync(join(cwd, ".agents/skills/gam/SKILL.md"), "---\nname: gam\n---\n ");
+  expect(run("--sync").code).toBe(1);
+  expect(JSON.parse(run("--start").stderr).missing).toEqual(["gam"]);
+});
+it("supports a fresh native project before its first commit", ({ onTestFinished }) => {
+  const { cwd, run } = fixture(onTestFinished);
+  rmSync(join(cwd, ".git"), { recursive: true });
+  git(cwd, "init", "-q");
+  const start = run("--start", "investigate retry timeout");
+  expect(start.code).toBe(0);
+  expect(start.stdout).toContain("node scripts/repo-skills.mjs --close=");
+  expect(start.stdout).toContain("adr-002-styling-approach.md");
+  expect(start.stdout).toContain(".agents/skills/diagnosing-bugs/SKILL.md");
+  expect(run(start.stdout.match(/--close=\w+/)[0]).code).toBe(0);
+  rmSync(join(cwd, ".agents/skills/gam/SKILL.md"));
+  expect(JSON.parse(run("--start").stderr)).toMatchObject({ revision: null, missing: ["gam"] });
 });

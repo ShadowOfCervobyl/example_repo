@@ -61,8 +61,8 @@ chooses its own licence (`docs/start-a-new-project.md`).
 
 ## Agent startup
 
-Read `AGENTS.md`. Run `npm run --silent agent -- "task and paths"` to load the
-mandatory contract and select task skills. Keep project skills current with
-`docs/agent-tools.md`. See `docs/platforms.md` for platform selection,
+Read `AGENTS.md`. Run `npm run --silent agent -- --start "task and paths"` to
+load the mandatory contract and select task skills. Keep project skills current
+with `docs/agent-tools.md`. See `docs/platforms.md` for platform selection,
 `docs/observability.md` for signal rules and `docs/definition-of-done.md` for
 completion evidence.

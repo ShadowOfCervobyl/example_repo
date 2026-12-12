@@ -3,12 +3,13 @@
 ## Session
 
 Every agent and reviewer loads the full contract first and after compaction.
-First call: `npm run --silent agent -- --start "intent and paths"`. For a simple
-location or value lookup add `--intent=lookup` before the quoted scope. Include
-sanitized task verbs and symptoms, not just paths. Use the returned status,
-history, decision paths, plan and latest progress once. Read the current phase
-of `docs/development-plan.md` and latest handoff in `docs/memory/progress.md` if
-incomplete. Read applicable task skills and guides. Pure lookups need no
+First call: `npm run --silent agent -- --start "intent and paths"`. For a
+factual lookup only (never for advice, plans or fixes) add `--intent=lookup`
+before the quoted scope. Include sanitized task verbs and symptoms, not just
+paths. Use the returned status, history, decision paths, plan and latest
+progress once. Read the current phase of `docs/development-plan.md` and latest
+handoff in `docs/memory/progress.md` if incomplete. Use returned task skills
+once. Open applicable guides and any missing specialties. Pure lookups need no
 implementation skills.
 
 If execution is unavailable, read the first thirteen skills below in full, check
@@ -18,8 +19,9 @@ unreadable, reply BLOCKED with its name and stop immediately. No task answer,
 edits, lock refresh, completion or promotion. Never bypass a failed check with
 partial reads.
 
-Finish even read-only work with `docs/workflow.md` and hygiene. As the last tool
-call run the returned --close command for read-only work, or recheck
+Finish with hygiene and `docs/workflow.md`. The close command returns its
+read-only checklist. Read the full workflow for changes. As the last tool call
+run the returned --close command for read-only work, or recheck
 `git status --short --branch` against entry manually. Report unexpected changes.
 Never remove another person's files.
 
