@@ -57,8 +57,8 @@ Each phase starts after the previous gate; details: `docs/development-plan.md`.
 
 ## MUST NOT
 
-- Commit straight to `staging` or `main`; push, open or merge a pull request,
-  tag, deploy or publish unless the user says so.
+- Commit straight to `staging` or `main`; push, tag, deploy or publish, or open
+  or merge a pull request, unless the user says so.
 - Use `--no-verify`, force-push, `git reset --hard` or rewrite pushed history.
 - Edit, skip or delete a failing test you think is wrong. Stop, ask the user,
   log it in `docs/memory/progress.md`.

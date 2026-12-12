@@ -37,8 +37,9 @@ users waits for the user's yes (`AGENTS.md`).
 
 1. Write a regression test that fails, then fix forward (`docs/testing.md`,
    Bugs), or revert.
-2. The fix goes through `staging` like any change (`docs/git-and-ci.md`); run
-   `npm run verify:full` before its pull request.
+2. The fix goes through `staging` like any change (`docs/git-and-ci.md`). Before
+   its pull request, run `npm run verify`, and `npm run verify:full` for a
+   user-facing or cross-module change.
 3. Record what happened, who was affected, the fix and how to prevent it: a
    gotcha in `docs/memory/gotchas.md`, and an ADR if a decision changed.
 

@@ -135,7 +135,8 @@ Work on a branch from `staging`, for example `chore/project-setup`.
    (names stay), the owners in `.github/CODEOWNERS` and the repository in
    `.github/ISSUE_TEMPLATE/config.yml`. Find what is left with
    `git grep -n -E 'your-org|your-project-name|\[(App Name|ORG|REPO)\]'`.
-3. Run `npm run verify`, commit (`chore: set up the project`), then open a pull
+3. Run `npm run verify`, and `npm run verify:full` for a user-facing or
+   cross-module change. Commit (`chore: set up the project`), then open a pull
    request into `staging` and promote `main` (`docs/git-and-ci.md`). This first
    round trip shows that the rulesets and CI work.
 

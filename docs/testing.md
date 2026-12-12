@@ -115,5 +115,5 @@ Checks back the rule:
 | `npm run verify`           | the fast checks, with coverage and `check:tests`     |
 | `npm run verify:full`      | verify, then the slow checks (`AGENTS.md`, Commands) |
 
-Run `npm run verify:full` before a pull request and for user-facing or
-cross-module changes (`docs/git-and-ci.md`, Hooks).
+Run `npm run verify:full` before a pull request with a user-facing or
+cross-module change (`docs/git-and-ci.md`, Hooks).
