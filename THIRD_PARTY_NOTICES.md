@@ -14,7 +14,7 @@ change made here.
 | `ux-writing`      | [content-designer/ux-writing-skill](https://github.com/content-designer/ux-writing-skill/tree/98cacde4ba2dd10ed28df43a8d53eef1e321c539) `SKILL.md` only                         | `98cacde4ba2dd10ed28df43a8d53eef1e321c539` | MIT        | 2026 Christopher Greer |
 | `frontend-design` | [anthropics/skills](https://github.com/anthropics/skills/tree/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/frontend-design) `skills/frontend-design`                         | `c82f95bc9d46711013adb11f692bcd915f559ce0` | Apache-2.0 | see `LICENSE.txt`      |
 
-Modified here, so that their paths, skill names and frontmatter fit this
+Modified here, so that their paths, skill names, frontmatter and rules fit this
 repository: `ponytail`, `tdd`, `diagnosing-bugs`, `codebase-design` and
 `ux-writing`; `.agents/skills/README.md` lists each change. `grilling` and
 `frontend-design` are unchanged from their pinned commits.
