@@ -319,6 +319,57 @@ describe("rule path", () => {
     const readme = md("# Readme", "", "```md", "See `docs/missing.md`.", "```");
     expect(await checkRule("path", withSource({ "README.md": readme }))).toEqual([]);
   });
+
+  describe("in a skill's files (Agent Skills name bundled files from the skill's folder)", () => {
+    const SKILL = ".agents/skills/sample-skill";
+    // Path line 7: frontmatter (lines 1-4), then "# Skill", a blank line, the line itself.
+    const skillMd = (line) =>
+      skillFile(
+        md("name: sample-skill", "description: Use when a test needs it."),
+        md("# Skill", "", line),
+      );
+    // A top-level scripts/ folder makes `scripts/...` tokens repo paths.
+    const withScripts = (files) => ({ "scripts/check.mjs": "export {};\n", ...files });
+
+    it("accepts a path that exists from the skill's folder, also in a nested file", async () => {
+      const files = withScripts({
+        [`${SKILL}/scripts/loop.sh`]: "echo loop\n",
+        [`${SKILL}/SKILL.md`]: skillMd("Run `scripts/loop.sh`."),
+        [`${SKILL}/references/guide.md`]: md("# Guide", "", "Run `scripts/loop.sh`."),
+      });
+      expect(await checkRule("path", files)).toEqual([]);
+    });
+
+    it("accepts a path that exists from the repo root", async () => {
+      const files = withScripts({
+        [`${SKILL}/SKILL.md`]: skillMd("Read `docs/guide.md`, then run `scripts/check.mjs`."),
+      });
+      expect(await checkRule("path", files)).toEqual([]);
+    });
+
+    it("flags a path that exists in neither place, and says both places", async () => {
+      const files = withScripts({
+        [`${SKILL}/scripts/loop.sh`]: "echo loop\n",
+        [`${SKILL}/SKILL.md`]: skillMd("Run `scripts/gone.sh`."),
+      });
+      const findings = await checkRule("path", files);
+      expect(findings).toMatchObject([{ rule: "path", file: `${SKILL}/SKILL.md`, line: 7 }]);
+      expect(findings[0].fix).toContain("from the repo root or from the skill's folder");
+    });
+
+    it("reads paths in every other file from the repo root only, the skills README too", async () => {
+      const files = withScripts({
+        [`${SKILL}/scripts/loop.sh`]: "echo loop\n",
+        "docs/tools/scripts/loop.sh": "echo loop\n",
+        "docs/tools/notes.md": md("Run `scripts/loop.sh`."),
+        ".agents/skills/README.md": md("# Skills", "", "Run `scripts/loop.sh`."),
+      });
+      expect(await checkRule("path", files)).toMatchObject([
+        { rule: "path", file: ".agents/skills/README.md", line: 3 },
+        { rule: "path", file: "docs/tools/notes.md", line: 1 },
+      ]);
+    });
+  });
 });
 
 describe("rule npm-script", () => {

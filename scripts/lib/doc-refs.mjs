@@ -5,6 +5,7 @@ import { readTextOrUndefined } from "./files.mjs";
 import { inlineCode, linkTargets, markdownLines } from "./markdown.mjs";
 
 const PLAN_FILE = /^docs\/plans\/(?!README\.md$)/;
+const SKILL_FOLDER = /^\.agents\/skills\/[^/]+(?=\/)/;
 const NAMED_FOLDER = /^(?:docs|product|design|tech|infra)\//;
 const KEBAB_FILE = /^[a-z0-9]+(?:-[a-z0-9]+)*\.md$/;
 const NPM_RUN = /\bnpm\s+run(?:\s+-\S*)*(?:\s+(\S+))?/g;
@@ -84,16 +85,26 @@ function pathExists(root, token, path) {
   return endings.some((ending) => existsSync(join(root, `${path}${ending}`)));
 }
 
+/** Where a path is read from: the repo root, and in a skill's files also the skill's folder. */
+function pathBases(file) {
+  const skill = SKILL_FOLDER.exec(file)?.[0];
+  return skill === undefined
+    ? { bases: [""], from: "the repo root" }
+    : { bases: ["", skill], from: "the repo root or from the skill's folder" };
+}
+
 function pathFindings(context, at, text) {
+  const { bases, from } = pathBases(at.file);
   const findings = [];
   for (const token of inlineCode(text)) {
     const path = repoPath(token, context.topLevel);
-    if (path === undefined || pathExists(context.root, token, path)) continue;
+    if (path === undefined) continue;
+    if (bases.some((base) => pathExists(join(context.root, base), token, path))) continue;
     findings.push({
       ...at,
       rule: "path",
       message: `\`${token}\` names a repo path that does not exist.`,
-      fix: "Correct the path (it is read from the repo root), or drop the backticks if it is not a path.",
+      fix: `Correct the path (it is read from ${from}), or drop the backticks if it is not a path.`,
     });
   }
   return findings;
