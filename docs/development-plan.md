@@ -12,6 +12,11 @@ Set up the repository before phase 0: `docs/start-a-new-project.md`.
 - A phase starts after the previous gate. When a gate passes, record it in
   `docs/memory/progress.md` (the phase, the date, who signed off) and review the
   roadmap and metrics with the user, as `product/README.md` asks.
+- A phase's gate closes when its branch is merged into `staging`. Opening and
+  merging a pull request needs the user's word (`AGENTS.md`, MUST NOT), so after
+  sign-off ask the user to open and merge the phase's pull request
+  (`docs/git-and-ci.md`, Pull requests). The next phase branches from `staging`
+  after that merge.
 - Start each phase in a fresh session (`docs/context-and-memory.md`).
 - Work inside a phase follows `docs/workflow.md`: modes, plan files, branches
   and commits.
@@ -24,6 +29,8 @@ Set up the repository before phase 0: `docs/start-a-new-project.md`.
 
 Settle what to build, for whom, and how to tell it works, before any code. The
 user decides; the agent asks, proposes and writes (skill `product-definition`).
+Phase 0 runs through `product-definition` on one branch from `staging`, without
+a plan file; of the definition of done, items 4, 5, 7, 9 and 11 to 14 apply.
 
 Artifacts:
 
@@ -83,7 +90,9 @@ Artifacts:
 Much of phase 1 is on the approval list in `docs/guardrails.md`; the phase 1
 plan asks for each.
 
-Gate: user sign-off.
+Gate: user sign-off. Then ask the user to open and merge the phase 1 pull
+request into `staging`; phase 2 branches from `staging` after that merge (How
+the phases run).
 
 ## Phase 2: Build
 

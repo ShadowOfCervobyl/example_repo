@@ -8,10 +8,12 @@ event. Sources for the naming and consent advice:
 
 ## Where events live
 
-`src/lib/analytics` holds four things:
+`src/lib/analytics` holds five things:
 
-- The event list: one type that maps each event name to the type of its
-  properties.
+- The event list: `AnalyticsEvents` in `events.ts`, one type that maps each
+  event name to the type of its properties.
+- The names array: `ANALYTICS_EVENT_NAMES` in `events.ts`, the same names at
+  runtime for the name-format test. Its typecheck keeps it equal to the list.
 - One function that sends an event. It takes a name from the list and that
   event's properties, so an unknown name or a wrong property fails
   `npm run typecheck`.
@@ -63,7 +65,8 @@ with consent, or when it is needed for one of the purposes they list.
    feeds; an event with no metric is not added.
 2. Add a row to the metric-to-event map: metric, event name, the moment it
    fires, and its properties with their types.
-3. Add the event and its properties to the event list.
+3. Add the event and its properties to `AnalyticsEvents`, and its name to
+   `ANALYTICS_EVENT_NAMES`, in `src/lib/analytics/events.ts`.
 4. Write the tests first, with a fake provider. With consent given, the first
    expects the event once, at the moment the map names, with its typed
    properties. With no consent, the second expects nothing sent. Watch the first
@@ -72,8 +75,9 @@ with consent, or when it is needed for one of the purposes they list.
    business event, the component for a UI-only one.
 6. Run `npm run verify`.
 
-Renaming or removing an event changes the map, the event list and the calls in
-one commit. Charts built on the old name stop updating, so say so in the report.
+Renaming or removing an event changes the map, the event list, the names array
+and the calls in one commit. Charts built on the old name stop updating, so say
+so in the report.
 
 ## Checks
 

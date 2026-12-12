@@ -16,6 +16,10 @@ the rules; this file explains how to follow them. Phases:
 When in doubt, plan. A small change that grows a second behaviour, or touches
 something on the approval list, stops and becomes a plan.
 
+Phase 0 runs through skill `product-definition` on one branch from `staging`,
+without a plan file; of the definition of done, items 4, 5, 7, 9 and 11 to 14
+apply.
+
 ## Unclear requests
 
 Ask before you build when a request can be read two ways or lacks something the
@@ -66,7 +70,9 @@ notes, and how to keep context small on a long task (skill `context-budget`):
 7. Update the memory files (skill `repo-memory`).
 8. Commit each logical step (below); the push rule is in `AGENTS.md` (MUST NOT).
 9. Report (below).
-10. Ask the user for sign-off (item 12), then confirm items 11 to 14.
+10. Ask the user for sign-off (item 12), then confirm items 11 to 14. After
+    sign-off, the branch goes through its pull request into `staging` when the
+    user says so (`docs/git-and-ci.md`, Pull requests).
 
 ## Branches
 

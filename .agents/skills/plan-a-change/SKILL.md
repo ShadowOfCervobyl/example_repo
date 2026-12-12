@@ -73,9 +73,10 @@ After the last task, finish as the change loop says (`docs/workflow.md`, Change
 loop, steps 5 to 10): verify; items 1 to 10 of the definition of done, with
 `deslop` and then `independent-review` (it gets this plan and the diff); the
 memory files (`repo-memory`); commit; report; the user's sign-off, then items 11
-to 14. Set the status to done when the definition of done is met, sign-off
-included (`docs/plans/README.md`, Working a plan). Once the work is released,
-delete the plan file (`docs/plans/README.md`, Files).
+to 14, and the pull request into `staging` when the user says so. Set the status
+to done when the definition of done is met, sign-off included
+(`docs/plans/README.md`, Working a plan). Once the work is released, delete the
+plan file (`docs/plans/README.md`, Files).
 
 ## Weak and useful
 

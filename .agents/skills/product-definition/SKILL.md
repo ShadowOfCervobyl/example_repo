@@ -85,8 +85,13 @@ Later files build on earlier ones. Check each new file against the ones before:
    date. This marker is always the last one cleared.
 5. Run the gate again; it must end with `check-docs: ok`. Commit.
 6. Record the passed gate as its own progress entry: the phase, the date and who
-   signed off (`repo-memory`). Phase 1 (Architect) is a Planned change; start it
-   in a fresh session (`plan-a-change`).
+   signed off (`repo-memory`). Commit.
+7. Ask the user to open and merge this branch's pull request into `staging`
+   (`docs/git-and-ci.md`, Pull requests); opening and merging one needs their
+   word. The gate closes with that merge (`docs/development-plan.md`, How the
+   phases run).
+8. Phase 1 (Architect) is a Planned change; after the merge, start it in a fresh
+   session on a branch from `staging` (`plan-a-change`).
 
 ## Example round
 

@@ -165,6 +165,9 @@ Components that use semantic colours only need no change.
 
 ## Add a colour
 
+These steps add a colour inside the palette chosen in phase 1. A new palette or
+typeface changes the direction the user chose then, so ask the user first.
+
 1. Choose the role. For a new role, add a semantic token that references a
    primitive: `"{primitive.color.<scale>.<step>}"`. For a new raw value, add it
    to a primitive scale first (hex), then reference it. A semantic colour with a
