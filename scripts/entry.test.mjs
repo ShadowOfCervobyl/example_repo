@@ -1,23 +1,22 @@
 // @vitest-environment node
 import { expect, it } from "vitest";
-import { git, initRepo, commitAll, removeTrees, runCli } from "./test-support.mjs";
+import { initRepo, commitAll, removeTrees, runCli } from "./test-support.mjs";
 import { cpSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-
 import { join } from "node:path";
 import { contract, resolveSkills } from "./repo-skills.mjs";
 
-function fixture(onTestFinished) {
+function fixture(onTestFinished, committed = true) {
   const cwd = initRepo();
   onTestFinished(removeTrees);
   for (const path of [
-    ".agents/skills",
+    ...resolveSkills([]).map((skill) => skill.path),
     "docs/memory",
     "docs/workflow.md",
     "docs/development-plan.md",
     "tech/decisions",
   ])
     cpSync(path, join(cwd, path), { recursive: true });
-  commitAll(cwd, "init");
+  if (committed) commitAll(cwd, "init");
   const run = (...args) => runCli("repo-skills.mjs", args, { cwd });
   expect(run("--sync").code).toBe(0);
   return { cwd, run };
@@ -53,8 +52,9 @@ it("compares read-only status without storing state or deleting files", ({ onTes
       .trim(),
   );
   const token = start.stdout.match(/--close=([a-f0-9]{64})/)[0];
-  expect(run(token).code).toBe(0);
-  expect(JSON.parse(run(token).stdout).workflow).toContain("## Read-only close");
+  const close = run(token);
+  expect(close.code).toBe(0);
+  expect(JSON.parse(close.stdout).workflow).toContain("## Read-only close");
   const file = join(cwd, "other.txt");
   writeFileSync(file, "not ours");
   expect(run(token).code).toBe(1);
@@ -68,9 +68,7 @@ it("blocks hollow skill files even during lock refresh", ({ onTestFinished }) =>
   expect(JSON.parse(run("--start").stderr).missing).toEqual(["gam"]);
 });
 it("supports a fresh native project before its first commit", ({ onTestFinished }) => {
-  const { cwd, run } = fixture(onTestFinished);
-  rmSync(join(cwd, ".git"), { recursive: true });
-  git(cwd, "init", "-q");
+  const { cwd, run } = fixture(onTestFinished, false);
   const start = run("--start");
   expect(start.code).toBe(0);
   expect(start.stdout).toContain("node scripts/repo-skills.mjs --close=");
