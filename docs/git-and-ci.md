@@ -27,15 +27,13 @@ change.
    merged into one commit. Its subject is the pull request title, or the only
    commit's subject when the branch has one commit, so both follow the commit
    format.
-3. `staging` deploys after CI passes on it (`infra/README.md`).
-4. To release, `main` is promoted to the tested `staging` commit through a pull
-   request from `staging` into `main`, merged with a merge commit, and the merge
-   commit is tagged `v<major>.<minor>.<patch>`.
-5. The tag deploys to production (`infra/README.md`).
-
-Promotion uses a merge commit, never squash or rebase: those copy the commits
-under new IDs, so `main` and `staging` drift apart and later promotions can
-conflict. A fix for production takes the same path, through `staging`.
+3. Staging runs the complete workflow. Optional deployment remains separately
+   configured.
+4. Promote the exact successful staging SHA to main by fast-forward after
+   authorization. Every fix, including an emergency fix, follows the same path.
+   No feature or hotfix lands on main first.
+5. Version tags and production deployment require separate release
+   authorization.
 
 ## Pull requests
 
@@ -55,16 +53,26 @@ The push rule in `AGENTS.md` (MUST NOT) covers each step below.
 
 ## Promote to main
 
-The release checklist is in `infra/README.md` ("Releasing to production"). The
-git steps, when the user says to release:
+Use the mandatory ci skill. A green feature or pull request run cannot qualify a
+commit for main. Run the following in the reviewed checkout. Use the actual
+GitHub repository name and an authenticated GitHub CLI. Stop if staging moves or
+the check fails.
 
-1. `gh pr create --base main --head staging --title "chore(release): v<version>" --body "<what is in it>"`
-2. When CI passes, merge it with a merge commit, only if `staging` is still the
-   commit you tested:
-   `gh pr merge <number> --merge --match-head-commit <tested sha>`.
-3. When CI passes on `main`, tag the merge commit and push the tag:
-   `git fetch origin`, `git tag v<version> origin/main`,
-   `git push origin v<version>`.
+```bash
+set -eu
+git fetch origin staging main
+tested=$(git rev-parse origin/staging)
+git merge-base --is-ancestor origin/main "$tested"
+export GITHUB_REPOSITORY=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
+python3 -B scripts/ci/policy.py "$tested"
+git push origin "$tested:refs/heads/main"
+git fetch origin main
+test "$(git rev-parse origin/main)" = "$tested"
+```
+
+Require successful staging push evidence within 24 hours. Rerun the staging push
+workflow if evidence expires. Confirm main CI after the fast-forward. Record
+SHA, run URL, job results and sign-off. Tag only on an explicit release request.
 
 ## CI
 
@@ -74,25 +82,28 @@ to a pull request cancels its older run; a later run never cancels a push or a
 manual run. Each job reports a check under its name in the table, and every job
 must pass.
 
-GitHub reports a job that an `if:` condition skips as a success, even when a
-ruleset requires it. So only lighthouse has a condition: it runs on pull
-requests and manual runs, because a push to `staging` or `main` carries a change
-that its pull request has already measured. A push run shows it as skipped. Any
-other skipped job is a fault in the workflow.
+Every job runs on staging and main. The daily scan on the default branch repeats
+live checks. A failed, cancelled, skipped or missing job blocks the gate. The
+final job reads job conclusions, logs and annotations, and fails on warnings or
+errors. It has read access to Actions and Checks. No result from another branch
+substitutes for staging.
 
-| Job                | Runs                                                                                                                                                                                                                    |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| secrets            | `npm run gitleaks`: gitleaks over the git history and the working tree; fails when gitleaks is missing                                                                                                                  |
-| audit              | `npm audit --audit-level=high` (`tech/security.md`)                                                                                                                                                                     |
-| quality            | `npm run lint`, `npm run typecheck`, `npm run format:check`, `npm run check:ui`, `npm run tokens:check`, `npm run check:tests` against the base of the change, and the commit-msg check on every commit since that base |
-| unit and coverage  | `npm run test:coverage`, with the coverage thresholds (`docs/testing.md`)                                                                                                                                               |
-| integration        | `npm run test:integration`                                                                                                                                                                                              |
-| dead code          | `npm run deadcode` (knip)                                                                                                                                                                                               |
-| smoke e2e with axe | `npm run test:e2e:smoke`: the Playwright smoke specs, axe inside (`design/accessibility.md`)                                                                                                                            |
-| build              | `npm run build`                                                                                                                                                                                                         |
-| docs check         | `npm run check:docs`                                                                                                                                                                                                    |
-| workflow lint      | actionlint over every workflow in `.github/workflows/`, with shellcheck on their scripts                                                                                                                                |
-| lighthouse         | pull requests and manual runs only: Lighthouse on the production build against each URL in `.lighthouserc.json`; each lab budget in `tech/performance.md` is an error                                                   |
+| Job                                   | Runs                                                                                                                                                                                                                    |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| secrets                               | `npm run gitleaks`: gitleaks over the git history and the working tree; fails when gitleaks is missing                                                                                                                  |
+| audit                                 | All severities, OSV, registry deprecations and policy fixtures                                                                                                                                                          |
+| quality                               | `npm run lint`, `npm run typecheck`, `npm run format:check`, `npm run check:ui`, `npm run tokens:check`, `npm run check:tests` against the base of the change, and the commit-msg check on every commit since that base |
+| unit and coverage                     | `npm run test:coverage`, with the coverage thresholds (`docs/testing.md`)                                                                                                                                               |
+| integration                           | `npm run test:integration`                                                                                                                                                                                              |
+| dead code                             | `npm run deadcode` (knip)                                                                                                                                                                                               |
+| smoke e2e with axe                    | `npm run test:e2e` runs every Playwright spec, axe inside (`design/accessibility.md`)                                                                                                                                   |
+| build                                 | `npm run build`                                                                                                                                                                                                         |
+| docs check                            | `npm run check:docs`                                                                                                                                                                                                    |
+| workflow lint                         | actionlint over every workflow in `.github/workflows/`, with shellcheck on their scripts                                                                                                                                |
+| lighthouse                            | Lighthouse on the production build against each URL in `.lighthouserc.json`; each lab budget in `tech/performance.md` is an error                                                                                       |
+| Apple platforms                       | Compile the iOS simulator and macOS samples and run native behavior checks                                                                                                                                              |
+| full verification                     | Clean install, all fast checks, integration, browser tests and production build                                                                                                                                         |
+| staging verified or delivery verified | Require all thirteen upstream results and clean logs. Only the staging push produces staging verified.                                                                                                                  |
 
 The base of the change: for a pull request, the commit where it leaves its base
 branch; for a push, the previous tip of the branch; for a manual run, a new
@@ -132,7 +143,6 @@ alert on a branch from `staging`.
 
 ## Branch protection
 
-A repository made from this template does not inherit its rulesets.
-`docs/start-a-new-project.md` creates them: no direct pushes, force pushes or
-deletion on `main` and `staging`; `staging` takes squash merges and `main` merge
-commits; once CI has run, both require its checks.
+A repository made from this template does not inherit its rulesets. Use
+`docs/start-a-new-project.md` and `.github/main-rules.json` to require staging
+evidence on main.

@@ -56,8 +56,8 @@ with no user-facing part fires no new events, for example).
    changes, the Lighthouse values against the budgets, from DevTools or from the
    CI lighthouse job (`tech/performance.md`, Measuring).
 9. **Secure.** No secrets in code, history or logs; inputs are validated at each
-   trust boundary; `npm audit --audit-level=high` reports no high or critical
-   advisory (`tech/security.md`). Evidence: the gitleaks result in verify, where
+   trust boundary; `npm audit --audit-level=low` reports no advisory at any
+   severity (`tech/security.md`). Evidence: the gitleaks result in verify, where
    each input is validated (file and line), the audit summary.
 10. **Independently reviewed.** A reviewer with fresh context, given the plan
     and the diff but not the author's notes, checked correctness, requirement

@@ -29,78 +29,26 @@ gh repo edit <owner>/<repo> --default-branch staging
 - Set up your machine as `infra/README.md` (Local setup) says, until
   `npm run verify` passes.
 
-## 2. Protect `main` and `staging`
+## 2. Protect main and staging
 
-A repository made from a template does not inherit its rulesets. Without them,
-the push rule in `AGENTS.md` is only an instruction. These rulesets block direct
-pushes, force pushes and deletion on both branches:
+Template generation does not carry over server settings. After the first staging
+push inspect all jobs, including Lighthouse, the advisory check, native builds,
+full verification and the final staging gate. Apply the main ruleset using
+repository admin access.
 
 ```bash
-REPO=<owner>/<repo>
-protect() { # protect <branch> <merge method>
-  gh api --method POST "repos/$REPO/rulesets" --input - <<EOF
-{
-  "name": "protect $1",
-  "target": "branch",
-  "enforcement": "active",
-  "conditions": { "ref_name": { "include": ["refs/heads/$1"], "exclude": [] } },
-  "rules": [
-    { "type": "deletion" },
-    { "type": "non_fast_forward" },
-    { "type": "pull_request", "parameters": {
-        "allowed_merge_methods": ["$2"],
-        "required_approving_review_count": 0,
-        "dismiss_stale_reviews_on_push": false,
-        "require_code_owner_review": false,
-        "require_last_push_approval": false,
-        "required_review_thread_resolution": false } }
-  ]
-}
-EOF
-}
-protect staging squash
-protect main merge
+REPO=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
+gh api --method POST "repos/$REPO/rulesets" --input .github/main-rules.json
 gh api "repos/$REPO/rulesets" --jq '.[].name'
 ```
 
-- `pull_request` makes every change arrive through a pull request,
-  `non_fast_forward` blocks force pushes, and `deletion` keeps the branch.
-- `staging` takes squash merges and `main` merge commits, as the branch flow in
-  `docs/git-and-ci.md` needs.
-- There is no bypass list, so the rules also bind agents that work with your
-  credentials.
-- With a team, raise `required_approving_review_count` to 1 and set
-  `require_code_owner_review` to `true`.
-
-The push of `staging` in step 1 started the first CI run. When it has finished,
-list its check names: every CI job in `docs/git-and-ci.md` but lighthouse, which
-runs on pull requests and manual runs only. Then add a ruleset that requires all
-eleven jobs on both branches:
-
-```bash
-gh api "repos/$REPO/commits/$(git rev-parse origin/staging)/check-runs" --jq '.check_runs[].name'
-gh api --method POST "repos/$REPO/rulesets" --input - <<'EOF'
-{
-  "name": "require CI",
-  "target": "branch",
-  "enforcement": "active",
-  "conditions": { "ref_name": { "include": ["refs/heads/staging", "refs/heads/main"], "exclude": [] } },
-  "rules": [
-    { "type": "required_status_checks", "parameters": {
-        "strict_required_status_checks_policy": false,
-        "required_status_checks": [
-          { "context": "secrets" }, { "context": "audit" }, { "context": "quality" },
-          { "context": "unit and coverage" }, { "context": "integration" },
-          { "context": "dead code" }, { "context": "smoke e2e with axe" },
-          { "context": "build" }, { "context": "docs check" },
-          { "context": "workflow lint" }, { "context": "lighthouse" } ] } }
-  ]
-}
-EOF
-```
-
-When a job is renamed in `ci.yml`, rename its `context` here and in the ruleset;
-a required check that never reports blocks every merge.
+The main rule requires the GitHub Actions check named staging verified and
+blocks deletion and non-fast-forward updates. Grant no bypass. Protect staging
+against deletion and force pushes. In a team require a reviewed pull request
+targeting staging and the delivery verified check. Never require a new merge
+commit on main. If the repository plan cannot enforce checks, record the gap and
+restrict promotion to an authorized maintainer who runs the gate manually. See
+`docs/git-and-ci.md`.
 
 ## 3. Turn on Dependabot
 
@@ -171,3 +119,8 @@ it:
   files, git may pair them as renames; then keep the test and point it at the
   new module.
 - `tests/e2e/axe.ts` is not part of the demo; it stays.
+
+When replacing starter surfaces update project skills and `docs/platforms.md`.
+Run `npm run skills:sync` after reviewing the diff. Remove sample code and tests
+only with their approved replacements. Keep the staging gate synchronized with
+selected platform jobs.

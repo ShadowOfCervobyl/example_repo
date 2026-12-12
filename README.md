@@ -24,7 +24,7 @@ design tokens, Vitest and Playwright; a project can replace it through an ADR.
 
 ## Quick start
 
-You need Node 22 (`.nvmrc`) with npm 10, and gitleaks for the secret scan.
+You need Node 24 (`.nvmrc`) with npm 11, and gitleaks for the secret scan.
 
 ```bash
 npm ci            # install the packages and the git hooks

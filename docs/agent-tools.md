@@ -171,3 +171,10 @@ The template needs no MCP server. A project that adds one:
 
 A server that serves current library documentation can help an agent check
 framework APIs. It is an option, not a rule.
+
+## Required CI skill
+
+Every host loads ci with the other mandatory procedures. Start from staging,
+keep all changes on its development path and promote its exact verified commit
+to main only when authorized. See `docs/git-and-ci.md` for checks and branch
+setup.

@@ -139,7 +139,7 @@ Payment, billing and webhook code needs the user's approval.
 
 ## Dependencies
 
-- `npm audit --audit-level=high` runs in the audit job in CI; run it before
+- `npm audit --audit-level=low` runs in the audit job in CI; run it before
   calling work done. Fix an advisory within the current major
   (`npm update <package>`, or an `overrides` entry in `package.json` until the
   parent package ships the fix). If only a major upgrade fixes it, or no fix
@@ -162,3 +162,20 @@ Before sign-off, the independent review (skill `independent-review`) answers
 this for the changed code: "Explain the auth and data flow in the code we
 changed. Where could user A see user B's data, or a secret leak?" Each finding
 is fixed or recorded.
+
+## Current advisory evidence
+
+Run `npm audit --audit-level=low` and `python3 -B scripts/ci/advisories.py` on
+each revision. The latter submits public package names and exact versions to
+[OSV](https://osv.dev/) and checks each release against the npm registry. It
+includes transitive, development, optional and bundled packages. Block on any
+reported vulnerability, deprecated version, unknown source, missing response or
+failed lookup. Keep private packages out of public queries. Configure an
+approved internal equivalent before adding any. Never log credentials.
+
+Check [GitHub advisories](https://github.com/advisories) and upstream release
+notices when dependencies or infrastructure change. Triage affected versions,
+CVE or GHSA identifiers, reachable behavior and fixes. Check the dependency
+graph and Dependabot alerts. Remove or upgrade affected packages and rerun every
+gate. A clean run describes the feeds and revision checked at that time. It
+cannot certify the absence of unknown vulnerabilities.

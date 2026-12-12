@@ -9,18 +9,18 @@ supersedes them. Exact versions: `package.json`.
 
 ## Installed
 
-| Area                     | Packages                                                                    | Details                             |
-| ------------------------ | --------------------------------------------------------------------------- | ----------------------------------- |
-| Framework                | Next.js 15 (App Router), React 19, TypeScript 5 (strict)                    | ADR-001                             |
-| Styling                  | Tailwind CSS 4 with `@tailwindcss/postcss`, on tokens from `design/tokens/` | ADR-002, `design/design-system.md`  |
-| Icons                    | `lucide-react`, used only through the icon registry                         | `design/components.md`              |
-| Unit and component tests | Vitest 4 with V8 coverage, Testing Library, jsdom                           | `docs/testing.md`                   |
-| E2E and accessibility    | Playwright with `@axe-core/playwright`                                      | the same, `design/accessibility.md` |
-| Lint and format          | ESLint 9 (typescript-eslint, React, hooks, jsx-a11y), Prettier 3            | `docs/coding-standards.md`          |
-| Git hooks                | Husky, lint-staged                                                          | `docs/git-and-ci.md`                |
-| Dead code                | knip                                                                        | `tech/architecture.md`              |
-| Secret scan              | gitleaks, a command-line tool installed outside npm                         | `tech/security.md`                  |
-| Runtime                  | Node 22 (`.nvmrc`), npm 10                                                  | `infra/README.md`                   |
+| Area                     | Packages                                                                        | Details                             |
+| ------------------------ | ------------------------------------------------------------------------------- | ----------------------------------- |
+| Framework                | Next.js 15 (App Router), React 19, TypeScript 5 (strict)                        | ADR-001                             |
+| Styling                  | Tailwind CSS 4 with `@tailwindcss/postcss`, on tokens from `design/tokens/`     | ADR-002, `design/design-system.md`  |
+| Icons                    | `lucide-react`, used only through the icon registry                             | `design/components.md`              |
+| Unit and component tests | Vitest 4 with V8 coverage, Testing Library, jsdom                               | `docs/testing.md`                   |
+| E2E and accessibility    | Playwright with `@axe-core/playwright`                                          | the same, `design/accessibility.md` |
+| Lint and format          | ESLint 10 (typescript-eslint, Next, React Hooks, JSX accessibility), Prettier 3 | `docs/coding-standards.md`          |
+| Git hooks                | Husky, lint-staged                                                              | `docs/git-and-ci.md`                |
+| Dead code                | knip                                                                            | `tech/architecture.md`              |
+| Secret scan              | gitleaks, a command-line tool installed outside npm                             | `tech/security.md`                  |
+| Runtime                  | Node 24 (`.nvmrc`), npm 11                                                      | `infra/README.md`                   |
 
 A major version changes only through an ADR; Dependabot skips major npm updates
 (`tech/security.md`).

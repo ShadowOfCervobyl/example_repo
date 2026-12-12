@@ -20,8 +20,7 @@ permissions:
 concurrency:
   # A pull request keeps only its newest run. Each push or manual run has a group
   # of its own, so no later run cancels or replaces it.
-  group:
-    ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 defaults:
@@ -212,8 +211,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .next/cache
-          key:
-            next-${{ runner.os }}-${{ github.job }}-${{ hashFiles('package-lock.json') }}-${{
+          key: next-${{ runner.os }}-${{ github.job }}-${{ hashFiles('package-lock.json') }}-${{
             github.sha }}
           restore-keys: |
             next-${{ runner.os }}-${{ github.job }}-${{ hashFiles('package-lock.json') }}-
@@ -221,7 +219,7 @@ jobs:
         run: npm run typecheck -- --tsBuildInfoFile .next/cache/tsconfig.tsbuildinfo
       - name: Install Chromium for Playwright
         run: npx playwright install --with-deps chromium
-      - name: Run the smoke specs (Playwright builds and starts the app)
+      - name: Run every browser spec (Playwright builds and starts the app)
         run: npm run test:e2e
       - name: Keep the traces of failed tests
         if: failure()
@@ -251,8 +249,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .next/cache
-          key:
-            next-${{ runner.os }}-${{ github.job }}-${{ hashFiles('package-lock.json') }}-${{
+          key: next-${{ runner.os }}-${{ github.job }}-${{ hashFiles('package-lock.json') }}-${{
             github.sha }}
           restore-keys: |
             next-${{ runner.os }}-${{ github.job }}-${{ hashFiles('package-lock.json') }}-
@@ -321,8 +318,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .next/cache
-          key:
-            next-${{ runner.os }}-${{ github.job }}-${{ hashFiles('package-lock.json') }}-${{
+          key: next-${{ runner.os }}-${{ github.job }}-${{ hashFiles('package-lock.json') }}-${{
             github.sha }}
           restore-keys: |
             next-${{ runner.os }}-${{ github.job }}-${{ hashFiles('package-lock.json') }}-
@@ -369,8 +365,7 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .next/cache
-          key:
-            next-${{ runner.os }}-${{ github.job }}-${{ hashFiles('package-lock.json') }}-${{
+          key: next-${{ runner.os }}-${{ github.job }}-${{ hashFiles('package-lock.json') }}-${{
             github.sha }}
           restore-keys: |
             next-${{ runner.os }}-${{ github.job }}-${{ hashFiles('package-lock.json') }}-

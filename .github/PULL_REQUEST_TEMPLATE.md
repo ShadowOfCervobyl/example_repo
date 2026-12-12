@@ -25,7 +25,8 @@ Tick each item, or say why it does not apply. What each item needs:
 - [ ] **Docs updated.** `npm run check:docs` passes; all affected guides,
       decisions and skills current.
 - [ ] **Events and budgets hold.** Events fire; a11y and performance hold.
-- [ ] **Secure.** No secrets; inputs validated; no high/critical advisory.
+- [ ] **Secure.** No secrets; inputs validated; no advisories, warnings or
+      deprecated dependencies.
 - [ ] **Independently reviewed.** Fresh reviewer; findings fixed or recorded.
 - [ ] **Memory updated.** Progress, gotchas and follow-ups recorded.
 - [ ] **Signed off.** Prompt initiator accepted the result. Link evidence.

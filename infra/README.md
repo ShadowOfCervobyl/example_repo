@@ -20,7 +20,7 @@ previews use staging's settings and data.
 
 ## Local setup
 
-1. Install Node 22 (the version in `.nvmrc`) with npm 10.
+1. Install Node 24 (the version in `.nvmrc`) with npm 11.
 2. `npm ci`: installs the packages and the git hooks.
 3. Install the gitleaks command-line tool; `npm run verify` needs it
    (`npm run gitleaks` prints install commands when it is missing).

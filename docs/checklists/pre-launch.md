@@ -28,7 +28,7 @@ rules live there, not here.
 ## Security
 
 - [ ] gitleaks finds no secret in the history or the files, and
-      `npm audit --audit-level=high` reports no high or critical advisory
+      `npm audit --audit-level=low` reports no advisory at any severity
       (`tech/security.md`).
 - [ ] Every protected endpoint has its two-user access test (`tech/security.md`,
       Access control).

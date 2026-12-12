@@ -15,12 +15,12 @@ Item 8 of `docs/definition-of-done.md` asks for the budget results.
 | Interaction to Next Paint (INP) in the field | ≤ 200 ms | production monitoring              |
 | CLS in the field                             | ≤ 0.1    | production monitoring              |
 
-The lab budgets are checked by the Lighthouse job in CI on every pull request
-(`docs/git-and-ci.md`, CI): it starts the production build and runs Lighthouse
-with its default mobile settings against each URL in `.lighthouserc.json`, where
-each budget is an error, so a page over a budget fails the job.
-`npm run verify:full` does not run Lighthouse. Add every public page and the
-first page of each critical journey to that URL list.
+The lab budgets are checked by the Lighthouse job in CI on every push to staging
+or main, pull request and manual run (`docs/git-and-ci.md`, CI): it starts the
+production build and runs Lighthouse with its default mobile settings against
+each URL in `.lighthouserc.json`, where each budget is an error, so a page over
+a budget fails the job. `npm run verify:full` does not run Lighthouse. Add every
+public page and the first page of each critical journey to that URL list.
 
 Field values are the 75th percentile of real visits, and their budgets are
 Google's "good" Core Web Vitals. They need the monitoring tool chosen in phase 1
