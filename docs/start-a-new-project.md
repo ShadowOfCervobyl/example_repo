@@ -167,5 +167,7 @@ it:
   same change as `src/modules/feedback` and add a real integration test; with
   none, `npm run test:integration` fails. `npm run check:tests` accepts a
   deleted test only when the code it covers goes with it: here, every
-  `@/modules/<name>` it imports.
+  `@/modules/<name>` it imports. If the new module is built from the demo's
+  files, git may pair them as renames; then keep the test and point it at the
+  new module.
 - `tests/e2e/axe.ts` is not part of the demo; it stays.

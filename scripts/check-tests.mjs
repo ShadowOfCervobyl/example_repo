@@ -46,11 +46,12 @@ const MARKER_FIX =
   'condition, such as `process.platform === "win32"`.';
 const DELETED_MESSAGE =
   "this test existed at the merge-base and is gone, and neither a code file with its name nor " +
-  "every `@/modules/<name>` it imports was deleted with it.";
+  "every `@/modules/<name>` it imports was deleted with it (a renamed module is not deleted).";
 const DELETED_FIX =
   "Restore the test (`git restore --source <base> -- <file>`). To rename it, keep it a test file " +
   "and at least half of its content, so git sees a rename; otherwise delete it only together with " +
-  "the code file it is named after, or with every module it imports (`src/modules/<name>/`).";
+  "the code file it is named after, or with every module it imports (`src/modules/<name>/`), " +
+  "deleted and not renamed. When a module is renamed, point its tests at the new name.";
 
 /** Test code: a JS or TS file named `*.test.*` or `*.spec.*`, or one under `tests/`. */
 const isTestCode = (path) => CODE.test(path) && (TEST_NAME.test(path) || path.startsWith("tests/"));
@@ -76,19 +77,21 @@ function baseRefFinding(base) {
 }
 
 /**
- * Paths git reports as deleted between `commit` and the working tree, renames detected. A test
- * renamed to a name that is not test code counts as deleted too.
+ * What git reports between `commit` and the working tree, renames detected: the deleted paths (a
+ * test renamed to a name that is not test code counts as deleted too) and the sources of renames.
  */
-function deletedPaths(root, commit, env) {
+function changedPaths(root, commit, env) {
   const tokens = git(root, ["diff", "--name-status", "-z", "-M", commit, "--"], env).split("\0");
   const deleted = [];
+  const renamed = [];
   for (let index = 0; index < tokens.length - 1;) {
     const [status, path, target] = tokens.slice(index, index + 3);
-    const renamedAway = status.startsWith("R") && isTestCode(path) && !isTestCode(target);
-    if (status === "D" || renamedAway) deleted.push(path);
+    const rename = status.startsWith("R");
+    if (rename) renamed.push(path);
+    if (status === "D" || (rename && isTestCode(path) && !isTestCode(target))) deleted.push(path);
     index += /^[RC]/.test(status) ? 3 : 2;
   }
-  return deleted;
+  return { deleted, renamed };
 }
 
 const stem = (path) => path.replace(/\.[^/.]+$/, "");
@@ -99,16 +102,20 @@ function importedModules(root, commit, path, env) {
   return new Set([...text.matchAll(MODULE_IMPORT)].map((match) => match[1]));
 }
 
-/** True when the test imported at least one module and none of them has a file left. */
+/**
+ * True when the test imported at least one module and none of them stays: no file is left in its
+ * folder, and git paired none of its files with a new path (a rename).
+ */
 function modulesGone(context, path) {
-  const { root, commit, present, env } = context;
+  const { root, commit, present, renamed, env } = context;
   const modules = [...importedModules(root, commit, path, env)];
-  const left = (name) => present.some((file) => file.startsWith(`src/modules/${name}/`));
-  return modules.length > 0 && !modules.some(left);
+  const stays = (name) =>
+    [...present, ...renamed].some((file) => file.startsWith(`src/modules/${name}/`));
+  return modules.length > 0 && !modules.some(stays);
 }
 
 function deletedTestFindings(context) {
-  const deleted = deletedPaths(context.root, context.commit, context.env);
+  const { deleted, renamed } = changedPaths(context.root, context.commit, context.env);
   const deletedCode = new Set(
     deleted.filter((path) => CODE.test(path) && !isTestCode(path)).map(stem),
   );
@@ -116,7 +123,7 @@ function deletedTestFindings(context) {
     TEST_NAME.test(path) && deletedCode.has(path.replace(TEST_NAME, ""));
   return deleted
     .filter(isTestCode)
-    .filter((path) => !namedAfterDeletedCode(path) && !modulesGone(context, path))
+    .filter((path) => !namedAfterDeletedCode(path) && !modulesGone({ ...context, renamed }, path))
     .map((path) => ({
       file: path,
       rule: "deleted-test",

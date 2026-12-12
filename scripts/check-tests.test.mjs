@@ -260,6 +260,28 @@ describe("rule deleted-test, for a test of modules (docs/start-a-new-project.md,
     expect(await check(root)).toMatchObject([{ rule: "deleted-test", file: DEMO_TEST }]);
   });
 
+  it("flags a test of a module that was renamed, not deleted", async () => {
+    const root = featureRepo({
+      files: { ...MODULES, [DEMO_TEST]: importing("@/modules/feedback") },
+    });
+    git(root, "mv", "src/modules/feedback", "src/modules/survey");
+    git(root, "rm", "-q", DEMO_TEST);
+    commitAll(root, "refactor: rename the feedback module to survey");
+    expect(await check(root)).toMatchObject([{ rule: "deleted-test", file: DEMO_TEST }]);
+  });
+
+  it("says that a renamed module keeps its tests", async () => {
+    const root = featureRepo({
+      files: { ...MODULES, [DEMO_TEST]: importing("@/modules/feedback") },
+    });
+    remove(root, DEMO_TEST);
+    commitAll(root, "test: drop the integration test");
+    const [finding] = await check(root);
+    expect(finding.message).toContain("a renamed module is not deleted");
+    expect(finding.fix).toContain("deleted and not renamed");
+    expect(finding.fix).toContain("point its tests at the new name");
+  });
+
   it("flags a test that imports no module, though the code it imports is deleted", async () => {
     const root = featureRepo({ files: { ...MODULES, [DEMO_TEST]: importing("@/lib/analytics") } });
     remove(root, "src/lib/analytics.ts", DEMO_TEST);

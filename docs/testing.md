@@ -98,12 +98,14 @@ Checks back the rule:
   coverage threshold that was lowered or removed, and every deleted test file
   unless a code file with its name (`button.tsx` for `button.test.tsx`) was
   deleted with it, or the test imported at least one `@/modules/<name>` and
-  every module it imported that way (`src/modules/<name>/`) is gone. A test
-  renamed to a name that is not a test counts as deleted; git sees a rename only
-  when at least half of the content is unchanged. It runs in `npm run verify`
-  and in CI, which passes the base of the change instead (`docs/git-and-ci.md`,
-  CI). A manual CI run, or the first push of a branch, compares with where
-  `HEAD` leaves `main` (`docs/git-and-ci.md`).
+  every module it imported that way (`src/modules/<name>/`) is gone: no file is
+  left in its folder, and git paired none of its files with a new path. A
+  renamed module keeps its tests; point them at the new name. A test renamed to
+  a name that is not a test counts as deleted; git sees a rename only when at
+  least half of the content is unchanged. It runs in `npm run verify` and in CI,
+  which passes the base of the change instead (`docs/git-and-ci.md`, CI). A
+  manual CI run, or the first push of a branch, compares with where `HEAD`
+  leaves `main` (`docs/git-and-ci.md`).
 - `npm run check:tests` compares whole test files, markers and thresholds. A
   case removed or weakened inside a test file is caught in review
   (`docs/definition-of-done.md`, item 10), which gets the diff.
