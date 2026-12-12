@@ -56,7 +56,8 @@ through Tailwind, a set of classes. Full mapping:
 - No arbitrary values for design values (`bg-[#3b82f6]`, `p-[13px]`, a colour in
   an inline `style`). `npm run check:ui` rejects raw colours, px lengths and
   font stacks in `src/`; its finding says which token to use. If none fits, add
-  one.
+  one. ESLint rejects a number for a length in an inline `style`, such as
+  `style={{ padding: 16 }}`, because React turns it into px.
 
 ## Colour roles
 

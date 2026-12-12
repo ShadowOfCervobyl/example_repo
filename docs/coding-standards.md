@@ -59,10 +59,11 @@ code a finding points at; never switch the rule off (`AGENTS.md`).
 - Import from `src/` with the `@/` alias, such as `@/lib/<file>`; a relative
   import goes no higher than the parent folder (`../`). Group imports: packages,
   then `@/`, then relative. Check: review.
-- Use another module only through `@/modules/<name>`; shared folders have no
-  barrel files; only the icons folder imports `lucide-react`. Check: ESLint
-  `no-restricted-imports` for the imports, and `no-restricted-syntax` for index
-  files, where only `src/modules/<name>/index.ts` may exist
+- Use another module only through `@/modules/<name>`; inside a module, a
+  relative import stays inside it; shared folders have no barrel files; only the
+  icons folder imports `lucide-react`. Check: ESLint `no-restricted-imports` for
+  import and export declarations, and `no-restricted-syntax` for `import()` and
+  for index files, where only `src/modules/<name>/index.ts` may exist
   (`tech/architecture.md`, Boundaries and their checks).
 - Shared folders never import a module or a route, and `src/lib/` imports no
   component (`tech/architecture.md`, Folders). A new top-level folder in `src/`
@@ -92,7 +93,8 @@ A component is a function too: split a long one into smaller components.
 - Colour, space, type, radius, shadow and motion come only from tokens, used as
   Tailwind classes or CSS variables (`design/design-system.md`, Using tokens).
   Check: `npm run check:ui` reports raw colours, px lengths and font stacks in
-  `src/`.
+  `src/`; ESLint reports a number for a length in an inline JSX `style`, which
+  React turns into px.
 - `src/styles/tokens.css` and `src/styles/tokens.ts` are generated. Edit
   `design/tokens/`, then run `npm run tokens:build`. Check:
   `npm run tokens:check` reports any difference.
@@ -101,7 +103,8 @@ A component is a function too: split a long one into smaller components.
   `npm run check:ui` rejects banned phrases in that file; review finds text
   anywhere else.
 - Icons come only through `src/components/icons` (`design/components.md`,
-  Icons). Check: ESLint `no-restricted-imports`.
+  Icons). Check: ESLint `no-restricted-imports`, and `no-restricted-syntax` for
+  `import()`.
 
 ## Errors and logging
 
