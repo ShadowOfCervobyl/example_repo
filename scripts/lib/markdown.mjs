@@ -44,7 +44,7 @@ export function linkTargets(line) {
 }
 
 /** `{ level, text }` when the line is an ATX heading, else undefined. */
-export function headingOf(line) {
+function headingOf(line) {
   const match = HEADING.exec(line);
   return match === null ? undefined : { level: match[1].length, text: match[2] ?? "" };
 }

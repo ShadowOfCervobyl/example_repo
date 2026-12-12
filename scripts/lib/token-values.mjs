@@ -62,7 +62,7 @@ const TYPES = new Map(
 );
 
 /** The token path a `{a.b.c}` value points at, else undefined. */
-export function referenceOf(value) {
+function referenceOf(value) {
   return typeof value === "string" ? REFERENCE.exec(value)?.[1] : undefined;
 }
 

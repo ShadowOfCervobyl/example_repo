@@ -2,7 +2,7 @@
 import { join } from "node:path";
 import { readTextOrUndefined, walkFiles } from "./files.mjs";
 
-export const TOKENS_DIR = "design/tokens";
+const TOKENS_DIR = "design/tokens";
 
 const isObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
 const childKeys = (node) => Object.keys(node).filter((key) => !key.startsWith("$"));

@@ -78,7 +78,7 @@ function phraseOf(bulletText) {
 }
 
 /** The phrases listed under `## Banned phrases`, or undefined when the heading is missing. */
-export function bannedPhrases(markdown) {
+function bannedPhrases(markdown) {
   const lines = markdown.split("\n").map((line) => line.trimEnd());
   const start = lines.findIndex((line) => PHRASE_HEADING.test(line));
   if (start === -1) return undefined;

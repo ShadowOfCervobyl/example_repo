@@ -72,7 +72,7 @@ function npmFindings(scripts, at, text) {
 }
 
 /** The root-relative path a backticked token names, or undefined when it is not a repo path. */
-export function repoPath(token, topLevel) {
+function repoPath(token, topLevel) {
   const bare = token.replace(/#.*$/, "").replace(/:\d+(?::\d+)?$/, "");
   if (bare.includes(":") || PATH_PLACEHOLDER.test(bare)) return undefined;
   const path = bare.startsWith("@/") ? `src/${bare.slice(2)}` : bare;
@@ -132,7 +132,7 @@ function decoded(target) {
 }
 
 /** Why a link target does not resolve ("missing" or "outside"), or undefined when it does. */
-export function linkProblem(root, file, target) {
+function linkProblem(root, file, target) {
   if (target.startsWith("#") || target.startsWith("//") || URL_SCHEME.test(target))
     return undefined;
   const path = decoded(target.replace(/[#?].*$/, ""));

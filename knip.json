@@ -1,7 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "project": ["**/*.{ts,tsx,js,mjs,css}", "!.claude/**"],
-  "ignore": ["scripts/**"],
   "ignoreIssues": {
     "src/styles/tokens.ts": ["types"]
   }

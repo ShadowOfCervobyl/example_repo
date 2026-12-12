@@ -16,7 +16,7 @@ function templatePath(root) {
 }
 
 /** An item's title: its first bold span, without trailing punctuation. */
-export function itemTitle(item) {
+function itemTitle(item) {
   const bold = /\*\*(.+?)\*\*/.exec(item);
   return (bold?.[1] ?? "")
     .trim()

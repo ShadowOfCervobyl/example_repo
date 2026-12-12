@@ -18,7 +18,7 @@ const kebab = (segment) =>
     .replace(/[^a-z0-9-]+/g, "-");
 
 /** The CSS variable of a token: tier dropped, first group mapped to its Tailwind namespace. */
-export function cssName(segments) {
+function cssName(segments) {
   const named = TIERS.has(segments[0]) && segments.length > 1 ? segments.slice(1) : segments;
   const [group, ...rest] = named;
   return `--${[NAMESPACES.get(group) ?? kebab(group), ...rest.map(kebab)].join("-")}`;

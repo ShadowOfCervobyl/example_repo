@@ -165,7 +165,7 @@ function topLevelBlock(text, open) {
 }
 
 /** Threshold values at the top level of `thresholds: { ... }`, each with its 1-based line. */
-export function thresholdsIn(source) {
+function thresholdsIn(source) {
   const text = stripComments(source, "ts");
   const start = /\bthresholds\s*:\s*\{/.exec(text);
   const values = new Map();
