@@ -36,8 +36,9 @@ answer first; ask only what changes the work.
 
 ## Session loop
 
-Each session starts and ends as `AGENTS.md` (Session) says. How to do it, the
-formats for progress, gotchas and handoff notes, and how to keep context small:
+Each session starts and ends as `AGENTS.md` (Session) says (skill
+`repo-memory`). How to do it, the formats for progress, gotchas and handoff
+notes, and how to keep context small on a long task (skill `context-budget`):
 `docs/context-and-memory.md`.
 
 ## Change loop
@@ -55,7 +56,7 @@ formats for progress, gotchas and handoff notes, and how to keep context small:
    then `independent-review`.
 7. Commit each logical step (below). Push only when the user says so
    (`docs/git-and-ci.md`).
-8. Report (below) and update the memory files.
+8. Report (below) and update the memory files (skill `repo-memory`).
 
 ## Branches
 
