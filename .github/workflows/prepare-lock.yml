@@ -15,6 +15,7 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version-file: .nvmrc
+      - run: mv package-lock.json "$RUNNER_TEMP/previous-lock.json"
       - run: npm install --package-lock-only --ignore-scripts --strict-peer-deps
       - run: npm audit
       - run: npm ci --ignore-scripts --strict-peer-deps
