@@ -2,14 +2,26 @@
 
 ## Session
 
-Every agent and reviewer loads the complete contract at entry and after
-compaction. Run `npm run --silent agent -- "task paths"` or read the first
-thirteen skills below in full. Read all applicable task skills and the relevant
-project guides. Recheck scope and report gaps.
+Every agent and reviewer loads the full contract first and after compaction.
+First call: `npm run --silent agent -- --start "intent and paths"`. For a simple
+location or value lookup add `--intent=lookup` before the quoted scope. Include
+sanitized task verbs and symptoms, not just paths. Use the returned status,
+history, decision paths, plan and latest progress once. Read the current phase
+of `docs/development-plan.md` and latest handoff in `docs/memory/progress.md` if
+incomplete. Read applicable task skills and guides. Pure lookups need no
+implementation skills.
 
-Read the current phase of `docs/development-plan.md`, the latest
-`docs/memory/progress.md`, status and recent commits. End with
-`docs/workflow.md` and hygiene.
+If execution is unavailable, read the first thirteen skills below in full, check
+git status and recent commits and read both documents directly. If startup
+fails, check the error and git status. If a required skill is missing or
+unreadable, reply BLOCKED with its name and stop immediately. No task answer,
+edits, lock refresh, completion or promotion. Never bypass a failed check with
+partial reads.
+
+Finish even read-only work with `docs/workflow.md` and hygiene. As the last tool
+call run the returned --close command for read-only work, or recheck
+`git status --short --branch` against entry manually. Report unexpected changes.
+Never remove another person's files.
 
 ## Modes
 

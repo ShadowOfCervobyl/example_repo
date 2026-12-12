@@ -1,0 +1,72 @@
+// @vitest-environment node
+import { expect, it } from "vitest";
+import { initRepo, commitAll, removeTrees, runCli } from "./test-support.mjs";
+import { cpSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+
+import { join } from "node:path";
+import { resolveSkills, route } from "./repo-skills.mjs";
+
+function fixture(onTestFinished) {
+  const cwd = initRepo();
+  onTestFinished(removeTrees);
+  for (const path of [
+    ".agents/skills",
+    "docs/memory",
+    "docs/development-plan.md",
+    "tech/decisions",
+  ])
+    cpSync(path, join(cwd, path), { recursive: true });
+  commitAll(cwd, "init");
+  const run = (...args) => runCli("repo-skills.mjs", args, { cwd });
+  expect(run("--sync").code).toBe(0);
+  return { cwd, run };
+}
+
+it("blocks entry and lock refresh for each missing mandatory skill", ({ onTestFinished }) => {
+  const { cwd, run } = fixture(onTestFinished);
+  const lock = join(cwd, "docs/skills-lock.json");
+  const before = readFileSync(lock, "utf8");
+  for (const { path, name } of resolveSkills([])) {
+    const file = join(cwd, path);
+    rmSync(file);
+    for (const args of [["--start", "lookup"], ["--sync"]]) {
+      const result = run(...args);
+      expect(result.code).toBe(1);
+      expect(result.stdout).toBe("");
+      expect(JSON.parse(result.stderr)).toMatchObject({ status: "blocked", missing: [name] });
+    }
+    expect(readFileSync(lock, "utf8")).toBe(before);
+    cpSync(path, file);
+  }
+  expect(run("--check").code).toBe(0);
+}, 20000);
+it.each(["feedback retry timeout", "duplicate after retries", "request timed out"])(
+  "routes %s",
+  (task) => {
+    expect(route(task)).toEqual(expect.arrayContaining(["tdd", "diagnosing-bugs"]));
+  },
+);
+it("keeps audience research and read-only lookups focused", () => {
+  expect(route("research freelance designers")).toEqual(["discovery"]);
+  expect(route("which file defines the home page heading?")).toEqual([]);
+  expect(
+    resolveSkills(["--intent=lookup", "src/content/strings.ts src/app/page.tsx", "--skill=media"])
+      .slice(13)
+      .map((s) => s.name),
+  ).toEqual(["media"]);
+  expect(route("fix the home page heading")).toContain("tdd");
+  expect(route("mobile signup consent tracking")).toContain("assurance");
+});
+it("compares read-only status without storing state or deleting files", ({ onTestFinished }) => {
+  const { cwd, run } = fixture(onTestFinished);
+  const start = run("--start", "--intent=lookup", "heading");
+  expect(start.code).toBe(0);
+  expect(start.stdout).toContain("adr-002-styling-approach.md");
+  expect(start.stdout).toContain("Follow the complete entry contract");
+  const token = start.stdout.match(/--close=([a-f0-9]{64})/)[0];
+  expect(run(token).code).toBe(0);
+  const file = join(cwd, "other.txt");
+  writeFileSync(file, "not ours");
+  expect(run(token).code).toBe(1);
+  expect(readFileSync(file, "utf8")).toBe("not ours");
+});

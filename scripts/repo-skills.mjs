@@ -38,13 +38,13 @@ const rules = {
   "product-definition": /phase 0|new product|product\//i,
   grilling: /ambigui|clarif|grill/i,
   "plan-a-change": /plan|proposal|migration|feature/i,
-  "diagnosing-bugs": /bug|fix|broken|slow|regress|failure/i,
+  "diagnosing-bugs": /bug|fix|broken|slow|regress|failure|retr(?:y|ies)|time(?:d )?out/i,
   "codebase-design": /architecture|adr-|decisions\/|module|api|refactor/i,
   "project-architecture": /tech\/|architecture|module|adr-|api/i,
   "project-stack": /stack|package\.json|framework|runtime|platform|dependency/i,
-  "project-design": /design|component|page|screen|brand|ui\b|src\/app/i,
+  "project-design": /design(?!ers?\b)|component|page|screen|brand|ui\b|src\/app/i,
   "analytics-tracking": /tracking|analytics|metric|event|funnel/i,
-  "design-system": /design|component|page|screen|token|theme|ui\b|src\/app/i,
+  "design-system": /design(?!ers?\b)|component|page|screen|token|theme|ui\b|src\/app/i,
   "visual-design": /redesign|brand|layout|visual|identity|typography/i,
   accessibility: /accessib|component|page|screen|ui\b|wcag|src\/app/i,
   platforms: /ios\b|android|macos|native|mobile|landing page|swift|kotlin/i,
@@ -57,14 +57,28 @@ const rules = {
   discovery: /research|evidence|competitive|competitor|compare/i,
   growth: /pricing|launch|conversion|seo|acquisition|competitor/i,
   media: /motion|audio|video|image|animation/i,
-  tdd: /component|tracking|analytics|event|test|implement|fix|feature|src\/|scripts\/|behavior|behaviour/i,
+  tdd: /retr(?:y|ies)|time(?:d )?out|component|tracking|analytics|event|test|implement|fix|feature|src\/|scripts\/|behavior|behaviour/i,
   "independent-review": /review|sign.off/i,
   "repo-memory": /handoff|memory/i,
   "context-budget": /compact|context|long task/i,
   "frontend-design": /phase 1|design direction/i,
 };
 export function route(task) {
-  return Object.keys(rules).filter((name) => rules[name].test(task));
+  const lookup =
+    /--intent=lookup\b|\b(which file|where is|look up|locate)\b/i.test(task) &&
+    !/\b(fix|change|update|implement|test|review|add|replace|refactor|debug|retry|timeout)\b/i.test(
+      task,
+    );
+  const optionalForLookup = [
+    "tdd",
+    "engineering",
+    "project-design",
+    "design-system",
+    "accessibility",
+  ];
+  return Object.keys(rules).filter(
+    (name) => rules[name].test(task) && !(lookup && optionalForLookup.includes(name)),
+  );
 }
 
 export function resolveSkills(args) {
@@ -162,7 +176,58 @@ export function packet(args) {
   return blocks.join("\n\n") + "\n";
 }
 
+const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trimEnd();
+
+function state() {
+  const revision = git("rev-parse", "HEAD");
+  const status = git("status", "--short", "--branch", "--untracked-files=all");
+  const digest = createHash("sha256")
+    .update(revision + "\n" + status)
+    .digest("hex");
+  return { revision, status, digest };
+}
+
+function context() {
+  const { revision, status, digest } = state();
+  const plan = read("docs/development-plan.md");
+  const progress = read("docs/memory/progress.md").trim();
+  return (
+    [
+      "Entry " + revision,
+      status,
+      git("log", "-3", "--oneline"),
+      "Decision paths",
+      git("ls-files", "tech/decisions/*.md"),
+      "docs/development-plan.md",
+      plan.match(/^## Every task\n[\s\S]*?(?=^## |(?![\s\S]))/m)?.[0] || plan.slice(0, 600),
+      "docs/memory/progress.md (newest first)",
+      progress.slice(0, 800),
+      "Read the current phase and full latest handoff if truncated. No recorded gate means start at setup.",
+      "Read-only finish: npm run --silent agent -- --close=" + digest,
+    ].join("\n") + "\n"
+  );
+}
+
+function closeSession(token) {
+  const { revision, status, digest } = state();
+  const unchanged = token === "--close=" + digest;
+  process.stdout.write(JSON.stringify({ revision, status, unchanged }) + "\n");
+  if (!unchanged) process.exitCode = 1;
+}
+
 function main(args) {
+  const missing = core.filter((name) => !existsSync(".agents/skills/" + name + "/SKILL.md"));
+  if (missing.length) {
+    console.error(
+      JSON.stringify({ status: "blocked", revision: git("rev-parse", "HEAD"), missing }),
+    );
+    process.exitCode = 1;
+    return;
+  }
+  if (args.at(0)?.startsWith("--close=")) {
+    closeSession(args[0]);
+    return;
+  }
   if (args[0] === "--sync") {
     writeFileSync(lock, JSON.stringify(snapshot(), null, 2) + "\n");
     return;
@@ -175,7 +240,7 @@ function main(args) {
     );
     process.exitCode = 1;
   }
-  if (args[0] === "--check") return;
+  if (process.exitCode || args[0] === "--check") return;
   if (args.includes("--evidence")) {
     const skills = resolveSkills(args);
     process.stdout.write(
@@ -187,8 +252,9 @@ function main(args) {
     );
     return;
   }
-  if (process.exitCode && args.includes("--brief")) return;
+
   process.stdout.write(packet(args));
+  if (args.includes("--start")) process.stdout.write(context());
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
   main(process.argv.slice(2));
