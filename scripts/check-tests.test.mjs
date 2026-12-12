@@ -40,6 +40,37 @@ const BANNED_CALLS = [
   "xdescribe",
   "xtest",
 ];
+/** `it.skip.each` and the like, joined at run time for the same reason. */
+const dot = (...names) => names.join(".");
+const SKIP = "skip";
+const OTHER_SPELLINGS = [
+  [`${dot("it", "skip", "each")}`, `${dot("it", "skip", "each")}([1])("case %i", () => {});`],
+  [
+    `${dot("describe", "skip", "each")}`,
+    `${dot("describe", "skip", "each")}([1])("case %i", () => {});`,
+  ],
+  [`${dot("it", "only", "each")}`, `${dot("it", "only", "each")}([1])("case %i", () => {});`],
+  [`Vitest ${dot("it", "fails")}`, `${dot("it", "fails")}("case", () => {});`],
+  [`Playwright ${dot("test", "fail")}`, `test("case", () => { ${dot("test", "fail")}(); });`],
+  ["skipIf(true)", `${dot("it", "skipIf")}(true)("case", () => {});`],
+  ["runIf(false)", `${dot("test", "runIf")}(false)("case", () => {});`],
+  ["skipIf(1)", `${dot("describe", "skipIf")}(1)("group", () => {});`],
+  ["runIf(0)", `${dot("it", "runIf")}(0)("case", () => {});`],
+  ["skipIf(!0)", `${dot("it", "skipIf")}(!0)("case", () => {});`],
+  ["runIf(!1)", `${dot("it", "runIf")}(!1)("case", () => {});`],
+  [`the test-context ${SKIP}()`, `test("case", ({ ${SKIP} }) => { ${SKIP}(); });`],
+];
+const ALLOWED_SPELLINGS = [
+  [
+    "skipIf with a real condition",
+    `${dot("it", "skipIf")}(process.platform === "win32")("case", () => {});`,
+  ],
+  [
+    "runIf with a real condition",
+    `${dot("it", "runIf")}(Boolean(process.env.DATABASE_URL))("case", () => {});`,
+  ],
+  ["assert.fail, which is not on a test chain", 'assert.fail("unreachable");'],
+];
 
 const THRESHOLDS = { lines: 80, branches: 80, functions: 80, statements: 80 };
 
@@ -73,9 +104,9 @@ const BASE_FILES = {
   "vitest.config.ts": vitestConfig(),
 };
 
-/** A repo whose `main` holds BASE_FILES, also as `origin/staging` (the default); on `feature`. */
-function featureRepo({ withOrigin = true } = {}) {
-  const root = initRepo(BASE_FILES);
+/** A repo whose `main` holds BASE_FILES and `files`, also as `origin/staging` (the default); on `feature`. */
+function featureRepo({ withOrigin = true, files = {} } = {}) {
+  const root = initRepo({ ...BASE_FILES, ...files });
   commitAll(root, "chore: base");
   if (withOrigin) git(root, "update-ref", "refs/remotes/origin/staging", "HEAD");
   git(root, "checkout", "-q", "-b", "feature");
@@ -128,11 +159,40 @@ describe("rule deleted-test", () => {
     expect(await check(root)).toEqual([]);
   });
 
+  it("flags a test renamed to a name that is not test code", async () => {
+    const root = featureRepo();
+    git(root, "mv", "src/lib/math.test.ts", "src/lib/math.test.ts.off");
+    commitAll(root, "test: park math test");
+    expect(await check(root)).toMatchObject([
+      { rule: "deleted-test", file: "src/lib/math.test.ts" },
+    ]);
+  });
+
   it("accepts a test deleted together with the source it covers", async () => {
     const root = featureRepo();
     remove(root, "src/lib/old.ts", "src/lib/old.test.ts");
     commitAll(root, "refactor: drop old module");
     expect(await check(root)).toEqual([]);
+  });
+
+  it("flags a test deleted with a file of its name that is not code, while the code stays", async () => {
+    const root = featureRepo({ files: { "src/lib/math.md": "# Math\n" } });
+    remove(root, "src/lib/math.test.ts", "src/lib/math.md");
+    commitAll(root, "docs: drop math notes");
+    expect(await check(root)).toMatchObject([
+      { rule: "deleted-test", file: "src/lib/math.test.ts" },
+    ]);
+  });
+
+  it("says what it saw, and how to rename or delete a test so that it passes", async () => {
+    const root = featureRepo();
+    remove(root, "src/lib/math.test.ts");
+    commitAll(root, "test: drop math test");
+    const [finding] = await check(root);
+    expect(finding.message).toContain("existed at the merge-base and is gone");
+    expect(finding.message).toContain("`@/modules/<name>`");
+    expect(finding.fix).toContain("at least half");
+    expect(finding.fix).not.toContain("git mv");
   });
 
   it("flags a deleted file under tests/", async () => {
@@ -155,6 +215,59 @@ describe("rule deleted-test", () => {
   });
 });
 
+describe("rule deleted-test, for a test of modules (docs/start-a-new-project.md, section 6)", () => {
+  const DEMO_TEST = "tests/integration/feedback-analytics.integration.test.tsx";
+  const MODULES = {
+    "src/modules/feedback/index.ts": 'export { FeedbackPrompt } from "./FeedbackPrompt";\n',
+    "src/modules/feedback/FeedbackPrompt.tsx": "export const FeedbackPrompt = () => null;\n",
+    "src/modules/feedback/FeedbackPrompt.test.tsx": testFile('it("renders", () => {});'),
+    "src/modules/billing/index.ts": "export const bill = () => 1;\n",
+    "src/lib/analytics.ts": "export const track = () => {};\n",
+  };
+  /** A test file that imports each specifier. */
+  const importing = (...specifiers) =>
+    testFile(
+      ...specifiers.map((specifier, index) => `import * as dep${index} from "${specifier}";`),
+      'it("works", () => {});',
+    );
+
+  it("accepts the demo removal: the module and its test deleted, a new test added", async () => {
+    const root = featureRepo({
+      files: { ...MODULES, [DEMO_TEST]: importing("@/modules/feedback", "@/lib/analytics") },
+    });
+    git(root, "rm", "-r", "-q", "src/modules/feedback", DEMO_TEST);
+    writeTree(root, {
+      "tests/integration/checkout.integration.test.tsx": importing("@/modules/billing"),
+    });
+    commitAll(root, "feat(checkout): replace the demo with the first screen");
+    expect(await check(root)).toEqual([]);
+  });
+
+  it("flags a test of a module that stays", async () => {
+    const root = featureRepo({
+      files: { ...MODULES, [DEMO_TEST]: importing("@/modules/feedback") },
+    });
+    remove(root, DEMO_TEST);
+    commitAll(root, "test: drop the integration test");
+    expect(await check(root)).toMatchObject([{ rule: "deleted-test", file: DEMO_TEST }]);
+  });
+
+  it("flags a test of two modules when only one of them is deleted", async () => {
+    const both = importing("@/modules/feedback", "@/modules/billing");
+    const root = featureRepo({ files: { ...MODULES, [DEMO_TEST]: both } });
+    git(root, "rm", "-r", "-q", "src/modules/feedback", DEMO_TEST);
+    commitAll(root, "refactor: drop the feedback module");
+    expect(await check(root)).toMatchObject([{ rule: "deleted-test", file: DEMO_TEST }]);
+  });
+
+  it("flags a test that imports no module, though the code it imports is deleted", async () => {
+    const root = featureRepo({ files: { ...MODULES, [DEMO_TEST]: importing("@/lib/analytics") } });
+    remove(root, "src/lib/analytics.ts", DEMO_TEST);
+    commitAll(root, "refactor: drop analytics");
+    expect(await check(root)).toMatchObject([{ rule: "deleted-test", file: DEMO_TEST }]);
+  });
+});
+
 describe("rule skip-or-focus", () => {
   it.each(BANNED_CALLS)("flags %s in a test file, with its line", async (callee) => {
     const root = featureRepo();
@@ -163,6 +276,21 @@ describe("rule skip-or-focus", () => {
     expect(findings).toMatchObject([
       { rule: "skip-or-focus", file: "src/lib/math.test.ts", line: 2 },
     ]);
+  });
+
+  it.each(OTHER_SPELLINGS)("flags %s, with its line", async (_case, source) => {
+    const root = featureRepo();
+    writeTree(root, { "src/lib/math.test.ts": testFile(source) });
+    const findings = await check(root);
+    expect(findings).toMatchObject([
+      { rule: "skip-or-focus", file: "src/lib/math.test.ts", line: 2 },
+    ]);
+  });
+
+  it.each(ALLOWED_SPELLINGS)("allows %s", async (_case, source) => {
+    const root = featureRepo();
+    writeTree(root, { "src/lib/math.test.ts": testFile(source) });
+    expect(await check(root)).toEqual([]);
   });
 
   it("flags a focused test in a new, untracked test file", async () => {

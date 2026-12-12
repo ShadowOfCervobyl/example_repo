@@ -1,10 +1,12 @@
 #!/usr/bin/env node
-// Checks that tests are not weakened against the base branch: no deleted test, no skipped or
-// focused test, no lowered coverage threshold. Usage: node scripts/check-tests.mjs [--base <ref>]
+// Checks that tests are not weakened against the base branch: no deleted test, no marker that skips,
+// focuses or inverts a test, no lowered coverage threshold.
+// Usage: node scripts/check-tests.mjs [--base <ref>]
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { checkName, report, runIfEntry, sortFindings, usageError } from "./lib/cli.mjs";
 import { readTextOrUndefined } from "./lib/files.mjs";
-import { git, gitError, tryGit } from "./lib/git.mjs";
+import { git, gitError, listFiles, tryGit } from "./lib/git.mjs";
 import { stripComments } from "./lib/source.mjs";
 
 const NAME = checkName(import.meta.url);
@@ -13,10 +15,42 @@ const USAGE =
 const DEFAULT_BASE = "origin/staging";
 const CODE = /\.[cm]?[jt]sx?$/;
 const TEST_NAME = /\.(?:test|spec)\.[^/]+$/;
-const BANNED_CALL = /(?:\.(?:skip|todo|only|fixme)|(?<![\w$.])(?:xit|xdescribe|xtest))\s*\(/g;
+const MODULE_IMPORT = /\b(?:from|import|require)\s*\(?\s*["'`]@\/modules\/([^/"'`]+)/g;
 const VITEST_CONFIG = /^vitest\.config\.[cm]?[jt]s$/;
 const METRICS = ["lines", "branches", "functions", "statements"];
 const METRIC_VALUE = /\b(lines|branches|functions|statements)\s*:\s*(\d+(?:\.\d+)?)/g;
+
+/** An `it`, `test` or `describe` chain up to the dot before its last member, as in `test.describe.`. */
+const CHAIN = String.raw`(?<![\w$.])(?:it|test|describe)(?:\s*\.\s*[A-Za-z_$][\w$]*(?:\s*\([^()]*\))?)*?\s*\.\s*`;
+const LITERAL = String.raw`(?:!\s*)*(?:true|false|null|undefined|-?\d[\w.]*|"[^"\n]*"|'[^'\n]*')`;
+/** `.name(` anywhere, or `.name` followed by more chain on an `it`, `test` or `describe` chain. */
+const member = (names) =>
+  new RegExp(String.raw`\.\s*(?:${names})\s*\(|${CHAIN}(?:${names})\b(?=\s*\.)`, "g");
+const SKIPS = "skips tests, so part of the suite does not run";
+const MARKERS = [
+  { pattern: member("skip|todo|fixme"), effect: SKIPS },
+  { pattern: member("only"), effect: "focuses tests, so the rest of the suite does not run" },
+  {
+    pattern: new RegExp(String.raw`${CHAIN}fails?\b(?=\s*[.(])`, "g"),
+    effect: "expects a test to fail, so a broken assertion passes",
+  },
+  {
+    pattern: new RegExp(String.raw`${CHAIN}(?:skipIf|runIf)\s*\(\s*${LITERAL}\s*\)`, "g"),
+    effect: "takes a constant, not a condition, so it skips tests for good or does nothing",
+  },
+  { pattern: /(?<![\w$.])(?:skip|xit|xdescribe|xtest)\s*\(/g, effect: SKIPS },
+];
+const MARKER_FIX =
+  "Remove the marker (`.skip`, `.only`, `.todo`, `.fixme`, `.fails`, `.fail`, the test-context " +
+  "`skip()` or the `x` prefix) and make the test pass; `.skipIf` and `.runIf` take a real " +
+  'condition, such as `process.platform === "win32"`.';
+const DELETED_MESSAGE =
+  "this test existed at the merge-base and is gone, and neither a code file with its name nor " +
+  "every `@/modules/<name>` it imports was deleted with it.";
+const DELETED_FIX =
+  "Restore the test (`git restore --source <base> -- <file>`). To rename it, keep it a test file " +
+  "and at least half of its content, so git sees a rename; otherwise delete it only together with " +
+  "the code file it is named after, or with every module it imports (`src/modules/<name>/`).";
 
 /** Test code: a JS or TS file named `*.test.*` or `*.spec.*`, or one under `tests/`. */
 const isTestCode = (path) => CODE.test(path) && (TEST_NAME.test(path) || path.startsWith("tests/"));
@@ -41,13 +75,17 @@ function baseRefFinding(base) {
   };
 }
 
-/** Paths git reports as deleted between `commit` and the working tree, renames detected. */
+/**
+ * Paths git reports as deleted between `commit` and the working tree, renames detected. A test
+ * renamed to a name that is not test code counts as deleted too.
+ */
 function deletedPaths(root, commit, env) {
   const tokens = git(root, ["diff", "--name-status", "-z", "-M", commit, "--"], env).split("\0");
   const deleted = [];
   for (let index = 0; index < tokens.length - 1;) {
-    const status = tokens[index];
-    if (status === "D") deleted.push(tokens[index + 1]);
+    const [status, path, target] = tokens.slice(index, index + 3);
+    const renamedAway = status.startsWith("R") && isTestCode(path) && !isTestCode(target);
+    if (status === "D" || renamedAway) deleted.push(path);
     index += /^[RC]/.test(status) ? 3 : 2;
   }
   return deleted;
@@ -55,41 +93,58 @@ function deletedPaths(root, commit, env) {
 
 const stem = (path) => path.replace(/\.[^/.]+$/, "");
 
-function deletedTestFindings(root, commit, env) {
-  const deleted = deletedPaths(root, commit, env);
-  const deletedSources = new Set(deleted.filter((path) => !isTestCode(path)).map(stem));
+/** The `@/modules/<name>` names a test imported at `commit`, comments ignored. */
+function importedModules(root, commit, path, env) {
+  const text = stripComments(git(root, ["show", `${commit}:${path}`], env), "ts");
+  return new Set([...text.matchAll(MODULE_IMPORT)].map((match) => match[1]));
+}
+
+/** True when the test imported at least one module and none of them has a file left. */
+function modulesGone(context, path) {
+  const { root, commit, present, env } = context;
+  const modules = [...importedModules(root, commit, path, env)];
+  const left = (name) => present.some((file) => file.startsWith(`src/modules/${name}/`));
+  return modules.length > 0 && !modules.some(left);
+}
+
+function deletedTestFindings(context) {
+  const deleted = deletedPaths(context.root, context.commit, context.env);
+  const deletedCode = new Set(
+    deleted.filter((path) => CODE.test(path) && !isTestCode(path)).map(stem),
+  );
+  const namedAfterDeletedCode = (path) =>
+    TEST_NAME.test(path) && deletedCode.has(path.replace(TEST_NAME, ""));
   return deleted
-    .filter((path) => isTestCode(path))
-    .filter((path) => !(TEST_NAME.test(path) && deletedSources.has(path.replace(TEST_NAME, ""))))
+    .filter(isTestCode)
+    .filter((path) => !namedAfterDeletedCode(path) && !modulesGone(context, path))
     .map((path) => ({
       file: path,
       rule: "deleted-test",
-      message: "this test existed at the merge-base and is gone, while the code it covers stays.",
-      fix: "Restore the test (`git restore --source <base> -- <file>`). Move it with `git mv` when you rename it; delete it only together with the code it covers.",
+      message: DELETED_MESSAGE,
+      fix: DELETED_FIX,
     }));
 }
 
-function callFindings(file, text) {
-  const findings = [];
-  for (const [index, line] of stripComments(text, "ts").split("\n").entries()) {
-    for (const [call] of line.matchAll(BANNED_CALL)) {
-      findings.push({
-        file,
-        line: index + 1,
-        rule: "skip-or-focus",
-        message: `\`${call.replace(/\s+/g, "")}\` skips or focuses tests, so part of the suite does not run.`,
-        fix: "Remove the marker (`.skip`, `.only`, `.todo`, `.fixme` or the `x` prefix) and make the test pass.",
-      });
-    }
-  }
-  return findings;
+function markerFinding(file, code, match, effect) {
+  const marker = match[0].replace(/\s+/g, "");
+  return {
+    file,
+    line: code.slice(0, match.index).split("\n").length,
+    rule: "skip-or-focus",
+    message: `\`${marker.endsWith("(") ? `${marker})` : marker}\` ${effect}.`,
+    fix: MARKER_FIX,
+  };
 }
 
-function skipFindings(root, env) {
-  const files = lines(
-    git(root, ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], env),
+function callFindings(file, text) {
+  const code = stripComments(text, "ts");
+  return MARKERS.flatMap(({ pattern, effect }) =>
+    [...code.matchAll(pattern)].map((match) => markerFinding(file, code, match, effect)),
   );
-  return [...new Set(files)].filter(isTestCode).flatMap((file) => {
+}
+
+function skipFindings(root, present) {
+  return present.filter(isTestCode).flatMap((file) => {
     const text = readTextOrUndefined(join(root, file));
     return text === undefined ? [] : callFindings(file, text);
   });
@@ -161,12 +216,16 @@ function thresholdFindings(root, commit, base, env) {
 
 /** Findings for the repository at `root`, compared with merge-base(`base`, HEAD). */
 export function checkTests({ root = process.cwd(), base = DEFAULT_BASE, env = process.env } = {}) {
+  const present = listFiles(root, env).filter((file) => existsSync(join(root, file)));
   const commit = mergeBase(root, base, env);
   const compared =
     commit === undefined
       ? [baseRefFinding(base)]
-      : [...deletedTestFindings(root, commit, env), ...thresholdFindings(root, commit, base, env)];
-  return sortFindings([...compared, ...skipFindings(root, env)]);
+      : [
+          ...deletedTestFindings({ root, commit, present, env }),
+          ...thresholdFindings(root, commit, base, env),
+        ];
+  return sortFindings([...compared, ...skipFindings(root, present)]);
 }
 
 function parseArgs(argv) {

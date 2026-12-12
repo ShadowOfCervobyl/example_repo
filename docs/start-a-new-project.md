@@ -163,6 +163,9 @@ it:
   event.
 - `tests/e2e/home.spec.ts`: rewrite it for the real screen. Do not delete it:
   with no spec, Playwright exits 1 and CI fails.
-- `tests/integration/feedback-analytics.integration.test.tsx`: replace it with a
-  real integration test; with none, `npm run test:integration` fails.
+- `tests/integration/feedback-analytics.integration.test.tsx`: delete it in the
+  same change as `src/modules/feedback` and add a real integration test; with
+  none, `npm run test:integration` fails. `npm run check:tests` accepts a
+  deleted test only when the code it covers goes with it: here, every
+  `@/modules/<name>` it imports.
 - `tests/e2e/axe.ts` is not part of the demo; it stays.

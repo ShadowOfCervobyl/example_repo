@@ -89,14 +89,24 @@ right thing, so it never replaces a test per acceptance criterion.
 wrong; `docs/guardrails.md` (When a test seems wrong) says what to do instead.
 Checks back the rule:
 
-- `npm run check:tests` reports `.skip`, `.only`, `.todo` and `.fixme` calls and
-  the `xit`, `xdescribe` and `xtest` forms in any test file. Against the
-  merge-base with `origin/staging`, where feature branches start, it also
-  reports deleted test files whose code is still there, and any coverage
-  threshold that was lowered or removed. It runs in `npm run verify` and in CI,
-  which passes the base of the change instead (`docs/git-and-ci.md`, CI). A
-  manual CI run, or the first push of a branch, compares with where `HEAD`
-  leaves `main` (`docs/git-and-ci.md`).
+- `npm run check:tests` reports, in any test file: `.skip`, `.only`, `.todo` and
+  `.fixme`, also inside a chain such as `it.skip.each`; `.fails` and `.fail` on
+  an `it`, `test` or `describe` chain; `.skipIf` and `.runIf` with a constant
+  (`true`, `false`, a number, `!0`) instead of a condition; the test-context
+  `skip()`; and the `xit`, `xdescribe` and `xtest` forms. Against the merge-base
+  with `origin/staging`, where feature branches start, it also reports any
+  coverage threshold that was lowered or removed, and every deleted test file
+  unless a code file with its name (`button.tsx` for `button.test.tsx`) was
+  deleted with it, or the test imported at least one `@/modules/<name>` and
+  every module it imported that way (`src/modules/<name>/`) is gone. A test
+  renamed to a name that is not a test counts as deleted; git sees a rename only
+  when at least half of the content is unchanged. It runs in `npm run verify`
+  and in CI, which passes the base of the change instead (`docs/git-and-ci.md`,
+  CI). A manual CI run, or the first push of a branch, compares with where
+  `HEAD` leaves `main` (`docs/git-and-ci.md`).
+- `npm run check:tests` compares whole test files, markers and thresholds. A
+  case removed or weakened inside a test file is caught in review
+  (`docs/definition-of-done.md`, item 10), which gets the diff.
 - A focused test (`.only`) fails the run when the `CI` variable is set: Vitest
   (`allowOnly`) and Playwright (`forbidOnly`) both refuse it.
 - A threshold is a quality gate: lowering one to get green is never allowed, and

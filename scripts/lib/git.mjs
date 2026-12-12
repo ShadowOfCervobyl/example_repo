@@ -21,6 +21,12 @@ export function tryGit(root, args, env = process.env) {
   }
 }
 
+/** The tracked and unignored files under `root` (paths relative to it), each once, sorted. */
+export function listFiles(root, env = process.env) {
+  const output = git(root, ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], env);
+  return [...new Set(output.split("\0").filter((path) => path !== ""))].sort();
+}
+
 /** The useful part of a failed git call: its stderr, else the error message. */
 export function gitError(error) {
   const stderr = String(error.stderr ?? "").trim();

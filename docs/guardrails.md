@@ -66,7 +66,9 @@ seen deleting tests to make them pass
 
 1. Stop, as `AGENTS.md` (MUST NOT) says, and do not bend the code to fit a test
    you think is wrong. `npm run check:tests` reports skip and focus markers,
-   deleted test files and lowered coverage thresholds anyway.
+   deleted test files and lowered coverage thresholds anyway. It compares whole
+   test files: a case removed or weakened inside a file is caught in review
+   (`docs/definition-of-done.md`, item 10), which gets the diff.
 2. Collect the evidence: the test, its failure message, the requirement it
    checks (story, acceptance criterion or plan) and why you think it is wrong.
 3. Ask the user, with your recommendation: change the test, the code or the
