@@ -108,6 +108,7 @@ Checks back the rule:
 | `npm run test:integration` | the tests in `tests/integration/`                    |
 | `npm run test:e2e`         | every Playwright spec in `tests/e2e/`                |
 | `npm run test:e2e:smoke`   | the specs tagged `@smoke`                            |
+| `npm run test:e2e:ui`      | the e2e specs in Playwright's UI mode, to debug them |
 | `npm run verify`           | the fast checks, with coverage and `check:tests`     |
 | `npm run verify:full`      | verify, then the slow checks (`AGENTS.md`, Commands) |
 

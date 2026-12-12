@@ -28,7 +28,6 @@
     "gitleaks": "node scripts/gitleaks-local.mjs",
     "verify": "node scripts/verify.mjs",
     "verify:full": "node scripts/verify.mjs --full",
-    "ci:commit": "npx lint-staged && npm run typecheck",
     "prepare": "husky"
   },
   "lint-staged": {
