@@ -1153,6 +1153,20 @@ result.
   ruled (aec1fea, 539f27a, b691a9a, 82c6c16, 8e85c2b) | `npm run verify` ->
   `verify: ok (10 checks)`, exit 0; `npm run check:tests -- --base 7a583c4` ->
   `check-tests: ok`; both privacy greps -> no output
+- 2026-12-12 | W7 | Fix 3a follow-up, test first: (a) a module moved with
+  `git mv` stays, so deleting its test is reported, and the deleted-test text,
+  `docs/testing.md` and `docs/start-a-new-project.md` step 6 say so; (b)
+  check-tests and check-docs resolve the checkout's top folder first, so a
+  subfolder gives the same findings; (c) check-commit-msg also exempts
+  `Merge branches '…' and '…'`, `Merge commit '<sha>'` and `Reapply "…"` |
+  `npx vitest run --project unit scripts/check-tests.test.mjs scripts/check-docs.test.mjs scripts/check-commit-msg.test.mjs`
+  on the 5c1194d code -> red: 9 failed, 254 passed (no finding for the renamed
+  module, the old text, a subfolder result unlike the top folder's, the five new
+  subjects flagged), then `npx vitest run --project unit scripts/` -> 490
+  passed; replayed in a clone: the rename -> `deleted-test`, exit 1, where the
+  old script gave ok; the demo removal -> `check-tests: ok`; from `src/` -> the
+  same finding as from the top; `npm run verify` -> `verify: ok (10 checks)`
+  (56041f0, 12641f8, a08a84d)
 
 ## Decision log
 
@@ -2197,3 +2211,21 @@ reason.
   three more exports lost `export` (`TOKENS_DIR`, `referenceOf`, `headingOf`) |
   the package.json scripts and the tests reach every script; the ruling asks to
   remove any export knip reports once the ignore goes
+- 2026-12-12 | W7 | Fix 3a follow-up (a): a module counts as gone only when no
+  file is left under `src/modules/<name>/` and the compared diff
+  (`git diff --name-status -M <merge-base>`) has no rename whose source is under
+  that folder; this replaces the earlier line that let a renamed folder count as
+  gone | `git mv` of a module plus deleting its test passed check:tests, which
+  excused a test of code that stays; a module rebuilt from its old files with
+  less than half of each kept still reads as deleted, as git sees it
+- 2026-12-12 | W7 | Fix 3a follow-up (b): check-tests and check-docs resolve the
+  checkout's top folder with `git rev-parse --show-toplevel` from the working
+  folder before they list or compare files; outside a checkout both still stop
+  with git's error and exit 2 | run from `src/`, check-tests passed a deleted
+  test whose module stayed and did not see `vitest.config.ts`, and check-docs
+  took `docs/` for the repository
+- 2026-12-12 | W7 | Fix 3a follow-up (c): `Merge branches` takes any suffix
+  after its quoted names, as `Merge branch` does; `Merge commit` takes a short
+  or full SHA and an optional ` into <branch>`; `Reapply` needs a closed quote,
+  as `Revert` does | git 2.43 writes ` into <branch>` when the branch is not the
+  default, and writes the SHA as it was typed
