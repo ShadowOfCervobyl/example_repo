@@ -1,28 +1,52 @@
+# Version updates: once a week, one grouped pull request per ecosystem, against
+# staging (docs/git-and-ci.md, Dependabot; tech/security.md, Dependencies).
+# Security updates are a repository setting (docs/start-a-new-project.md).
 version: 2
 
 updates:
-  # npm — production and dev dependencies
   - package-ecosystem: npm
     directory: /
+    target-branch: staging
     schedule:
       interval: weekly
       day: monday
     open-pull-requests-limit: 10
+    # A new version waits this many days, so a bad release is often pulled first.
+    cooldown:
+      default-days: 7
+      semver-minor-days: 7
+      semver-patch-days: 3
+    # `build(deps): ...` and `build(deps-dev): ...` pass the commit-msg check.
+    commit-message:
+      prefix: build
+      include: scope
+    # Short group names keep the pull request title within 72 characters.
     groups:
-      # Batch minor/patch updates for low-risk deps into one PR
-      minor-and-patch:
+      npm:
         update-types:
           - minor
           - patch
     ignore:
-      # Major version bumps require a manual ADR + explicit approval
+      # A major upgrade needs an ADR and the user's approval (tech/tech-stack.md).
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
 
-  # GitHub Actions — keep action versions current
   - package-ecosystem: github-actions
     directory: /
+    target-branch: staging
     schedule:
       interval: weekly
       day: monday
     open-pull-requests-limit: 5
+    # GitHub Actions supports default-days only, not days per semver level.
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: ci
+      include: scope
+    # Majors included: runners drop old action runtimes, and a new major is
+    # often the only release on the new one.
+    groups:
+      actions:
+        patterns:
+          - "*"

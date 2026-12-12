@@ -70,22 +70,43 @@ git steps, when the user says to release:
 
 ## CI
 
-CI runs on every push to `main` and `staging` and on every pull request. Every
-job must pass; a skipped job counts as failed.
+`.github/workflows/ci.yml` runs on every push to `main` and `staging`, on every
+pull request, and by hand: `gh workflow run ci.yml --ref <branch>`. A new push
+to a pull request cancels its older run; a later run never cancels a push or a
+manual run. Each job reports a check under its name in the table, and every job
+must pass.
 
-| Job                | Runs                                                                                                                                                                            |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| secrets            | gitleaks over the git history and the working tree; fails when gitleaks is missing                                                                                              |
-| audit              | `npm audit --audit-level=high` (`tech/security.md`)                                                                                                                             |
-| quality            | `npm run lint`, `npm run typecheck`, `npm run format:check`, `npm run check:ui`, `npm run tokens:check`, `npm run check:tests`, and the commit-msg check on every pushed commit |
-| unit and coverage  | `npm run test:coverage`, with the coverage thresholds (`docs/testing.md`)                                                                                                       |
-| integration        | `npm run test:integration`                                                                                                                                                      |
-| dead code          | `npm run deadcode` (knip)                                                                                                                                                       |
-| smoke e2e with axe | `npm run test:e2e:smoke`: the Playwright smoke specs, axe inside (`design/accessibility.md`)                                                                                    |
-| build              | `npm run build`                                                                                                                                                                 |
-| lighthouse         | Lighthouse on the production build against each URL in `.lighthouserc.json`; each lab budget in `tech/performance.md` is an error                                               |
-| docs check         | `npm run check:docs`                                                                                                                                                            |
-| workflow lint      | actionlint over every workflow in `.github/workflows/`                                                                                                                          |
+GitHub reports a job that an `if:` condition skips as a success, even when a
+ruleset requires it. So only lighthouse has a condition: it runs on pull
+requests and manual runs, because a push to `staging` or `main` carries a change
+that its pull request has already measured. A push run shows it as skipped. Any
+other skipped job is a fault in the workflow.
+
+| Job                | Runs                                                                                                                                                                                                                    |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| secrets            | `npm run gitleaks`: gitleaks over the git history and the working tree; fails when gitleaks is missing                                                                                                                  |
+| audit              | `npm audit --audit-level=high` (`tech/security.md`)                                                                                                                                                                     |
+| quality            | `npm run lint`, `npm run typecheck`, `npm run format:check`, `npm run check:ui`, `npm run tokens:check`, `npm run check:tests` against the base of the change, and the commit-msg check on every commit since that base |
+| unit and coverage  | `npm run test:coverage`, with the coverage thresholds (`docs/testing.md`)                                                                                                                                               |
+| integration        | `npm run test:integration`                                                                                                                                                                                              |
+| dead code          | `npm run deadcode` (knip)                                                                                                                                                                                               |
+| smoke e2e with axe | `npm run test:e2e:smoke`: the Playwright smoke specs, axe inside (`design/accessibility.md`)                                                                                                                            |
+| build              | `npm run build`                                                                                                                                                                                                         |
+| docs check         | `npm run check:docs`                                                                                                                                                                                                    |
+| workflow lint      | actionlint over every workflow in `.github/workflows/`, with shellcheck on their scripts                                                                                                                                |
+| lighthouse         | pull requests and manual runs only: Lighthouse on the production build against each URL in `.lighthouserc.json`; each lab budget in `tech/performance.md` is an error                                                   |
+
+The base of the change: for a pull request, the commit where it leaves its base
+branch; for a push, the previous tip of the branch; for a manual run, a new
+branch or a push after a force push, the commit where `HEAD` leaves `main`.
+
+CI needs no secrets. In every workflow the `GITHUB_TOKEN` is read-only, except
+in the release's publish job, which writes the release. Every action is pinned
+to a full commit SHA with its version in a comment, and event data reaches a
+script only through `env:`, never as `${{ }}` inside `run:`. CI downloads
+gitleaks and actionlint from their GitHub releases and checks their SHA-256 sums
+against the values in `ci.yml`. Dependabot does not update these two tools:
+raise the version and the sum there by hand.
 
 A finding in CI is fixed the same way as on your machine: run the same script
 locally, fix the cause, push again. Changes to the workflows need the user's
@@ -102,11 +123,14 @@ secrets and the steps: `infra/README.md`.
 ## Dependabot
 
 Version updates open pull requests against `staging` (`target-branch: staging`
-in `.github/dependabot.yml`), so they take the same path as any change. What is
-grouped and how often: `tech/security.md` (Dependencies). Security updates
-always target the default branch: with `staging` as the default they take the
-same path. In a repository whose default is still `main`, they would skip
-`staging`, so leave them off there and fix an alert on a branch from `staging`.
+in `.github/dependabot.yml`), so they take the same path as any change. Their
+commit messages start with `build(deps):`, `build(deps-dev):` or `ci(deps):`, so
+they pass the commit-msg check. What is grouped, the cooldown and how often:
+`tech/security.md` (Dependencies). Security updates always target the default
+branch, and the settings in `.github/dependabot.yml` do not apply to them: with
+`staging` as the default they take the same path. In a repository whose default
+is still `main`, they would skip `staging`, so leave them off there and fix an
+alert on a branch from `staging`.
 
 ## Branch protection
 

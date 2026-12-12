@@ -22,7 +22,7 @@ supersedes them. Exact versions: `package.json`.
 | Secret scan              | gitleaks, a command-line tool installed outside npm                         | `tech/security.md`                  |
 | Runtime                  | Node 22 (`.nvmrc`), npm 10                                                  | `infra/README.md`                   |
 
-A major version changes only through an ADR; Dependabot skips major updates
+A major version changes only through an ADR; Dependabot skips major npm updates
 (`tech/security.md`).
 
 ## Chosen in phase 1

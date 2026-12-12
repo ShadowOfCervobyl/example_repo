@@ -144,8 +144,14 @@ Payment, billing and webhook code needs the user's approval.
   parent package ships the fix). If only a major upgrade fixes it, or no fix
   exists, ask the user.
 - Dependabot (`.github/dependabot.yml`) opens one grouped pull request a week
-  for minor and patch updates of npm packages, after a cooldown, and one for
-  GitHub Actions. It skips major updates: a major upgrade needs an ADR.
+  for minor and patch updates of npm packages and one for GitHub Actions. A new
+  version waits out a cooldown first, so a bad release is often pulled before it
+  reaches the project: 3 days for an npm patch, 7 for an npm minor and for any
+  Actions update. Security updates do not wait.
+- Dependabot skips major npm updates: a major npm upgrade needs an ADR. Actions
+  updates include majors, because runners drop old action runtimes and a new
+  major is often the only release on the new one; merging one is a CI change, so
+  it needs the user's approval (`docs/guardrails.md`).
 - `package-lock.json` is committed, and CI installs with `npm ci`.
 - A new package follows "Adding a package" in `tech/tech-stack.md`.
 

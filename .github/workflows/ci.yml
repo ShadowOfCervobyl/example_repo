@@ -1,460 +1,300 @@
-name: Quality Gates & Tests
+# CI: the checks of `npm run verify` and `npm run verify:full`, one job each
+# (docs/git-and-ci.md, CI). Runs on every push to main and staging, on every pull
+# request, and by hand. Only lighthouse has an `if:`: GitHub reports a job that a
+# condition skips as a success, even when a ruleset requires it.
 
-run-name: "Quality Gates — ${{ github.head_ref || github.ref_name }} (${{ github.event_name }})"
+name: CI
 
 on:
   push:
-    branches: [main, staging, development]
+    branches: [main, staging]
   pull_request:
-    branches: [main, staging, development]
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  # A pull request keeps only its newest run. Each push or manual run has a group
+  # of its own, so no later run cancels or replaces it.
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
 jobs:
   secrets:
-    name: "2 · Security — Secret Scan (Gitleaks)"
+    name: secrets
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GITLEAKS_VERSION: 8.30.1
+      GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
     steps:
-      - uses: actions/checkout@v4
+      - name: Check out the full history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-
-      - name: Run Gitleaks
-        uses: gitleaks/gitleaks-action@v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-  audit:
-    name: "2 · Security — Dependency Audit"
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
-          cache: npm
+      - name: Install gitleaks
+        run: |
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/$archive" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archive}"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/$archive" | sha256sum --check --strict
+          mkdir -p "$RUNNER_TEMP/bin"
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP/bin" gitleaks
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Scan the history and the working tree
+        run: npm run gitleaks
 
-      - name: Verify lockfile present
-        run: test -f package-lock.json
-
-      - name: Install dependencies (npm ci)
-        run: npm ci
-
-      - name: Audit for CVEs (fail on high/critical)
+  audit:
+    name: audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - name: Audit the dependencies
         run: npm audit --audit-level=high
 
   quality:
-    name: "3 · Quality — Lint, Typecheck & Design Tokens"
+    name: quality
     runs-on: ubuntu-latest
-    needs: [secrets, audit]
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-
-      - name: Install dependencies (npm ci)
-        run: npm ci
-
-      - name: Check formatting (Prettier)
-        run: npm run format:check
-
-      - name: Lint (ESLint — zero warnings)
-        run: npm run lint
-
-      - name: Type check (TypeScript)
-        run: npm run typecheck
-
-      - name: Validate design tokens
-        run: npm run validate-tokens
-
-  docs-gate:
-    name: "3 · Quality — Docs Gate (PR only)"
-    runs-on: ubuntu-latest
-    if: |
-      github.event_name == 'pull_request' &&
-      !contains(github.event.pull_request.title, '[skip-docs-gate]')
-    steps:
-      - uses: actions/checkout@v4
+      - name: Check out the full history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-
-      - name: Check docs updated with source changes
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Check formatting
+        run: npm run format:check
+      - name: Check UI rules and copy
+        run: npm run check:ui
+      - name: Check the generated tokens
+        run: npm run tokens:check
+      - name: Find the base of the change
+        id: base
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          BASE_REF: ${{ github.base_ref }}
         run: |
-          BASE="${{ github.event.pull_request.base.sha }}"
-          CHANGED=$(git diff --name-only "${BASE}...HEAD")
-
-          SRC_CHANGES=$(echo "$CHANGED" | grep -cE '^src/' || true)
-          DOC_CHANGES=$(echo "$CHANGED" | grep -cE '^(docs|tech|design|product|CLAUDE\.md|AGENTS\.md|CONTRIBUTING\.md)' || true)
-
-          if [ "$SRC_CHANGES" -gt 0 ] && [ "$DOC_CHANGES" -eq 0 ]; then
-            echo "Source files changed without documentation updates."
-            echo ""
-            echo "Changed source files:"
-            echo "$CHANGED" | grep -E '^src/'
-            echo ""
-            echo "Update the relevant canonical doc, or add [skip-docs-gate] to the PR title (maintainer approval required)."
-            exit 1
+          # Pull request: where it leaves its base branch. Push: the previous tip of
+          # the branch. A manual run, a new branch or a push after a force push has
+          # no usable previous tip: where HEAD leaves main.
+          zero=0000000000000000000000000000000000000000
+          if [ "$EVENT" = pull_request ]; then
+            base=$(git merge-base "origin/$BASE_REF" HEAD)
+          elif [ "$EVENT" = push ] && [ "$BEFORE" != "$zero" ] &&
+            git merge-base --is-ancestor "$BEFORE" HEAD 2>/dev/null; then
+            base=$BEFORE
+          else
+            base=$(git merge-base origin/main HEAD)
           fi
+          echo "Base of the change: $base"
+          echo "sha=$base" >> "$GITHUB_OUTPUT"
+      - name: Check that changed code has tests
+        env:
+          BASE: ${{ steps.base.outputs.sha }}
+        run: npm run check:tests -- --base "$BASE"
+      - name: Check the commit messages
+        env:
+          BASE: ${{ steps.base.outputs.sha }}
+        run: node scripts/check-commit-msg.mjs --range "$BASE..HEAD"
 
-          echo "Docs gate passed (source: ${SRC_CHANGES} files, docs: ${DOC_CHANGES} files)."
-
-  test:
-    name: "4 · Tests — Unit Tests (Shard ${{ matrix.shard }}/4)"
+  unit:
+    name: unit and coverage
     runs-on: ubuntu-latest
-    needs: [quality]
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3, 4]
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
-
-      - name: Install dependencies (npm ci)
+      - name: Install dependencies
         run: npm ci
-
-      - name: Run unit tests (shard ${{ matrix.shard }}/4)
-        run: >
-          npm run test --
-          --shard=${{ matrix.shard }}/4
-          --reporter=dot
-          --reporter=blob
-          --coverage
-          --coverage.reporter=json
-
-      - name: Upload test blob report
-        uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: test-blob-${{ matrix.shard }}
-          path: .vitest-reports/
-          retention-days: 1
-
-      - name: Upload coverage shard
-        uses: actions/upload-artifact@v4
-        with:
-          name: coverage-shard-${{ matrix.shard }}
-          path: coverage/
-          retention-days: 1
-
-  coverage-gate:
-    name: "4 · Tests — Coverage Gate (≥80%)"
-    runs-on: ubuntu-latest
-    needs: [test]
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-
-      - name: Install dependencies (npm ci)
-        run: npm ci
-
-      - name: Download coverage shards
-        uses: actions/download-artifact@v4
-        with:
-          pattern: coverage-shard-*
-          merge-multiple: true
-          path: coverage/
-
-      - name: Merge coverage reports
-        run: npx vitest --merge-reports --coverage.reporter=json-summary
-
-      - name: Enforce coverage threshold (>=80% on all metrics)
-        run: |
-          node -e "
-            const fs = require('fs');
-            let report;
-            try {
-              report = JSON.parse(fs.readFileSync('coverage/coverage-summary.json', 'utf8')).total;
-            } catch {
-              console.error('Coverage report not found — ensure test shards ran with --coverage.');
-              process.exit(1);
-            }
-            const metrics = { lines: report.lines.pct, branches: report.branches.pct, functions: report.functions.pct, statements: report.statements.pct };
-            const failing = Object.entries(metrics).filter(([, v]) => v < 80);
-            if (failing.length > 0) {
-              console.error('Coverage below 80%:');
-              failing.forEach(([k, v]) => console.error('  ' + k + ': ' + v.toFixed(1) + '%'));
-              process.exit(1);
-            }
-            console.log('Coverage passed:', Object.entries(metrics).map(([k, v]) => k + ': ' + v.toFixed(1) + '%').join(', '));
-          "
-
-      - name: Upload merged coverage report
-        uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: coverage-report
-          path: coverage/
-          retention-days: 7
+      - name: Run the unit tests with coverage and its thresholds
+        run: npm run test:coverage
 
   integration:
-    name: "4 · Tests — Integration"
+    name: integration
     runs-on: ubuntu-latest
-    needs: [quality]
-    # Soft-fail until TEST_DATABASE_URL is configured in GitHub Actions secrets.
-    continue-on-error: true
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
-
-      - name: Install dependencies (npm ci)
+      - name: Install dependencies
         run: npm ci
-
-      - name: Run integration tests
+      - name: Run the integration tests
         run: npm run test:integration
-        env:
-          DATABASE_URL: ${{ secrets.TEST_DATABASE_URL }}
 
-  dead-code:
-    name: "4 · Hygiene — Dead Code Check"
+  deadcode:
+    name: dead code
     runs-on: ubuntu-latest
-    needs: [quality]
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
-
-      - name: Install dependencies (npm ci)
+      - name: Install dependencies
         run: npm ci
-
-      - name: Check for dead code and unused exports
+      - name: Find unused files, exports and dependencies (knip)
         run: npm run deadcode
 
-  accessibility:
-    name: "4 · Tests — Accessibility"
-    runs-on: ubuntu-latest
-    needs: [quality]
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-
-      - name: Install dependencies (npm ci)
-        run: npm ci
-
-      - name: Run accessibility tests
-        run: npm run test:a11y
-
-  build:
-    name: "5 · Build — Production Build"
-    runs-on: ubuntu-latest
-    needs: [quality, coverage-gate]
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-
-      - name: Install dependencies (npm ci)
-        run: npm ci
-
-      - name: Production build
-        run: npm run build
-        env:
-          NEXT_PUBLIC_APP_ENV: production
-
-      - name: Upload build artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: next-build
-          path: .next
-          retention-days: 1
-
   e2e:
-    name: "6 · E2E — Playwright (Shard ${{ matrix.shard }}/4)"
+    name: smoke e2e with axe
     runs-on: ubuntu-latest
-    needs: [build]
-    if: |
-      github.event_name == 'pull_request' &&
-      (github.base_ref == 'main' || github.base_ref == 'staging')
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3, 4]
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
-
-      - name: Install dependencies (npm ci)
+      - name: Install dependencies
         run: npm ci
-
-      - name: Download production build
-        uses: actions/download-artifact@v4
-        with:
-          name: next-build
-          path: .next
-
-      - name: Install Playwright browsers
+      - name: Install Chromium for Playwright
         run: npx playwright install --with-deps chromium
-
-      - name: Run E2E tests (shard ${{ matrix.shard }}/4)
-        run: npx playwright test --shard=${{ matrix.shard }}/4 --reporter=blob
-
-      - name: Upload Playwright blob report
-        uses: actions/upload-artifact@v4
-        if: always()
+      - name: Run the smoke specs (Playwright builds and starts the app)
+        run: npm run test:e2e:smoke
+      - name: Keep the traces of failed tests
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-blob-${{ matrix.shard }}
-          path: blob-report/
-          retention-days: 1
-
-  e2e-report:
-    name: "6 · E2E — Merge HTML Report"
-    runs-on: ubuntu-latest
-    needs: [e2e]
-    if: always() && needs.e2e.result != 'skipped'
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-
-      - name: Install dependencies (npm ci)
-        run: npm ci
-
-      - name: Download Playwright blob reports
-        uses: actions/download-artifact@v4
-        with:
-          pattern: playwright-blob-*
-          merge-multiple: true
-          path: all-blob-reports/
-
-      - name: Merge Playwright reports
-        run: npx playwright merge-reports --reporter html ./all-blob-reports
-
-      - name: Upload merged Playwright report
-        uses: actions/upload-artifact@v4
-        with:
-          name: playwright-report
-          path: playwright-report/
+          name: e2e-test-results
+          path: test-results/
           retention-days: 7
 
-  lighthouse:
-    name: "6 · Performance — Lighthouse Budget"
+  build:
+    name: build
     runs-on: ubuntu-latest
-    needs: [build]
-    if: github.event_name == 'pull_request'
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
-
-      - name: Install dependencies (npm ci)
+      - name: Install dependencies
         run: npm ci
+      - name: Build the production app
+        run: npm run build
 
-      - name: Download production build
-        uses: actions/download-artifact@v4
+  docs:
+    name: docs check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          name: next-build
-          path: .next
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - name: Check the docs
+        run: npm run check:docs
 
-      - name: Run Lighthouse CI
-        uses: treosh/lighthouse-ci-action@v11
+  actionlint:
+    name: workflow lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      ACTIONLINT_VERSION: 1.7.12
+      ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          configPath: .lighthouserc.json
+          persist-credentials: false
+      - name: Install actionlint
+        run: |
+          archive="actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/$archive" \
+            "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/${archive}"
+          echo "${ACTIONLINT_SHA256}  $RUNNER_TEMP/$archive" | sha256sum --check --strict
+          mkdir -p "$RUNNER_TEMP/bin"
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP/bin" actionlint
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Lint every workflow (shellcheck checks the run scripts)
+        run: actionlint
+
+  lighthouse:
+    name: lighthouse
+    # Pull requests and manual runs only: a push to main or staging carries a
+    # change that its pull request has already measured.
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Build the production app
+        run: npm run build
+      - name: Run Lighthouse against the budgets in .lighthouserc.json
+        uses: treosh/lighthouse-ci-action@f7e634c1119b73c70851271c2182a2be93d762a1 # 13.8.0
+        with:
+          configPath: ./.lighthouserc.json
           uploadArtifacts: true
           temporaryPublicStorage: false
-
-  pipeline-complete:
-    name: "7 · Summary — Pipeline Complete"
-    runs-on: ubuntu-latest
-    needs:
-      - secrets
-      - audit
-      - quality
-      - docs-gate
-      - test
-      - coverage-gate
-      - integration
-      - dead-code
-      - accessibility
-      - build
-      - e2e
-      - e2e-report
-      - lighthouse
-    if: always()
-    steps:
-      - name: Pipeline passed
-        if: |
-          needs.secrets.result == 'success' &&
-          needs.audit.result == 'success' &&
-          needs.quality.result == 'success' &&
-          (needs.docs-gate.result == 'success' || needs.docs-gate.result == 'skipped') &&
-          needs.test.result == 'success' &&
-          needs.coverage-gate.result == 'success' &&
-          needs.integration.result == 'success' &&
-          needs.dead-code.result == 'success' &&
-          needs.accessibility.result == 'success' &&
-          needs.build.result == 'success' &&
-          (needs.e2e.result == 'success' || needs.e2e.result == 'skipped') &&
-          (needs.e2e-report.result == 'success' || needs.e2e-report.result == 'skipped') &&
-          (needs.lighthouse.result == 'success' || needs.lighthouse.result == 'skipped')
-        run: echo "All required jobs passed or were skipped as expected."
-
-      - name: Pipeline failed
-        if: |
-          !(needs.secrets.result == 'success' &&
-          needs.audit.result == 'success' &&
-          needs.quality.result == 'success' &&
-          (needs.docs-gate.result == 'success' || needs.docs-gate.result == 'skipped') &&
-          needs.test.result == 'success' &&
-          needs.coverage-gate.result == 'success' &&
-          needs.integration.result == 'success' &&
-          needs.dead-code.result == 'success' &&
-          needs.accessibility.result == 'success' &&
-          needs.build.result == 'success' &&
-          (needs.e2e.result == 'success' || needs.e2e.result == 'skipped') &&
-          (needs.e2e-report.result == 'success' || needs.e2e-report.result == 'skipped') &&
-          (needs.lighthouse.result == 'success' || needs.lighthouse.result == 'skipped'))
-        run: |
-          echo "One or more required jobs failed or were cancelled."
-          exit 1

@@ -72,8 +72,9 @@ gh api "repos/$REPO/rulesets" --jq '.[].name'
   `require_code_owner_review` to `true`.
 
 The push of `staging` in step 1 started the first CI run. When it has finished,
-list its check names, then add a ruleset that requires them on both branches,
-with one `context` entry per CI job in `docs/git-and-ci.md`:
+list its check names: every CI job in `docs/git-and-ci.md` but lighthouse, which
+runs on pull requests only. Then add a ruleset that requires all eleven jobs on
+both branches:
 
 ```bash
 gh api "repos/$REPO/commits/$(git rev-parse origin/staging)/check-runs" --jq '.check_runs[].name'
@@ -86,11 +87,19 @@ gh api --method POST "repos/$REPO/rulesets" --input - <<'EOF'
   "rules": [
     { "type": "required_status_checks", "parameters": {
         "strict_required_status_checks_policy": false,
-        "required_status_checks": [ { "context": "<check name>" } ] } }
+        "required_status_checks": [
+          { "context": "secrets" }, { "context": "audit" }, { "context": "quality" },
+          { "context": "unit and coverage" }, { "context": "integration" },
+          { "context": "dead code" }, { "context": "smoke e2e with axe" },
+          { "context": "build" }, { "context": "docs check" },
+          { "context": "workflow lint" }, { "context": "lighthouse" } ] } }
   ]
 }
 EOF
 ```
+
+When a job is renamed in `ci.yml`, rename its `context` here and in the ruleset;
+a required check that never reports blocks every merge.
 
 ## 3. Turn on Dependabot
 

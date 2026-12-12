@@ -41,16 +41,19 @@ which npm scripts migrate and seed it.
   workflow, which writes the release notes; when it succeeds,
   `.github/workflows/cd-production.yml` deploys that tag. The same workflow can
   be run by hand with a version: that is also the rollback.
-- Both deploy only when the repository variable `DEPLOY_ENABLED` is `true`.
-  Until then they skip the deploy.
+- Both deploy only when the repository variable `DEPLOY_ENABLED` is `true`: the
+  first job of each checks `vars.DEPLOY_ENABLED == 'true'`. Until then every job
+  in them is skipped, so they need no secrets.
 
 To turn deploys on in phase 1 (CI changes need the user's approval):
 
 1. Record the host in an ADR in `tech/decisions/`.
 2. Replace the placeholder deploy step in both workflows with the host's step.
+   Pin its action to a full commit SHA with the version in a comment, and pass
+   event data to scripts through `env:` (`docs/git-and-ci.md`, CI).
 3. Create the GitHub environments `staging` and `production` and add the secrets
    each workflow reads; optionally require a reviewer on `production`.
-4. Set the repository variable `DEPLOY_ENABLED` to `true`.
+4. Set the repository variable: `gh variable set DEPLOY_ENABLED --body true`.
 
 ## Secrets
 
