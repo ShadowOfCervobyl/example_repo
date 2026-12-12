@@ -1073,6 +1073,35 @@ result.
   description at most 400 characters, listing budget 6,318 of 8,000;
   `frontend-design/`, `grilling/`, `tdd/mocking.md` and `tdd/tests.md` identical
   to de6f92c; both privacy greps -> no output
+- 2026-12-12 | W7 | Fix 2, test first (33): a test that each gitleaks finding's
+  advice asks for the user's yes, names `.gitleaksignore` at the repository root
+  and asks for the reason in the commit message; then the advice in
+  `scripts/gitleaks-local.mjs` and `tech/security.md` |
+  `npx vitest run --project unit scripts/gitleaks-local.test.mjs` -> red: 1
+  failed, 14 passed (the advice lacked "show the user this finding"), then 15
+  passed; `npm run gitleaks` -> `gitleaks-local: ok` (2abfaa4)
+- 2026-12-12 | W7 | Fix 2, JSON-LD (31): `tech/seo.md` shows the six-character
+  JSON escape for `<`; agent tool input can turn that escape into `<`, so the
+  bytes were checked | `od -c` on the line, then a grep for the six characters
+  -> 1 match (ec06b55)
+- 2026-12-12 | W7 | Fix 2, skills (12, 14, 17, 18, 21): the `ux-writing`
+  description is one line of 390 characters; the local-changes cells for
+  `ponytail` and `ux-writing` and the `frontend-design` purpose updated; the
+  `diagnosing-bugs` cell already covered its edit | `npm run check:docs` ->
+  `check-docs: ok`; `frontend-design/`, `grilling/`, `tdd/mocking.md` and
+  `tdd/tests.md` identical to de6f92c (3298ecd)
+- 2026-12-12 | W7 | Fix 2, O8: the Claude Code bullet in `docs/agent-tools.md`
+  links issue 31005, as the research note does | `npm run check:docs` ->
+  `check-docs: ok` (4069cfd)
+- 2026-12-12 | W7 | fixed 29 of the 39 findings ruled for fix round 2, from
+  consistency pass 2 (1-37) and the orchestrator (O7, O8): O7, O8, 1-5, 8-12,
+  14, 17, 18, the `ux-writing` part of 21, 22, 24, 26, 28, 29, 31, 33-35 and 37,
+  plus docs notes for 7, 30 and 32, whose workflow parts go to the owner with
+  36; 6, 13, 15, 16, 19, 20, 23, 25, 27 and the `orwell-writing` part of 21
+  rejected as ruled (2094463, cbe2a27, 3298ecd, 4ab6c7f, 4176c1f, 2abfaa4,
+  ec06b55, 8882f48, 4069cfd) | `npm run verify` -> `verify: ok (10 checks)`,
+  exit 0; `AGENTS.md` 150 lines, 7,822 bytes, with `CLAUDE.md` 8,315 bytes; both
+  privacy greps -> no output
 
 ## Decision log
 
@@ -2048,3 +2077,21 @@ reason.
 - 2026-12-12 | W7 | Fix 1a: the start routine in `docs/context-and-memory.md`
   gains step 4 (gotchas), so picking a task is step 5 | no doc cites those step
   numbers (`git grep`)
+- 2026-12-12 | W7 | Fix 2: the `ux-writing` description also drops
+  "user-centered" and "(microcopy)" | the ruled swap alone left it at 417
+  characters; the limit is 400
+- 2026-12-12 | W7 | Fix 2: analytics step 4 is rewritten whole, so "the first"
+  and "the second" name the consent and the no-consent test | finding 35's
+  sentence refers to the two tests by order
+- 2026-12-12 | W7 | Fix 2: the feature request template uses square-bracket
+  placeholders, such as [persona] and [how it recovers] | GitHub treats a word
+  in angle brackets as an HTML tag and does not show it in a filed issue
+- 2026-12-12 | W7 | Fix 2: `bug_report.md` keeps Critical, High, Medium and Low
+  | the glossary's Severity entry maps them to SEV1 to SEV4 in order (ruling
+  26), so the template needs no change
+- 2026-12-12 | W7 | Fix 2: `infra/README.md` says the production build reads
+  `PROD_` secret names today | ruling 7 asks for one set of names; naming
+  today's difference shows what to align
+- 2026-12-12 | W7 | Fix 2: the Claude Code bullet says issue 31005 "was still
+  open", with the source's date | the issue can close; a dated past tense stays
+  true
