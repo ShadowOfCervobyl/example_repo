@@ -995,6 +995,41 @@ result.
   390); js-yaml and yaml read the four new frontmatters alike;
   `npm run check:docs` -> `check-docs: ok`; `npm run verify` ->
   `verify: ok (10 checks)`, exit 0; both privacy greps -> no output
+- 2026-12-12 | W7a | Clean install: removed `node_modules` and every other
+  ignored output (`.next`, `coverage`, `test-results`, `next-env.d.ts`,
+  `tsconfig.tsbuildinfo`, `.husky/_`), then `npm ci` | `npm ci` -> exit 0, 418
+  packages added, 0 vulnerabilities, Husky hooks recreated
+- 2026-12-12 | W7a | Fast gates on the clean install | `npm run verify` ->
+  `verify: ok (10 checks)`, exit 0
+- 2026-12-12 | W7a | Full gates on the clean install, Chrome from `CHROME_PATH`
+  | `npm run verify:full` -> `verify: ok (13 checks)`, exit 0; coverage lines
+  98.96%, branches 95.13%, functions 98.57%, statements 98.76%; nothing failed,
+  so nothing to fix
+- 2026-12-12 | W7a | AC-6: one fresh Claude Code session (CLI 2.1.346), started
+  from the repo root, lists the 17 project skills through `.claude/skills`;
+  layout unchanged |
+  `env -i HOME=/root PATH="$PATH" SHELL=/bin/bash TERM=dumb LANG=C.UTF-8 HTTPS_PROXY="$HTTPS_PROXY" https_proxy="$https_proxy" NO_PROXY="$NO_PROXY" no_proxy="$no_proxy" NODE_EXTRA_CA_CERTS="$NODE_EXTRA_CA_CERTS" SSL_CERT_FILE="$SSL_CERT_FILE"`
+  `claude -p --max-turns 2 --strict-mcp-config --tools "" --no-session-persistence --output-format stream-json --verbose --debug-file <scratchpad>/w7a-claude-debug.log "List the name of every skill you can use in this session, one per line, exactly as written, and nothing else."`
+  -> exit 0; init event: `tools` [], `mcp_servers` [], 39 skills, none with a
+  `plugin:` prefix; all 17 project skills are in `skills` and in
+  `slash_commands`, the same names as `ls .agents/skills`: accessibility,
+  analytics-tracking, codebase-design, context-budget, design-system, deslop,
+  diagnosing-bugs, frontend-design, grilling, independent-review,
+  orwell-writing, plan-a-change, ponytail, product-definition, repo-memory, tdd,
+  ux-writing; the other 22 are one user-level skill and 21 that ship with the
+  CLI; debug log: `project=[<repo>/.claude/skills]` and
+  `Loaded 18 unique skills (18 unconditional, 0 conditional, managed: 0, user: 1, project: 17, additional: 0, legacy commands: 0)`;
+  the model's reply named no skill: with no tools it wrote tool calls as text
+- 2026-12-12 | W7a | AC-8: the research doc since the seed commit |
+  `git diff --word-diff=porcelain de6f92c -- docs/research/` -> 4 changed words,
+  each a skill folder path losing its backticks (5a18a90, W4); the other 321
+  changes are line breaks only (Prettier rewraps in f428395, W0, and 5a18a90);
+  no claim text added, removed or changed
+- 2026-12-12 | W7a | Evidence table for AC-1 to AC-11 handed to the
+  orchestrator, outside the repo; open: the AC-2 consistency passes (W7), the
+  AC-9 quiz and the final owner-terms grep (W8), AC-10 CI on `main` and
+  `staging` (W9) | `npm run check:docs` -> `check-docs: ok`; both privacy greps
+  -> no output
 
 ## Decision log
 
@@ -1924,3 +1959,22 @@ reason.
   `.agents/skills/README.md` for the per-skill changes, and nothing else | W6b1
   proposed it once the README existed; the list of changes then lives in one
   place
+- 2026-12-12 | W7a | The clean install also removed every other ignored output
+  (`.next`, `coverage`, `test-results`, `next-env.d.ts`, `tsconfig.tsbuildinfo`,
+  `.husky/_`), not only `node_modules` | a fresh clone has none of them, so the
+  gates must pass without an earlier build's output
+- 2026-12-12 | W7a | The fresh session ran under `env -i` with only `HOME`,
+  `PATH`, `SHELL`, `TERM`, `LANG` and the sandbox's proxy and CA variables | the
+  inherited environment carries this cloud session's IDs, messaging socket and
+  ingress settings, so the child would not be a fresh session and could disturb
+  the running one; `claude auth status --json` in the clean environment ->
+  logged in (OAuth), so no login step was needed
+- 2026-12-12 | W7a | Three flags beyond the brief's: `--no-session-persistence`,
+  `--output-format stream-json --verbose` and `--debug-file` | the init event
+  and the debug log are the session's own record of the skills it loaded and of
+  the folder it loaded them from, and no transcript is left behind; none of them
+  changes skill discovery
+- 2026-12-12 | W7a | AC-6 rests on the init event and the debug log, not on the
+  model's reply, and the session was not run again | with `--tools ""` the reply
+  named no skill (it wrote tool calls as text); the run did not fail, and a
+  second run with the Skill tool would break the brief's "no tools"
