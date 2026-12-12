@@ -1167,6 +1167,49 @@ result.
   old script gave ok; the demo removal -> `check-tests: ok`; from `src/` -> the
   same finding as from the top; `npm run verify` -> `verify: ok (10 checks)`
   (56041f0, 12641f8, a08a84d)
+- 2026-12-12 | W7 | Fix 3b, A1, A4 and S5 (5), test first: the module rule also
+  rejects a relative path into another module's file, from `src/app`, another
+  module or a test, and in a module a relative path that leaves it; `import()`
+  and `next/dynamic` get the same patterns through `no-restricted-syntax`; a
+  non-zero number for a length in an inline JSX `style` is reported; the barrel,
+  `import()` and style selectors all fire on index and `.tsx` files |
+  `npx vitest run --project unit eslint.config.test.ts` -> red: 28 failed, 28
+  passed (no message where one was expected; 1 message instead of 2 on the index
+  files), then 56 passed; `npm run lint` -> exit 0, no `eslint-disable`, no new
+  ignore (4f495ac)
+- 2026-12-12 | W7 | Fix 3b, S5 (1 to 4), test first: check:ui also scans `.js`,
+  `.jsx`, `.mjs`, `.cjs`, `.mts` and `.cts` files in `src/`, and reports a named
+  colour in a colour property or a Tailwind arbitrary value, lengths in pt, pc,
+  cm, mm, in and Q, a `fontFamily` array and a `--font-<name>` font stack; the
+  scan-scope test changes with the ruling (T) |
+  `npx vitest run --project unit scripts/check-ui.test.mjs scripts/check-ui.edge.test.mjs`
+  -> red: 37 failed, 63 passed (no finding where one was expected; the scan
+  found only `src/lib/raw.ts`), then 100 passed; the TypeScript union test ->
+  red: 1 failed, then 102 passed; `npm run check:ui` -> `check-ui: ok`, with no
+  template file changed and no exemption added (ed4482c)
+- 2026-12-12 | W7 | Fix 3b, A6, S7 and S17: `.gitattributes` keeps text files LF
+  (`* text=auto eol=lf`); CODEOWNERS gives ten root check configs to
+  `@your-org/team-lead`; the CI step that runs check:tests is named "Check that
+  no test was weakened" | `git add --renormalize .` then `git status --short` ->
+  only `.gitattributes`, `.github/CODEOWNERS` and `.github/workflows/ci.yml`;
+  `git ls-files --eol` -> 197 files `i/lf w/lf`;
+  `git diff 9e31087 -- .github/workflows` -> the step name only (0a753bc)
+- 2026-12-12 | W7 | Fix 3b, D2, D3, D4, D6 and D7: a phase's gate closes when
+  its branch is merged into `staging` (development-plan, the phase 1 gate,
+  product-definition Finish, change loop step 10, plan-a-change); phase 0 runs
+  on one branch without a plan file, with DoD items 4, 5, 7, 9 and 11 to 14; a
+  new palette or typeface needs the user's yes; tdd asks only about a seam
+  nothing names; a new event also goes into `ANALYTICS_EVENT_NAMES` |
+  `npm run check:docs` -> `check-docs: ok`;
+  `git diff --stat de6f92c -- .agents/skills/frontend-design/ .agents/skills/grilling/ .agents/skills/tdd/mocking.md .agents/skills/tdd/tests.md`
+  -> no output (deedc9d)
+- 2026-12-12 | W7 | fixed 11 of the 11 findings ruled for fix round 3b: A1, A4,
+  A6, S5 (1 to 5), S7, S17, D2, D3, D4, D6 and D7; A5 rejected as ruled; D5, A2,
+  A3, A7, the S4 case count, S5 style objects outside JSX, the S7 Windows test
+  suite and Lighthouse in verify:full go to the owner | `npm run verify` ->
+  `verify: ok (10 checks)`; `npm run verify:full` -> `verify: ok (13 checks)`;
+  `npm run check:tests -- --base 9e31087` -> `check-tests: ok`; both privacy
+  greps -> no output
 
 ## Decision log
 
@@ -2229,3 +2272,65 @@ reason.
   or full SHA and an optional ` into <branch>`; `Reapply` needs a closed quote,
   as `Revert` does | git 2.43 writes ` into <branch>` when the branch is not the
   default, and writes the SHA as it was typed
+- 2026-12-12 | W7 | Fix 3b, A4: row 174's check now has a second rule for
+  dynamic imports: `no-restricted-syntax` reports an `import()`, which
+  `next/dynamic` uses, whose path matches any pattern of the import rule |
+  `no-restricted-imports` sees only import and export declarations
+- 2026-12-12 | W7 | Fix 3b, S5 (5): row 176's numeric style lengths are checked
+  by ESLint, in inline JSX `style` objects only: a non-zero number literal for a
+  length key (padding, margin and inset keys, width, height, min and max keys,
+  top, right, bottom, left, gaps, fontSize, letterSpacing, border widths and
+  radii, outlineWidth, outlineOffset); style objects declared outside JSX are
+  not checked (owner follow-up) | a line regex cannot tell a style object from
+  image metadata such as `width: 1200`; React leaves lineHeight, flex, opacity,
+  zIndex, fontWeight and order unitless
+- 2026-12-12 | W7 | Fix 3b, T (1): the check-ui test "scans only .ts, .tsx and
+  .css files" became "scans JavaScript, TypeScript and CSS files, not Markdown"
+  and expects findings in `.cjs`, `.js`, `.jsx`, `.mjs`, `.mts` and `.ts` and
+  none in `.md`; that change was the red step of S5 (1) | the ruling changed the
+  behaviour the assertion encoded; no other existing assertion changed
+- 2026-12-12 | W7 | Fix 3b, T (2): `boundaryRules()` builds one
+  `no-restricted-imports` and one `no-restricted-syntax` entry per file scope
+  (any file, the icons folder, each module depth, index files), so the barrel,
+  `import()` and style selectors stay in force together; fixtures show two
+  messages on an index file and on a `.tsx` file | in flat config a later block
+  that sets the same rule replaces the earlier options for that file
+- 2026-12-12 | W7 | Fix 3b, A1: a relative path that leaves a module is checked
+  in the module's folder and up to five folders below it (`MODULE_DEPTH` 6);
+  deeper files are not checked. A relative path to another module's index
+  (`../modules/feedback`) stays allowed, as `@/modules/feedback` is | a glob
+  cannot measure depth, so each depth is a block; the index is the module's
+  public interface either way
+- 2026-12-12 | W7 | Fix 3b, S5 (2): a named colour is any of the 148 CSS names,
+  in any case, as a whole word, in the value of a property that takes a colour:
+  every `*-color` and `*Color` key, a custom property with `color` in its name,
+  background and background-image, border and its sides, outline, fill, stroke,
+  text-decoration, column-rule, box-shadow and text-shadow; or in a Tailwind
+  arbitrary value `-[<name>]`. A value ends at `;`, `,`, `}` or `]` outside
+  strings and parentheses; `url(...)` is skipped, and so is a TypeScript union
+  such as `"red" | "blue"` | the ruling names a minimum; the shorthands and
+  shadows carry colours too; a union is a type, not a value. SVG attributes in
+  JSX (`fill="red"`) are not checked
+- 2026-12-12 | W7 | Fix 3b, S5 (3): the rule id stays `raw-px` for every
+  absolute unit; its message reads "raw absolute length" and its fix names the
+  seven units | the docs and the design-system skill name the id
+- 2026-12-12 | W7 | Fix 3b, S5 (4): `--font-<name>` skips names that start with
+  `weight`, `size` or `style`, and `--font-family` stays with the `font-family`
+  pattern; a value that starts with `var(` passes, as it does for `font-family`
+  | a size, weight or style is not a font stack, and one finding per declaration
+- 2026-12-12 | W7 | Fix 3b, S7: `.gitattributes` at the root holds
+  `* text=auto eol=lf`; `git add --renormalize .` changed no file; whether the
+  test suite's POSIX assumptions hold on Windows is not verified (owner
+  follow-up) | the checks and hooks read files line by line and expect LF
+- 2026-12-12 | W7 | Fix 3b, A6: CODEOWNERS also gives `prettier.config.js` to
+  the team lead, beside the reviewer's nine files; `.gitattributes` stays with
+  the default owner; the owner column is realigned for the longer names |
+  format:check reads both Prettier files; `.gitattributes` is not a check config
+- 2026-12-12 | W7 | Fix 3b, D2: the phase 1 gate stays "user sign-off", as in
+  `AGENTS.md`; the merge into `staging` follows it, and How the phases run says
+  a gate closes with that merge | `AGENTS.md` is out of scope here and wins over
+  the development plan
+- 2026-12-12 | W7 | Fix 3b, D4: tdd line 24 reads "For a seam that neither
+  names, ask the user first, with a one-line note on what the seam catches and
+  what it misses." | the reviewer's wording was an example; one seam, one note,
+  the same rule as line 22
