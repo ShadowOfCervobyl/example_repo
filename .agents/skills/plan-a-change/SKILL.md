@@ -70,11 +70,11 @@ A change to the scope or to an acceptance criterion goes to the user before you
 build it; update the plan after their yes.
 
 After the last task, finish as the change loop says (`docs/workflow.md`, Change
-loop, steps 5 to 9): verify, the definition of done item by item, `deslop`, then
-`independent-review` (it gets this plan and the diff), commit, report, and
-update the memory files (`repo-memory`). Set the status to done when the user
-signs off. Once the work is released, delete the plan file
-(`docs/plans/README.md`, Files).
+loop, steps 5 to 9): verify; the definition of done item by item, with `deslop`
+and then `independent-review` (it gets this plan and the diff); the memory files
+(`repo-memory`); commit; report. Set the status to done when the definition of
+done is met, sign-off included (`docs/plans/README.md`, Working a plan). Once
+the work is released, delete the plan file (`docs/plans/README.md`, Files).
 
 ## Weak and useful
 

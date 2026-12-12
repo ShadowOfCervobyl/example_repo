@@ -9,8 +9,9 @@ license: MIT
 Models write in patterns that add length and no meaning: padding in prose,
 comments that repeat the code, guards and layers that nothing needs. This skill
 is one pass over a finished change that removes them. It changes wording and
-structure, never behaviour. Item 5 of `docs/definition-of-done.md` asks for it,
-together with `ponytail`, on the code, the copy and the docs of every change.
+structure, never behaviour. Item 5 of `docs/definition-of-done.md` asks for it
+on the code, the copy and the docs of every change; the code also follows
+`ponytail`.
 
 ## When
 

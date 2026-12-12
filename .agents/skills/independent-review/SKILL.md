@@ -1,6 +1,6 @@
 ---
 name: independent-review
-description: Get a fresh-context review of a change from a subagent or a fresh session that sees only the plan and the diff, checking correctness, requirement gaps, test quality and security, then fix or record every finding. Use before sign-off (definition of done item 10), after deslop, for a release in phase 3, or when asked to review a diff or get a second opinion.
+description: Get a fresh-context review of a change from a subagent or a fresh session given the plan and the diff but not the author's notes, checking correctness, requirement gaps, tests, security and conventions, then fix or record every finding. Use before sign-off (definition of done item 10), after deslop, for a release in phase 3, or when asked to review a diff or get a second opinion.
 license: MIT
 ---
 
@@ -29,8 +29,8 @@ plans of the release, and the diff line becomes
 ## The prompt
 
 ```text
-Review a change you did not write. You get the plan and the diff, nothing
-else. Change no files.
+Review a change you did not write. You get the plan and the diff, not the
+author's notes. Change no files.
 
 Plan: <path of the plan file; for a small change, its one sentence and its
 acceptance test>
@@ -50,6 +50,10 @@ Check, in this order:
 4. Security. Answer the review question in tech/security.md (section Review)
    for the changed code. Is input validated at each trust boundary? Can a
    secret reach the code, the logs or the browser?
+5. Conventions. Does the diff keep the dependency direction and data ownership
+   that tech/architecture.md sets (section Boundaries and their checks)? Does
+   it follow the rules whose Check is review in docs/coding-standards.md and
+   docs/naming.md?
 
 Report each finding on one line, most severe first:
 [severity] file:line: what is wrong. Fix: the change that resolves it.
