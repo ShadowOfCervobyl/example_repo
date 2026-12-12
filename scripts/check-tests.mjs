@@ -45,7 +45,7 @@ function baseRefFinding(base) {
 function deletedPaths(root, commit, env) {
   const tokens = git(root, ["diff", "--name-status", "-z", "-M", commit, "--"], env).split("\0");
   const deleted = [];
-  for (let index = 0; index < tokens.length - 1; ) {
+  for (let index = 0; index < tokens.length - 1;) {
     const status = tokens[index];
     if (status === "D") deleted.push(tokens[index + 1]);
     index += /^[RC]/.test(status) ? 3 : 2;

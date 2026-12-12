@@ -59,7 +59,7 @@ function valueOf(head, block) {
 /** Top-level keys in order, each with its value (a string, or undefined when nested). */
 export function parseFrontmatter(yaml) {
   const entries = new Map();
-  for (let index = 0; index < yaml.length; ) {
+  for (let index = 0; index < yaml.length;) {
     const key = KEY.exec(yaml[index]);
     index += 1;
     if (key === null) continue;

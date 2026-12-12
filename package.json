@@ -54,7 +54,7 @@
     "@types/node": "^22.x",
     "@types/react": "^19.x",
     "@types/react-dom": "^19.x",
-    "@vitest/coverage-v8": "^4.1.8",
+    "@vitest/coverage-v8": "^4.1.12",
     "eslint": "^9.x",
     "eslint-plugin-jsx-a11y": "^6.x",
     "eslint-plugin-react": "^7.x",
@@ -67,10 +67,10 @@
     "tailwindcss": "^4.3.5",
     "typescript": "^5.x",
     "typescript-eslint": "^8.x",
-    "vitest": "^4.1.8"
+    "vitest": "^4.1.12"
   },
   "overrides": {
-    "postcss": "^8.5.10"
+    "postcss": "^8.5.25"
   },
   "engines": {
     "node": ">=22",

@@ -1202,8 +1202,9 @@ reason.
   tone, go-to-market, roadmap | each step uses the answers before it; the
   AGENTS.md index order is unchanged
 - 2026-12-11 | W4 | Product: event names are `object_action`, snake*case, past
-  tense (`invoice_sent`); the old
-  `[category]*[action]\_[object]`convention is gone | plan section 4 fixes`object_action`; `docs/analytics.md`(docs-eng) and`src/lib/analytics`(W5) follow the map in`product/metrics.md`
+  tense (`invoice_sent`); the old `[category]*[action]\_[object]`convention is
+  gone | plan section 4 fixes`object_action`; `docs/analytics.md`(docs-eng)
+  and`src/lib/analytics`(W5) follow the map in`product/metrics.md`
 - 2026-12-11 | W4 | Product: copy rules moved from the copy guidelines in
   `design/design-system-central.md` to `product/voice-and-tone.md`; "Something
   went wrong" is banned, though the old guide cited it as good copy | one home
