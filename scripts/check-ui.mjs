@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// Checks UI code. In the JavaScript, TypeScript and CSS files under src/: no raw colours (hex,
-// colour functions, named colours), absolute lengths (px, pt, pc, cm, mm, in, Q) or font stacks;
-// use tokens. In src/content/strings.ts: no banned phrase from product/voice-and-tone.md.
+// Checks UI code. In the JavaScript, TypeScript and CSS files under src/, except the generated
+// tokens, tests and the copy in src/content/strings.ts: no raw colours (hex, colour functions,
+// named colours), absolute lengths (px, pt, pc, cm, mm, in, Q) or font stacks; use tokens.
+// In src/content/strings.ts: no banned phrase from product/voice-and-tone.md.
 import { join } from "node:path";
 import { checkName, report, runIfEntry, sortFindings, usageError } from "./lib/cli.mjs";
 import { readTextOrUndefined, walkFiles } from "./lib/files.mjs";
@@ -12,7 +13,10 @@ const USAGE = "node scripts/check-ui.mjs";
 const VOICE_FILE = "product/voice-and-tone.md";
 const STRINGS_FILE = "src/content/strings.ts";
 const SCANNED = /\.(?:[cm]?[jt]sx?|css)$/;
-const EXEMPT = /^src\/styles\/tokens\.(?:css|ts)$|\.(?:test|spec)\.[^/]+$/;
+// Not checked for raw values: the generated tokens, the UI strings file (copy, not styling; the
+// banned-phrase rule reads it) and tests.
+const EXEMPT =
+  /^src\/styles\/tokens\.(?:css|ts)$|^src\/content\/strings\.ts$|\.(?:test|spec)\.[^/]+$/;
 const NEW_TOKEN = "If no token fits, add one in design/tokens/ and run `npm run tokens:build`.";
 
 const COLOR_FIX = `Use a color token: a Tailwind color class, or \`var(--color-…)\` in CSS. ${NEW_TOKEN}`;

@@ -346,6 +346,29 @@ describe("files check-ui reads", () => {
   ])("leave %s alone: only src/ is scanned", async (file, content) => {
     expect(await check({ [file]: content })).toEqual([]);
   });
+
+  it("reads the UI strings file as copy, so no raw-value rule applies to it", async () => {
+    const strings = md(
+      "export const strings = {",
+      '  board: "A 30cm board in a 4pc set",',
+      '  icons: "Icons start at 12px",',
+      '  order: "Order #123 has shipped",',
+      "} as const;",
+    );
+    expect(await check({ "src/content/strings.ts": strings })).toEqual([]);
+  });
+
+  it("still reports a banned phrase in the UI strings file, and only that", async () => {
+    const strings = md('export const strings = { cta: "A seamless 30cm board" } as const;');
+    expect(await check({ "src/content/strings.ts": strings })).toMatchObject([
+      { rule: "banned-phrase", file: "src/content/strings.ts", line: 1 },
+    ]);
+  });
+
+  it("still checks the other files in src/content/ for raw values", async () => {
+    const findings = await check({ "src/content/sizes.ts": md('export const board = "30cm";') });
+    expect(findings).toMatchObject([{ rule: "raw-px", file: "src/content/sizes.ts", line: 1 }]);
+  });
 });
 
 describe("rule banned-phrase", () => {

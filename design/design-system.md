@@ -57,10 +57,10 @@ through Tailwind, a set of classes. Full mapping:
   an inline `style`). `npm run check:ui` rejects raw colours (hex, colour
   functions and named colours such as `red`; `transparent` and `currentColor`
   are fine), lengths in px, pt, pc, cm, mm, in or Q, and font stacks in the
-  JavaScript, TypeScript and CSS files in `src/`; its finding says which token
-  to use. If none fits, add one. ESLint rejects a number for a length in an
-  inline `style`, such as `style={{ padding: 16 }}`, because React turns it into
-  px.
+  JavaScript, TypeScript and CSS files in `src/`, except the copy in
+  `src/content/strings.ts`; its finding says which token to use. If none fits,
+  add one. ESLint rejects a number for a length in an inline `style`, such as
+  `style={{ padding: 16 }}`, because React turns it into px.
 
 ## Colour roles
 
