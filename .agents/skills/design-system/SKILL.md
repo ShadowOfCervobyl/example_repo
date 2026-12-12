@@ -97,8 +97,7 @@ radius, shadow and Modes in `design/design-system.md`.
 
 Every user-facing string lives in `src/content/strings.ts` and follows
 `product/voice-and-tone.md`. Components take text as props: `src/app/page.tsx`
-passes `STRINGS.feedback` to the feedback prompt. Write new copy with the
-`ux-writing` skill; `npm run check:ui` fails on a banned phrase anywhere in that
+passes `STRINGS.feedback` to the feedback prompt. Follow the voice guide. `npm run check:ui` fails on a banned phrase anywhere in that
 file.
 
 ## Components
@@ -126,5 +125,5 @@ packages need the user's yes first (`docs/guardrails.md`).
 | `tokens-drift`: a generated file is out of date        | run `npm run tokens:build` and commit both files; never edit them  |
 | `token-value`: a semantic colour is not a reference    | add the hex to a primitive scale and refer to it                   |
 | `raw-color`, `raw-px` or `raw-font` from `check:ui`    | use the token's class or variable; if none fits, add a token first |
-| `banned-phrase` from `check:ui`                        | rewrite the string in `src/content/strings.ts` (`ux-writing`)      |
+| `banned-phrase` from `check:ui`                        | rewrite the string in `src/content/strings.ts` (voice guide)      |
 | lint: `lucide-react` imported outside the icons folder | add the icon to the registry and render `Icon`                     |

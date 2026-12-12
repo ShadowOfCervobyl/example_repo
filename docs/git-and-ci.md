@@ -83,10 +83,11 @@ manual run. Each job reports a check under its name in the table, and every job
 must pass.
 
 Every job runs on staging and main. The daily scan on the default branch repeats
-live checks. A failed, cancelled, skipped or missing job blocks the gate. The
-final job reads job conclusions, logs and annotations, and fails on warnings or
-errors. It has read access to Actions and Checks. No result from another branch
-substitutes for staging.
+live checks. A failed, cancelled, skipped or missing job blocks the gate. Each
+shell step streams output through the policy checker and fails for warnings,
+reported skips and errors, even when the command exits successfully. The final
+job verifies all expected job conclusions and check annotations with read access
+to Actions and Checks. No result from another branch substitutes for staging.
 
 | Job                                   | Runs                                                                                                                                                                                                                    |
 | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

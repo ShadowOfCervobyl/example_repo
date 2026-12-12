@@ -25,7 +25,7 @@ concurrency:
 
 defaults:
   run:
-    shell: bash
+    shell: python3 -B scripts/ci/policy.py --step {0}
 
 jobs:
   secrets:
@@ -417,7 +417,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Verify job conclusions, annotations and warnings
+      - name: Verify all job conclusions and annotations
         env:
           GH_TOKEN: ${{ github.token }}
           GATE_NAME:

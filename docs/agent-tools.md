@@ -103,8 +103,8 @@ pointer like the three in this repository: a few lines that send it to
   duplicate key, an unclosed quote or `: ` in an unquoted value is reported),
   the body length, the total listing size and the `.claude/skills` link. It
   reports a folder in `.agents/skills` without `SKILL.md`. `AGENTS.md` (Skills)
-  says which skill fits which task; the check reports a skill that list does not
-  name, and a name in it with no skill folder.
+  lists skills in mandatory-first order; the check reports a skill that list
+  does not name, and a name in it with no skill folder.
 
 ## Living skills
 
@@ -178,3 +178,14 @@ Every host loads ci with the other mandatory procedures. Start from staging,
 keep all changes on its development path and promote its exact verified commit
 to main only when authorized. See `docs/git-and-ci.md` for checks and branch
 setup.
+
+## Onboarding checks
+
+The unit suite verifies the manual skill order against the command output, the
+twelve entry questions and every tool pointer. Check the actual client in a
+clean environment with no global settings. Ask it to locate the completion
+rules, startup, verification, product gate, staging promotion, tokens, events,
+bug reproduction, ADRs, module boundary, disputed failures and content. Require
+the corresponding repository references. Restart midway and check handoff
+recovery. File tests prove discoverability only. Record live client versions and
+failures separately.

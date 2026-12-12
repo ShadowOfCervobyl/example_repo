@@ -14,7 +14,7 @@ REQUIRED = {
 ISSUE = re.compile(
     r"##\[(?:warning|error)\]|::(?:warning|error)(?: |::)|⚠|"
     r"\b(?:npm|yarn|pnpm) (?:warn|error)\b|\bDeprecationWarning\b|"
-    r"\b(?:warning|error):\s|^\s*\[warn\]|"
+    r"\b(?:warning|error):\s|^\s*\[warn\]|^\s*(?:WARN|WARNING|ERROR)\s|^\s*\(!\) |"
     r"\b(?:is deprecated|has been deprecated|deprecated dependency)\b|"
     r"\b[1-9]\d* (?:warnings?|errors?|skipped|failed|flaky)\b", re.I
 )
@@ -35,14 +35,32 @@ def validate(jobs):
             raise ValueError(f'{job["name"]} did not pass')
 
 
-def request(endpoint, raw=False):
+def run_step(script):
+    """Check output in the producing runner, before a log archive exists."""
+    with subprocess.Popen(
+        ["bash","--noprofile","--norc","-eo","pipefail",script],
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace"
+    ) as process:
+        flagged = []
+        for number, line in enumerate(process.stdout, 1):
+            print(line, end="", flush=True)
+            if issues(line):
+                flagged.append(number)
+        status = process.wait()
+    if status:
+        raise SystemExit(status)
+    if flagged:
+        raise ValueError(f"Unclean step output on lines {flagged[:10]}")
+
+
+def request(endpoint):
     for attempt in range(6):
         result = subprocess.run(
             ["gh", "api", f'repos/{os.environ["GITHUB_REPOSITORY"]}/{endpoint}'],
             capture_output=True, text=True, errors="replace", timeout=60,
         )
         if result.returncode == 0:
-            return result.stdout if raw else json.loads(result.stdout)
+            return json.loads(result.stdout)
         time.sleep(2 ** attempt)
     raise RuntimeError(f"Cannot verify {endpoint}")
 
@@ -54,14 +72,11 @@ def check_run():
     jobs = [job for job in jobs if job["name"] != current]
     validate(jobs)
     for job in jobs:
-        log = request(f'actions/jobs/{job["id"]}/logs', raw=True)
-        if not log.strip() or issues(log):
-            raise ValueError(f'{job["name"]}: inspect log lines {issues(log)[:10]}')
         check_id = job["check_run_url"].split("/")[-1]
         notes = request(f"check-runs/{check_id}/annotations?per_page=100")
         if any(note["annotation_level"] in ("failure", "warning") for note in notes):
             raise ValueError(f'{job["name"]}: inspect check annotations')
-    print(f"Verified {len(jobs)} job results, logs and annotations")
+    print(f"Verified {len(jobs)} job results, step output checks and annotations")
 
 
 def promotion(sha):
@@ -81,7 +96,9 @@ def promotion(sha):
 
 if __name__ == "__main__":
     import sys
-    if len(sys.argv) == 2:
+    if len(sys.argv) == 3 and sys.argv[1] == "--step":
+        run_step(sys.argv[2])
+    elif len(sys.argv) == 2:
         promotion(sys.argv[1])
     else:
         check_run()

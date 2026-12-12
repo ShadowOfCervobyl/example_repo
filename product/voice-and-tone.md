@@ -5,8 +5,7 @@ with the situation. It covers every word a user sees: the interface, admin
 screens, emails, notifications, the store listing and marketing pages. Interface
 copy lives in `src/content/strings.ts`, and `npm run check:ui` fails when a
 banned phrase from the last section appears there. The personality comes from
-[brand.md](brand.md) and the messages from [positioning.md](positioning.md). The
-`ux-writing` skill applies these rules when drafting copy.
+[brand.md](brand.md) and the messages from [positioning.md](positioning.md).
 
 ## Voice
 

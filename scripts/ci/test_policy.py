@@ -8,6 +8,22 @@ class PolicyTests(unittest.TestCase):
     def setUp(self):
         self.jobs = [dict(name=name, conclusion="success") for name in policy.REQUIRED]
 
+    def test_real_step(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from contextlib import redirect_stdout
+        from io import StringIO
+        with TemporaryDirectory() as work, redirect_stdout(StringIO()):
+            path = Path(work) / "step.sh"
+            path.write_text("echo clean")
+            policy.run_step(str(path))
+            path.write_text("echo 'npm warn dependency' >&2")
+            with self.assertRaises(ValueError):
+                policy.run_step(str(path))
+            path.write_text("false | true")
+            with self.assertRaises(SystemExit):
+                policy.run_step(str(path))
+
     def test_strict_results(self):
         policy.validate(self.jobs)
         for conclusion in ("skipped", "cancelled", "failure", None):

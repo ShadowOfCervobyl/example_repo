@@ -13,7 +13,7 @@ folder when the file is there, otherwise a path from the repository root, as
 ## Repository and project skills
 
 The mandatory compact GAM and repo skills include the common operating
-procedures. Hygiene and project-context complete the entry bundle.
+procedures. Hygiene, CI and project-context complete the entry bundle.
 Project-specific architecture, stack and design skills evolve with each accepted
 decision. See `docs/agent-tools.md` for lifecycle and checks.
 
@@ -21,8 +21,8 @@ The new procedures are original syntheses under the template licence. They
 consolidate local product, research, engineering, operations, data, assurance,
 platform, growth, visual, media and knowledge workflows. No personal memory,
 plugin code or vendor credentials are included. The existing licensed procedures
-below retain their individual terms. The pre-existing UX writing reference is
-excluded from automatic routing.
+below retain their individual terms. Copywriting and official Claude plugin
+imports are excluded.
 
 The compact entry skills for Ponytail, Deslop, Orwell Writing, repo memory and
 context budget retain longer procedures as guide.md files beside their entry
@@ -30,7 +30,7 @@ points. Unslop covers code, UI and prose. Caveman governs brief handoffs. Token
 efficiency limits reads and repeated work. The original source details below
 refer to the extended guides where present.
 
-## Original 17 skills
+## Retained procedures
 
 | Skill                | Purpose                                                             | Source                                                                                          | Licence    | Local changes                                                                                                                                                                                                                                                                                                                                                                                 |
 | -------------------- | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -39,7 +39,6 @@ refer to the extended guides where present.
 | `grilling`           | Question the user until a request or plan is clear                  | mattpocock/skills@26fa27ad68141638ee4bc87a99b37dbca79a13da `skills/productivity/grilling`       | MIT        | none                                                                                                                                                                                                                                                                                                                                                                                          |
 | `diagnosing-bugs`    | Find the cause of a bug, a failure or a slowdown                    | mattpocock/skills@26fa27ad68141638ee4bc87a99b37dbca79a13da `skills/engineering/diagnosing-bugs` | MIT        | `SKILL.md`: reads the Project terms in `docs/glossary.md`, not `GLOSSARY.md`; the regression test is required, and with no correct seam the agent asks the user; throwaway prototypes are deleted                                                                                                                                                                                             |
 | `codebase-design`    | Design deep modules, their interfaces and seams                     | mattpocock/skills@26fa27ad68141638ee4bc87a99b37dbca79a13da `skills/engineering/codebase-design` | MIT        | `DESIGN-IT-TWICE.md`: the Project terms in `docs/glossary.md` replace `GLOSSARY.md`; `DEEPENING.md`: old tests stay until the code they cover goes, as `check:tests` reports                                                                                                                                                                                                                  |
-| `ux-writing`         | Write interface copy: labels, errors, empty states                  | content-designer/ux-writing-skill@98cacde4ba2dd10ed28df43a8d53eef1e321c539 `SKILL.md` only      | MIT        | `SKILL.md`: description cut from 811 to 390 characters, and it applies the voice in `product/voice-and-tone.md` instead of establishing it; ChatGPT note dropped; the voice-chart line and the Resources list point at `product/voice-and-tone.md` and `design/accessibility.md` instead of upstream files that were not copied; button examples say "Send ...", not "Submit ..."             |
 | `frontend-design`    | Propose visual options for the user in phase 1                      | anthropics/skills@c82f95bc9d46711013adb11f692bcd915f559ce0 `skills/frontend-design`             | Apache-2.0 | none                                                                                                                                                                                                                                                                                                                                                                                          |
 | `orwell-writing`     | Write docs and prose in plain, concrete English                     | the template owner's own skill                                                                  | MIT        | owner and harness references removed; description cut from 447 to 376 characters, without "product copy"; `license: MIT` added; spelling keeps the file's variant, not American English                                                                                                                                                                                                       |
 | `deslop`             | Strip generic machine-written patterns before review                | original                                                                                        | MIT        | n/a                                                                                                                                                                                                                                                                                                                                                                                           |
@@ -65,9 +64,8 @@ The seven skills with an upstream commit in the table can be refreshed:
    file, wherever upstream keeps it. If the licence changed, stop and ask the
    user.
 3. Replace the files in `.agents/skills/<name>/` with the upstream files at the
-   new commit, and keep the licence file. For `ux-writing`, copy `SKILL.md`
-   only. Prettier skips skill folders (`.prettierignore`), so the files keep
-   their upstream formatting.
+   new commit, and keep the licence file. Prettier skips skill folders
+   (`.prettierignore`), so the files keep their upstream formatting.
 4. Re-apply the local changes in the table. Adapt any new link to a skill or
    file this repository does not have, and add each new change to the table. A
    changed `frontend-design` file must say that it was changed (Apache-2.0,

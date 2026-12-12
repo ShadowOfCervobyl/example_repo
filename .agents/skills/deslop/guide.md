@@ -66,7 +66,7 @@ Interface copy lives in `src/content/strings.ts` and follows
 `product/voice-and-tone.md`: its copy rules and its banned phrases. The check
 (`npm run check:ui`) catches only the banned phrases, so read each changed
 string against the copy rules too. When a string needs more than a cut, rewrite
-it with the `ux-writing` skill.
+it against `product/voice-and-tone.md`.
 
 ## Not slop
 
