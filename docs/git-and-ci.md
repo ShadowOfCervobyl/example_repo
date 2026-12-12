@@ -83,6 +83,7 @@ job must pass; a skipped job counts as failed.
 | dead code          | `npm run deadcode` (knip)                                                                                                                                                       |
 | smoke e2e with axe | `npm run test:e2e:smoke`: the Playwright smoke specs, axe inside (`design/accessibility.md`)                                                                                    |
 | build              | `npm run build`                                                                                                                                                                 |
+| lighthouse         | Lighthouse on the production build against each URL in `.lighthouserc.json`; each lab budget in `tech/performance.md` is an error                                               |
 | docs check         | `npm run check:docs`                                                                                                                                                            |
 | workflow lint      | actionlint over every workflow in `.github/workflows/`                                                                                                                          |
 
