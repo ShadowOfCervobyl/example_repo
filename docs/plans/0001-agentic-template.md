@@ -1210,6 +1210,20 @@ result.
   `verify: ok (10 checks)`; `npm run verify:full` -> `verify: ok (13 checks)`;
   `npm run check:tests -- --base 9e31087` -> `check-tests: ok`; both privacy
   greps -> no output
+- 2026-12-12 | W7 | Fix 3b follow-up, test first: (a) the pattern for a path
+  that leaves a module allows any number of `./` before each `../`, for import
+  declarations and `import()`; (b) `src/content/strings.ts` is exempt from the
+  raw-colour, raw-length and raw-font rules and keeps the banned-phrase rule;
+  the check-ui header, `scripts/README.md`, `docs/coding-standards.md` and
+  `design/design-system.md` say so |
+  `npx vitest run --project unit eslint.config.test.ts` on the 0d56273 config ->
+  red: 4 failed, 60 passed (no message for `./../feedback/FeedbackPrompt` at
+  depth 1 or `.././../feedback/x` at depth 2), then 64 passed;
+  `npx vitest run --project unit scripts/check-ui.test.mjs` -> red: 2 failed, 89
+  passed (4 raw-value findings in copy; a `raw-px` beside the banned phrase),
+  then 105 passed with the edge file; the `src/content/` guard with the
+  exemption widened to the folder -> 1 failed, then the file restored byte for
+  byte; `npm run verify` -> `verify: ok (10 checks)` (25b701f, 61125db)
 
 ## Decision log
 
@@ -2334,3 +2348,8 @@ reason.
   names, ask the user first, with a one-line note on what the seam catches and
   what it misses." | the reviewer's wording was an example; one seam, one note,
   the same rule as line 22
+- 2026-12-12 | W7 | Fix 3b follow-up (b): `src/content/strings.ts` is not
+  checked for raw colours, lengths or font stacks; the banned-phrase rule still
+  reads it, and every other file in `src/content/` keeps all the rules | plan
+  row 176's first clause is about styling values, and a measurement in copy,
+  such as "a 30cm board" or "a 4pc set", is not one
