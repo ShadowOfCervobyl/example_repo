@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { expect, it } from "vitest";
 import { initRepo, commitAll, removeTrees, runCli } from "./test-support.mjs";
-import { cpSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { contract, resolveSkills } from "./repo-skills.mjs";
 
@@ -77,4 +77,55 @@ it("supports a fresh native project before its first commit", ({ onTestFinished 
   expect(run(start.stdout.match(/--close=\w+/)[0]).code).toBe(0);
   rmSync(join(cwd, ".agents/skills/gam/SKILL.md"));
   expect(JSON.parse(run("--start").stderr)).toMatchObject({ revision: null, missing: ["gam"] });
+});
+
+it("blocks unchanged read-only close on exact copies and preserves both paths", ({
+  onTestFinished,
+}) => {
+  const { cwd, run } = fixture(onTestFinished);
+  const original = join(cwd, "entry.test.mjs");
+  const duplicate = join(cwd, "entry.test 2.mjs");
+  writeFileSync(original, "same bytes");
+  commitAll(cwd, "add source");
+  cpSync(original, duplicate);
+  const token = run("--start").stdout.match(/--close=\w+/)[0];
+  const result = run(token);
+  expect(result.code).toBe(1);
+  expect(JSON.parse(result.stdout)).toMatchObject({
+    unchanged: true,
+    hygiene: { duplicates: [["entry.test 2.mjs", "entry.test.mjs"]] },
+  });
+  expect(readFileSync(duplicate, "utf8")).toBe("same bytes");
+  writeFileSync(duplicate, "other data");
+  expect(run(token).code).toBe(0);
+});
+
+it("checks ignored residue and the staged tree even when working files differ", ({
+  onTestFinished,
+}) => {
+  const { cwd, run } = fixture(onTestFinished);
+  writeFileSync(join(cwd, ".gitignore"), "*.log\n");
+  writeFileSync(join(cwd, "notes.log"), "private payload");
+  const result = run("--hygiene");
+  expect(result.code).toBe(1);
+  expect(result.stdout).toContain("notes.log");
+  expect(result.stdout).not.toContain("private payload");
+  rmSync(join(cwd, "notes.log"));
+  for (const name of ["first", "second"]) writeFileSync(join(cwd, name), "identical");
+  commitAll(cwd, "two copies");
+  writeFileSync(join(cwd, "second"), "different");
+  expect(run("--hygiene").code).toBe(1);
+  commitAll(cwd, "resolve duplicates");
+  expect(run("--hygiene").code).toBe(0);
+});
+
+it("reports ignored Finder artifacts but leaves dependency outputs alone", ({ onTestFinished }) => {
+  const { cwd, run } = fixture(onTestFinished);
+  writeFileSync(join(cwd, ".gitignore"), ".DS_Store\n._*\nnode_modules/\n");
+  for (const name of [".DS_Store", "._notes"]) writeFileSync(join(cwd, name), name);
+  mkdirSync(join(cwd, "node_modules"));
+  writeFileSync(join(cwd, "node_modules", "debug.log"), "build output");
+  const result = run("--hygiene");
+  expect(result.code).toBe(1);
+  expect(JSON.parse(result.stdout).artifacts.sort()).toEqual([".DS_Store", "._notes"]);
 });

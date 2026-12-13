@@ -5,8 +5,8 @@ description: Required at task entry and exit, including interrupted work.
 
 # Hygiene
 
-Record directory, branch and status including untracked files. Track owned paths and processes. Isolate scratch.
+Record directory, branch and full status. Isolate scratch. Track owned paths and processes.
 
-At handoff and exit stop your processes. Check others’ edits before deleting your obsolete drafts, temporary files, logs, test residue and unnecessary code. Keep evidence, fixtures, deliverables and intended generated sources.
+Before every finish or handoff, even read-only, run `node scripts/repo-skills.mjs --hygiene` (included in --close). Review duplicates and unnecessary artifacts, including ignored outputs. Stop owned processes. Delete only verified own residue. Preserve others’ work, fixtures and evidence. Untracked is not ownership. Never bulk clean, reset or follow links. Ask if unsure.
 
-Untracked never proves ownership. Preserve shared and pre-existing work. Ask if uncertain. Never clean wholesale, reset work or follow links outside scratch. Recheck status against entry even read-only. Inspect staged diff, stage intended paths only, check again after verification and commit. Report residue.
+Compare entry, stage intended paths only. Recheck after verification and commit. Report unresolved findings as pending.

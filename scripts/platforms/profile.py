@@ -40,7 +40,6 @@ def pipeline(root, native):
             section = re.sub(r"      - name: Audit the dependencies.*?      - name: Validate token interoperability", "      - name: Validate token interoperability",section,flags=re.S)
             section = section.replace("      - name: Check OSV and registry status for every locked version","      - name: Check CI actions and the skill snapshot")
             section = section.replace("npm run gitleaks","gitleaks git --redact --log-opts=--all && gitleaks dir --redact")
-            section = section.replace("run: python3 -B scripts/ci/advisories.py","run: |\n          python3 -B scripts/ci/advisories.py\n          node scripts/repo-skills.mjs --check")
         keep.append(section)
     workflow.write_text(prefix+"\njobs:\n"+"".join(keep))
     policy = root/"scripts/ci/policy.py"
@@ -54,12 +53,12 @@ def native_files(root, target):
             shutil.rmtree(root/path)
     for path in list(root.glob("*"))+list((root/"scripts").glob("*"))+list((root/".github/workflows").glob("*")):
         if path.is_file() and (path.name in {"package.json","package-lock.json","tsconfig.json",".lighthouserc.json",".env.example"} or
-                               path.suffix in {".ts",".js",".mjs",".tsx",".yml"} and path.name not in {"ci.yml","repo-skills.mjs"}):
+                               path.suffix in {".ts",".js",".mjs",".tsx",".yml"} and path.name not in {"ci.yml","repo-skills.mjs","hygiene.mjs"}):
             path.unlink()
     (root/"VERSION").write_text("0.1.0\n")
     hook = root/".githooks/pre-commit"
     hook.parent.mkdir(exist_ok=True)
-    hook.write_text("#!/bin/sh\nexec python3 -B scripts/ci/version.py staged\n")
+    hook.write_text("#!/bin/sh\nset -e\npython3 -B scripts/ci/version.py staged\nnode scripts/repo-skills.mjs --check\n")
     hook.chmod(0o755)
     note = f"""# {target} project
 
@@ -77,7 +76,7 @@ The Home screen composes StatusPanel. Feedback owns state transitions. Edit desi
 Add a dependency scanner before adopting external packages.
 """
     (root/"README.md").write_text(note)
-    (root/"tech/tech-stack.md").write_text(note)
+    (root/"tech/tech-stack.md").write_text(f"# Native stack ({target})\n\nSee [project setup](../README.md) for tools and verification.\n")
     entry = root/"AGENTS.md"
     entry.write_text(note+"\n"+entry.read_text().replace('npm run --silent agent --','node scripts/repo-skills.mjs').replace('npm run verify:full','python3 -B scripts/platforms/apple.py verify'))
     for skill in ("project-context","project-stack","project-design","project-architecture"):

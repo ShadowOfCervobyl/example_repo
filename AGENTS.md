@@ -17,9 +17,9 @@ and recent commits. On startup failure inspect error and status. Missing or
 unreadable mandatory skill? Reply BLOCKED, name it and stop. No answer, edits,
 sync or promotion.
 
-Finish with hygiene and `docs/workflow.md`. Last read-only call MUST run the
-returned --close command (includes checklist) or compare git status against
-entry manually. Report unexpected changes. Preserve others’ work.
+Every task ends with hygiene and `docs/workflow.md`. Check duplicates and
+residue. Run --close last for read-only work. Without a runner check manually
+against entry. Report unexpected changes. Preserve others’ work.
 
 ## Modes
 

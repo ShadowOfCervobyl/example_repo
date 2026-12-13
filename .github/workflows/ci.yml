@@ -72,6 +72,8 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
+      - name: Check hygiene and skill snapshot
+        run: node scripts/repo-skills.mjs --check
       - name: Audit the dependencies
         run: npm audit --audit-level=low
       - name: Validate token interoperability

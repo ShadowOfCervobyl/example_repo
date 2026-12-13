@@ -41,11 +41,32 @@ answer first; ask only what changes the work.
 Phase 0 fills the `product/` files with questions like these, one file at a time
 (skill `product-definition`).
 
+## Hygiene before every handoff and finish
+
+Run `node scripts/repo-skills.mjs --hygiene` after verification and again after
+committing. Read-only sessions use their entry `--close` command, which runs the
+same check even when status has not changed. The pre-commit hook and CI also run
+it through `--check`. A nonzero result blocks completion. Without a runner,
+perform the same review manually and disclose the missing check.
+
+The scan compares nonempty regular files by content in the Git index and working
+tree, including nonignored untracked files. Skill LICENSE copies stay with their
+skills. It flags backups, logs, editor swaps, patch leftovers and temporary
+files, including ignored matches outside common build and dependency trees. It
+prints paths only and deletes nothing.
+
+Review the diff, full status and task-owned output locations for other residue
+and near-duplicates. Preserve intentional generated files, evidence and user
+work. Remove only confirmed task-owned leftovers. For uncertain ownership or an
+intentional duplicate, report the paths and resolve the finding with the owner.
+Never erase files just to pass. Rerun the check after cleanup.
+
 ## Read-only close
 
-Check evidence against the question. Confirm the working tree matches entry,
-remove only your own temporary artifacts and report unresolved differences.
-State limitations. Never claim edits, passing checks or approval without proof.
+Check duplicates and unnecessary artifacts. Check evidence against the question.
+Confirm the working tree matches entry, remove only your own temporary artifacts
+and report unresolved differences. State limitations. Never claim edits, passing
+checks or approval without proof.
 
 ## Session loop
 
