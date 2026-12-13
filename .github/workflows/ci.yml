@@ -445,6 +445,7 @@ jobs:
             ${{ github.event_name == 'push' && github.ref == 'refs/heads/staging' && 'staging
             verified' || 'delivery verified' }}
         run: |
+          python3 -B scripts/ci/protections.py "$GITHUB_REPOSITORY"
           python3 -B scripts/ci/policy.py
           if [[ "$GITHUB_REF" == "refs/heads/main" && "$GITHUB_EVENT_NAME" == "push" ]]; then
             python3 -B scripts/ci/policy.py "$GITHUB_SHA"

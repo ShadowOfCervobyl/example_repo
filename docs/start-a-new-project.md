@@ -1,54 +1,58 @@
 # Start a new project
 
-The steps that turn this template into a project's own repository, done once
-before phase 0. They need admin rights on the new repository, so the user runs
-them, or tells an agent to run each one. Then phase 0 starts
-(`docs/development-plan.md`). Step 6 waits for the first real screen, in
-phase 2.
-
-You need the GitHub CLI, signed in (`gh auth status`), and the local tools in
-`infra/README.md` (Local setup).
+Before phase 0 the agent creating a GitHub project must install and verify its
+protections. Template generation does not copy repository settings. This also
+applies to exported profiles and projects created in the GitHub UI. Use an
+authorized administrator's GitHub CLI session and Python 3.10+. Never put
+administrator credentials in workflows or repository files.
 
 ## 1. Create the repository
 
+Choose the approved name and visibility. For a private project:
+
 ```bash
-gh repo create <owner>/<repo> --template <template-owner>/<template-repo> --private --clone
-cd <repo>
-git push origin main:staging
-gh repo edit <owner>/<repo> --default-branch staging
+REPO=OWNER/REPOSITORY
+gh repo create "$REPO" --template TEMPLATE_OWNER/TEMPLATE_REPO --private
+gh repo clone "$REPO"
+cd "${REPO#*/}"
 ```
 
-- Choose `--public` or `--private` now. Rulesets (step 2) work in public
-  repositories on every GitHub plan, but in private ones only with GitHub Pro,
-  Team or Enterprise Cloud.
-- The new repository starts with one commit on `main`, without the template's
-  history or other branches. The push creates `staging` at the same commit.
-- `staging` becomes the default branch, so clones, pull requests and Dependabot
-  start from it; `main` only receives promotions and carries the release tags
-  (`docs/git-and-ci.md`).
-- Set up your machine as `infra/README.md` (Local setup) says, until
-  `npm run verify` passes.
+Wait for GitHub to finish importing the initial commit. If the checkout appears
+empty, fetch origin and check out the initial branch. For existing clones set
+`REPO` to the new repository's full owner/name. Check
+`git remote get-url origin` before proceeding. Never use the template remote.
 
 ## 2. Protect main and staging
 
-Template generation does not carry over server settings. After the first staging
-push inspect all jobs, including Lighthouse, the advisory check, native builds,
-full verification and the final staging gate. Apply the main ruleset using
-repository admin access.
+Run this from the new checkout before feature work. The first command checks the
+target against origin. It creates a missing main or staging branch at the
+initial default branch tip, leaves existing commits alone, installs missing
+rulesets, sets staging as default and reads back the result. Repetition is safe.
+The second command checks without making changes.
 
 ```bash
-REPO=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
-gh api --method POST "repos/$REPO/rulesets" --input .github/main-rules.json
-gh api "repos/$REPO/rulesets" --jq '.[].name'
+python3 -B scripts/ci/protections.py --apply "$REPO"
+python3 -B scripts/ci/protections.py "$REPO"
+git fetch origin
+git remote set-head origin --auto
+git switch staging
 ```
 
-The main rule requires the GitHub Actions check named staging verified and
-blocks deletion and non-fast-forward updates. Grant no bypass. Protect staging
-against deletion and force pushes. In a team require a reviewed pull request
-targeting staging and the delivery verified check. Never require a new merge
-commit on main. If the repository plan cannot enforce checks, record the gap and
-restrict promotion to an authorized maintainer who runs the gate manually. See
-`docs/git-and-ci.md`.
+- Staging accepts up-to-date squash pull requests with resolved discussions and
+  the GitHub Actions check `delivery verified`. Enable squash merging in
+  repository settings. Teams should also require peer approval. The template
+  permits a solo owner to merge after checks.
+- Main requires `staging verified`. Promote the tested staging commit by
+  fast-forward only. Both branches reject deletion and force pushes.
+- Inspect the managed rules as an administrator. Neither permits bypass. Keep
+  any stricter review requirements. The installer refuses conflicting managed
+  rules rather than overwriting them.
+- Stop and report the blocker if access, plan support, settings or verification
+  are missing. Resolve the cause and repeat setup. Never relax the checks. If CI
+  started before setup, rerun it after verification. Record the repository,
+  default branch, verified rules and check results in the handoff.
+- For web projects complete local setup in `infra/README.md`. Follow
+  `docs/platforms.md` for exported targets.
 
 ## 3. Turn on Dependabot
 
