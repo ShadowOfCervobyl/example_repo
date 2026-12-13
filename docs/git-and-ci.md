@@ -4,15 +4,43 @@ How a commit reaches production: the git hooks, the branch flow, pull requests,
 CI, deploys and branch protection. The push rule is in `AGENTS.md` (MUST NOT).
 Branch names and the commit format: `docs/workflow.md`.
 
+## Version before every commit
+
+Include the next version in the initial plan. Start from the latest staging tip.
+Before committing any change, including docs, tests, reverts, merges or bot
+updates, stage a higher MAJOR.MINOR.PATCH with the change. Never leave the bump
+for a later commit. Use patch by default, minor for features and major for
+breaking public changes. Recheck after rebasing. Keep each version unique along
+the branch history. Git records the version, author, message and diff together.
+
+- Web and combined projects run `npm version patch --no-git-tag-version` (or
+  choose the intended version) and stage package.json and package-lock.json.
+- Native-only exports use `git config core.hooksPath .githooks` on each clone.
+  Increment and stage VERSION instead.
+- Format changed files first. Review changes, run
+  `node scripts/repo-skills.mjs --sync`, stage docs/skills-lock.json and run
+  `python3 -B scripts/ci/version.py staged` before commit. The hook checks the
+  index again and rejects a stale skill snapshot after formatting. CI checks
+  every incoming commit against its parents and the proposed tip against the
+  base. A new history starts with a valid initial version. Fast-forwarding the
+  same tested SHA creates no new commit and needs no additional bump.
+
+Keep 0.x private for tests, alpha, beta and closed-group MVPs. Only explicit
+approval for the first public production release permits 1.0.0. Later versions
+are public releases. Version changes alone do not authorize tagging or
+deployment. Tag approved main commits with the matching vMAJOR.MINOR.PATCH.
+Private 0.x tags create GitHub prereleases only. Production rejects them even on
+manual dispatch. Later public tags require v1.0.0 in their ancestry.
+
 ## Hooks
 
 `npm ci` installs the hooks (Husky). They run on every commit and push.
 
-| Hook       | Runs                                        | What it checks                                                    |
-| ---------- | ------------------------------------------- | ----------------------------------------------------------------- |
-| pre-commit | `npx lint-staged`, then `npm run typecheck` | Prettier and ESLint on the staged files; types across the project |
-| commit-msg | `node scripts/check-commit-msg.mjs`         | the commit message format (`docs/workflow.md`)                    |
-| pre-push   | `npm run verify`                            | every fast check that `scripts/verify.mjs` lists, one line each   |
+| Hook       | Runs                                  | What it checks                                                    |
+| ---------- | ------------------------------------- | ----------------------------------------------------------------- |
+| pre-commit | version guard, lint-staged, typecheck | Prettier and ESLint on the staged files; types across the project |
+| commit-msg | `node scripts/check-commit-msg.mjs`   | the commit message format (`docs/workflow.md`)                    |
+| pre-push   | `npm run verify`                      | every fast check that `scripts/verify.mjs` lists, one line each   |
 
 When a hook fails, read the finding, fix the cause and commit again; push again
 only as the push rule allows. `npm run verify:full` runs the slower checks too

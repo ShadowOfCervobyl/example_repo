@@ -8,6 +8,10 @@ right and this file gets fixed.
 Before phase 0 the creating agent must install and verify GitHub protections
 using `docs/start-a-new-project.md`. Block work until verified.
 
+Plan a higher version for every commit, including documentation. Follow
+`docs/git-and-ci.md` before staging. Keep tests, alpha, beta and closed MVPs on
+private 0.x versions. Reserve 1.0.0 for the first public production release.
+
 ## Every task
 
 Follow the complete entry contract in `AGENTS.md`. At each decision update the
