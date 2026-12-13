@@ -5,7 +5,8 @@ produces, and the gate that ends it. `AGENTS.md` states each phase and its gate
 in one line; this file says what they need. If the two disagree, `AGENTS.md` is
 right and this file gets fixed.
 
-Set up the repository before phase 0: `docs/start-a-new-project.md`.
+Before phase 0 the creating agent must install and verify GitHub protections
+using `docs/start-a-new-project.md`. Block work until verified.
 
 ## Every task
 

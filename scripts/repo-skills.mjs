@@ -83,6 +83,7 @@ export function snapshot() {
       "src/components/*.tsx",
       "platforms",
       ".github/workflows/ci.yml",
+      ".github/*-rules.json",
       "scripts/ci",
       "scripts/platforms",
       ".nvmrc",

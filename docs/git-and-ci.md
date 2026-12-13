@@ -144,9 +144,14 @@ alert on a branch from `staging`.
 
 ## Branch protection
 
-A repository made from this template does not inherit its rulesets. Use
-`docs/start-a-new-project.md` and `.github/main-rules.json` to require staging
-evidence on main.
+Agents must complete the setup in `docs/start-a-new-project.md` before phase 0.
+The two policies live in `.github/main-rules.json` and
+`.github/staging-rules.json`. CI runs the read-only verifier before issuing
+either success gate. It checks the default branch, both branches and their
+active GitHub rules. With admin access the verifier also checks the managed
+rulesets and bypass lists. CI never installs rules or receives an admin
+credential. Missing or unverifiable protections block the gate. Rerun the admin
+setup after a settings change.
 
 Each required job must supply successful step results. The only allowed skipped
 step is uploading browser traces on a failed test when the tests actually

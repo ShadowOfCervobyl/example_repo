@@ -54,9 +54,10 @@ From a clean checkout of the original template with Git, Python 3.10+ and Node
 ios, macos, web, landing or combined. The output must be a new sibling
 directory. The exporter uses tracked files from the clean index. It initializes
 staging without a remote or commit. Review the project before making the first
-local commit. Push staging first and require successful CI before creating main
-at that revision. Apply branch protection. Never point a generated project at
-the template remote.
+local commit. Push the initial staging commit to the new empty remote.
+Immediately run the mandatory protection setup in `docs/start-a-new-project.md`
+(step 2), then verify the initial staging CI run. Never point a generated
+project at the template remote.
 
 Web and landing retain the Next starter and static home. Native profiles remove
 the web app and npm lock, retain the standalone Node skill resolver and select

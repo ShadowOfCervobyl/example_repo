@@ -26,6 +26,8 @@ in `docs/plans/`.
 
 ## Phases
 
+Before phase 0, agents must apply and verify GitHub protections (CI skill).
+
 0. Define. User sign-off and `npm run check:docs -- --gate=product`.
 1. Architect. Agree ADRs, design and tests.
 2. Build tested slices.
