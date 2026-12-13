@@ -34,13 +34,14 @@ with no user-facing part fires no new events, for example).
    selected platform suites and required CI checks. Every test must pass. Report
    counts and revision. A failing, skipped, empty, blocked or unrun required
    suite leaves work pending. Recheck after changes.
-5. **Clean and lean.** Complete hygiene. Compare status with the starting state,
-   remove your unnecessary artifacts and preserve other work. Lint, types and
-   format are clean; no lint rule is disabled and no threshold lowered; no
-   design value is hard-coded. `deslop` has been run on the code, the copy and
-   the docs; the code follows `ponytail` (no code that a smaller change would
-   avoid). Evidence: the verify run, and a diff with no `eslint-disable`, no
-   lowered threshold and nothing left that ponytail or deslop would remove.
+5. **Clean and lean.** Complete the duplicate and artifact check in
+   `docs/workflow.md`. Compare status with the starting state, remove your
+   unnecessary artifacts and preserve other work. Lint, types and format are
+   clean; no lint rule is disabled and no threshold lowered; no design value is
+   hard-coded. `deslop` has been run on the code, the copy and the docs; the
+   code follows `ponytail` (no code that a smaller change would avoid).
+   Evidence: the verify run, and a diff with no `eslint-disable`, no lowered
+   threshold and nothing left that ponytail or deslop would remove.
 6. **Works on the real path.** The app ran and the change was seen the way a
    user meets it, not only through tests. Evidence: how it ran (command, URL or
    device), the steps taken and what was seen (output or screenshot).

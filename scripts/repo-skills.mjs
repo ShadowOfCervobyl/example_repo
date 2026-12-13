@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
+import { hygiene } from "./hygiene.mjs";
 
 const core = [
   "gam",
@@ -81,6 +82,7 @@ export function snapshot() {
       "docs/*.md",
       ".agents/skills",
       "scripts/repo-skills.mjs",
+      "scripts/hygiene.mjs",
       "scripts/gam.py",
       "src/modules/*/index.ts",
       "src/components/*.tsx",
@@ -173,6 +175,12 @@ function context() {
   );
 }
 
+function checkHygiene() {
+  const report = hygiene();
+  if (report.duplicates.length || report.artifacts.length) process.exitCode = 1;
+  return report;
+}
+
 function closeSession(token) {
   const { revision, status, digest } = state();
   const unchanged = token === "--close=" + digest;
@@ -183,6 +191,7 @@ function closeSession(token) {
       status: status.slice(0, 600),
       truncated: status.length > 600,
       unchanged,
+      hygiene: checkHygiene(),
       workflow,
     }) + "\n",
   );
@@ -197,6 +206,22 @@ function invalidSkill(name) {
   }
 }
 
+function handleCommand(command) {
+  if (command?.startsWith("--close=")) {
+    closeSession(command);
+    return true;
+  }
+  if (command === "--hygiene" || command === "--check") {
+    const report = checkHygiene();
+    if (command === "--hygiene" || process.exitCode)
+      process.stdout.write(JSON.stringify(report) + "\n");
+    return command === "--hygiene";
+  }
+  if (command !== "--sync") return false;
+  writeFileSync(lock, JSON.stringify(snapshot(), null, 2) + "\n");
+  return true;
+}
+
 function main(args) {
   const missing = core.filter(invalidSkill);
   if (missing.length) {
@@ -204,14 +229,7 @@ function main(args) {
     process.exitCode = 1;
     return;
   }
-  if (args.at(0)?.startsWith("--close=")) {
-    closeSession(args[0]);
-    return;
-  }
-  if (args[0] === "--sync") {
-    writeFileSync(lock, JSON.stringify(snapshot(), null, 2) + "\n");
-    return;
-  }
+  if (handleCommand(args[0])) return;
   const changes = stale(JSON.parse(read(lock)), snapshot());
   if (changes.length) {
     console.error(
