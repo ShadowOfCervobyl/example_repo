@@ -1,5 +1,19 @@
 # Progress
 
+## 2026-12-13: Handoff scope
+
+- Status: partial
+- Done: Verified the first owner passkey approval and installed guide routing in
+  4b29dfb. Added a shared handoff check for unknown or disputed scope.
+- Evidence: All 50 routing cases returned the expected instruction bodies. Fifty
+  fresh read-only sessions closed cleanly. One inferred a database migration
+  from an unspecified request. The design comparison resolved two ambiguous
+  cases. Local coverage passed. macOS blocked browser launch.
+- Next: Check ambiguous, conflicting and fully specified requests. Verify owner
+  proof, refresh the snapshot and run all checks. Use ci and independent-review
+  for staging and main.
+- Open: Hosted browser evidence and promotion gates remain pending.
+
 ## 2026-12-13: Passkey activation and explicit guide routing
 
 - Status: partial
