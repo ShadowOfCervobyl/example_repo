@@ -1,16 +1,16 @@
 # Agent entry
 
-Plan a version bump for every commit, even docs. See docs/git-and-ci.md.
+Plan a version bump per commit. Shared skills and GAM are locked. See
+docs/gam-approval.md.
 
 ## Session
 
-Every agent and reviewer starts here, including after compaction. First call:
+All agents start here, also after compaction:
 `npm run --silent agent -- --start`, appending one `--skill=ID` per relevant
-specialty below. Decide from the whole conversation, desired outcome, risks and
-project state. Never match words or pass the prompt. Simple lookups need only
-the core. Reuse returned skills and context. Open applicable guides. Reassess as
-evidence changes and read additional skills directly. Check current phase in
-`docs/development-plan.md` and latest `docs/memory/progress.md` if incomplete.
+specialty. Select by context, outcome and risk. Never match words or pass the
+prompt. Simple lookups need only core. Read applicable guides and reassess as
+evidence changes. Check phase in `docs/development-plan.md` and latest
+`docs/memory/progress.md` if incomplete.
 
 Without a runner read the first thirteen skills and both documents, check status
 and recent commits. On startup failure inspect error and status. Missing or
@@ -85,7 +85,7 @@ prompt initiator.
 
 ## Skills
 
-First thirteen mandatory. Choose others by purpose. Mandatory rules prevail.
+First thirteen mandatory. Select by purpose. Discover project-* locally.
 
 - `gam`
 - `repo-skills`

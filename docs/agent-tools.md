@@ -103,8 +103,8 @@ pointer like the three in this repository: a few lines that send it to
   duplicate key, an unclosed quote or `: ` in an unquoted value is reported),
   the body length, the total listing size and the `.claude/skills` link. It
   reports a folder in `.agents/skills` without `SKILL.md`. `AGENTS.md` (Skills)
-  lists skills in mandatory-first order; the check reports a skill that list
-  does not name, and a name in it with no skill folder.
+  lists shared skills in mandatory-first order. New project-* skills are
+  discovered by folder and do not require a shared registry change.
 
 ## Living skills
 
@@ -146,15 +146,15 @@ outputs. A client that ignores instructions cannot attest to reading them.
 1. Inspect `npm run skills:check` and the diff. A changed project rule,
    decision, UI surface, module entry, product file or package invalidates the
    reviewed snapshot. Resolve stale content before refreshing it.
-2. Keep reusable principles in repo-skills. Update project-context and the
-   relevant project-architecture, project-stack or project-design skill with
-   actual choices and examples. Replace obsolete starter material. Read the
+2. Follow `docs/gam-approval.md` before shared changes. Update project-context
+   and the relevant project-architecture, project-stack or project-design skill
+   with actual choices and examples. Replace obsolete starter material. Read the
    affected guide and rerun its check.
-3. For a new recurring procedure add a folder under `.agents/skills/` with a
-   concise SKILL.md, trigger, inputs, steps, failure cases and proof. Include a
-   realistic example. Register its name in the Skills list, describe its purpose
-   and record provenance. No resolver edit is needed. Keep long references
-   outside startup.
+3. For local procedures use `.agents/skills/project-<name>/` with a concise
+   SKILL.md, trigger, inputs, steps, failure cases and proof. Include a
+   realistic example. Describe its purpose and provenance in the project skill.
+   Discovery is automatic. Leave the shared registry unchanged. Keep long
+   references outside startup.
 4. Run `npm run skills:sync` after review. Inspect and commit
    `docs/skills-lock.json` with the change. CI compares current Git blob
    fingerprints to reviewed sources. A hash refresh alone cannot establish

@@ -222,6 +222,22 @@ function handleCommand(command) {
   return true;
 }
 
+function approved() {
+  const script = "scripts/ci/gam_guard.py";
+  if (!currentRevision() || !git("ls-tree", "HEAD", "--", script)) return true;
+  const source = execFileSync("git", ["show", "HEAD:" + script]);
+  try {
+    execFileSync(process.platform === "win32" ? "python" : "python3", ["-I", "-B", "-", "local"], {
+      input: source,
+      stdio: ["pipe", "ignore", "inherit"],
+    });
+    return true;
+  } catch {
+    process.exitCode = 1;
+    return false;
+  }
+}
+
 function main(args) {
   const missing = core.filter(invalidSkill);
   if (missing.length) {
@@ -229,7 +245,7 @@ function main(args) {
     process.exitCode = 1;
     return;
   }
-  if (handleCommand(args[0])) return;
+  if (!approved() || handleCommand(args[0])) return;
   const changes = stale(JSON.parse(read(lock)), snapshot());
   if (changes.length) {
     console.error(

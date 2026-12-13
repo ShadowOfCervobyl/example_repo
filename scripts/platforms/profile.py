@@ -58,7 +58,7 @@ def native_files(root, target):
     (root/"VERSION").write_text("0.1.0\n")
     hook = root/".githooks/pre-commit"
     hook.parent.mkdir(exist_ok=True)
-    hook.write_text("#!/bin/sh\nset -e\npython3 -B scripts/ci/version.py staged\nnode scripts/repo-skills.mjs --check\n")
+    hook.write_text("#!/bin/sh\nset -e\nif git rev-parse --verify HEAD >/dev/null 2>&1; then git show HEAD:scripts/ci/gam_guard.py | python3 -I -B - local; fi\npython3 -B scripts/ci/version.py staged\nnode scripts/repo-skills.mjs --check\n")
     hook.chmod(0o755)
     note = f"""# {target} project
 
