@@ -1,5 +1,20 @@
 # Progress
 
+## 2026-12-13: Passkey activation and explicit guide routing
+
+- Status: partial
+- Done: Installed the signed migration in 553ddb0. Verified matching owner pins
+  in Git and GitHub. Updated explicit guide loading across both skill groups.
+  Project design now checks evidence for the target before choosing a UI API.
+- Evidence: All 50 fresh sessions preserved shared rules. Independent replays
+  checked the requested bodies, closure and hygiene. Five staged project edits
+  included handoffs. One answer assumed a native platform. A separate guide test
+  reproduced five omissions and passed after the resolver change.
+- Next: Verify the passkey proof against the committed base, refresh the
+  snapshot and check CI before promotion. Use ci and independent-review.
+- Open: Confirm hosted results. Local test timeouts varied with load and the
+  macOS sandbox blocked Chromium. Recheck live approval before release.
+
 ## 2026-12-13: Passkey migration
 
 - Status: partial

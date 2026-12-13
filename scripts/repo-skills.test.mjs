@@ -31,6 +31,25 @@ describe("entry and maintenance", () => {
       expect(packet(["--skill=" + id]).includes(instructions), id).toBe(true);
     }
   });
+  it("loads each explicitly requested guide exactly once, including mandatory skills", () => {
+    const ids = readdirSync(".agents/skills", { withFileTypes: true })
+      .filter(
+        (entry) =>
+          entry.isDirectory() && readdirSync(".agents/skills/" + entry.name).includes("guide.md"),
+      )
+      .map((entry) => "--skill=" + entry.name);
+    const all = packet(["--load", ...ids, ...ids]);
+    for (const id of ids) {
+      const guide = readFileSync(".agents/skills/" + id.slice(8) + "/guide.md", "utf8").trim();
+      expect(guide, id).toBeTruthy();
+      expect(all.split(guide).length, id).toBe(2);
+      expect(packet(["--load", id]).includes(guide), id).toBe(true);
+      expect(packet(["--brief", id]).includes(guide), id).toBe(false);
+      expect(packet(["--load", ...ids.filter((other) => other !== id)]).includes(guide), id).toBe(
+        false,
+      );
+    }
+  });
   it("checks the live project without writing", () => {
     expect(
       execFileSync(process.execPath, ["scripts/repo-skills.mjs", "--check"], { encoding: "utf8" }),

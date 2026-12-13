@@ -120,15 +120,18 @@ export function stale(before, after) {
 }
 
 export function packet(args) {
-  const task = resolveSkills(args).slice(core.length);
+  const selected = resolveSkills(args);
+  const task = selected.slice(core.length);
   const blocks = [contract(), "Task skills: " + task.map((s) => s.name).join(", ")];
-  for (const skill of task) {
+  for (const skill of selected) {
     const guide = skill.path.replace("SKILL.md", "guide.md");
-    blocks.push(skill.path + "\n" + body(skill.name).replaceAll("(guide.md)", "(" + guide + ")"));
-    if (args.includes("--load") && existsSync(guide)) blocks.push(read(guide));
+    if (skill.reason === "explicit") {
+      blocks.push(skill.path + "\n" + body(skill.name).replaceAll("(guide.md)", "(" + guide + ")"));
+    }
+    if (args.includes("--load") && args.includes("--skill=" + skill.name)) {
+      if (existsSync(guide)) blocks.push(read(guide));
+    }
   }
-  if (args.includes("--load") && args.includes("--skill=skill-creator"))
-    blocks.push(read(".agents/skills/skill-creator/guide.md"));
   return blocks.join("\n\n") + "\n";
 }
 

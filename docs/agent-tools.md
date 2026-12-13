@@ -211,12 +211,16 @@ failures separately.
 
 ## Task evidence
 
-Pass the chosen IDs to `node scripts/repo-skills.mjs --load` to include guides.
-Use `--evidence` instead for a checklist of mandatory and selected IDs and
-paths. Attach a check, artifact or justified exclusion for each item in the
-handoff. Never commit empty forms. Recompute after scope changes, delegation or
-resume. Apply every applicable procedure. Report conflicts with the mandatory
-contract before continuing.
+Pass each chosen ID as `--skill=ID` to `node scripts/repo-skills.mjs --load`.
+This includes each explicitly requested guide once, even for mandatory skills.
+For example, `--load --skill=repo-memory --skill=project-design` includes the
+memory guide and project design instructions. Startup stays compact. Repeated
+selections never duplicate the mandatory instructions or guides. Use
+`--evidence` instead for a checklist of mandatory and selected IDs and paths.
+Attach a check, artifact or justified exclusion for each item in the handoff.
+Never commit empty forms. Recompute after scope changes, delegation or resume.
+Apply every applicable procedure. Report conflicts with the mandatory contract
+before continuing.
 
 ## GAM for short questions
 
