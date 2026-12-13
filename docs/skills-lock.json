@@ -97,7 +97,7 @@
   "docs/testing.md": "git:sha1:ccf8b5e37be2d39c241007f14de1a55d963a07c7",
   "docs/workflow.md": "git:sha1:c8f35416b96f572fab1a99f99bca58e59ba9f46b",
   "eslint.config.js": "git:sha1:32905d041210b1fb98723f36a71518e35469f2c6",
-  "package.json": "git:sha1:c17ee1503a9c8c44389232e0379f2c2ef20dd1a2",
+  "package.json": "git:sha1:3e9e31aedf5bc7fba309e1163bad146f2dde5d77",
   "platforms/apple/Feedback.swift": "git:sha1:fb9bc5dcf7768f9a045b062c11bd60f9793027f0",
   "platforms/apple/Starter.swift": "git:sha1:03cafb5e56a175041bd319a5acfb69aadc4601be",
   "platforms/apple/Tests/Journey.swift": "git:sha1:79175c22a7d95cef8308ce7074562c805891f918",
