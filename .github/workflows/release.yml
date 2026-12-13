@@ -32,6 +32,12 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Verify release tag and audience
+        env:
+          TAG: ${{ github.ref_name }}
+          VISIBILITY: ${{ github.event.repository.visibility }}
+        run: python3 -B scripts/ci/version.py release
+
       - name: Generate changelog
         id: changelog
         uses: orhun/git-cliff-action@b946ed27a675d653b308f29a7bbad813b85bf7aa # v3.3.0
@@ -52,4 +58,4 @@ jobs:
           name: Release ${{ github.ref_name }}
           body: ${{ needs.changelog.outputs.content }}
           draft: false
-          prerelease: ${{ contains(github.ref_name, '-') }}
+          prerelease: ${{ startsWith(github.ref_name, 'v0.') }}

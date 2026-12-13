@@ -56,8 +56,14 @@ def native_files(root, target):
         if path.is_file() and (path.name in {"package.json","package-lock.json","tsconfig.json",".lighthouserc.json",".env.example"} or
                                path.suffix in {".ts",".js",".mjs",".tsx",".yml"} and path.name not in {"ci.yml","repo-skills.mjs"}):
             path.unlink()
+    (root/"VERSION").write_text("0.1.0\n")
+    hook = root/".githooks/pre-commit"
+    hook.parent.mkdir(exist_ok=True)
+    hook.write_text("#!/bin/sh\nexec python3 -B scripts/ci/version.py staged\n")
+    hook.chmod(0o755)
     note = f"""# {target} project
 
+Run `git config core.hooksPath .githooks` on clone. Increase VERSION for every commit.
 Only {target} is selected. This profile supersedes the web starter, Node package commands and web examples in generic guides.
 Use Xcode and Python 3 for the product. Node 24 runs the standalone skill resolver without any packages.
 Run `node scripts/repo-skills.mjs --start` on entry, or read the mandatory skills manually.

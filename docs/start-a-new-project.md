@@ -68,7 +68,9 @@ branch, now `staging`; version updates are set in `.github/dependabot.yml`
 
 ## 4. Make it yours
 
-Work on a branch from `staging`, for example `chore/project-setup`.
+Work on a branch from `staging`, for example `chore/project-setup`. Plan each
+commit's version increase before editing. Follow the version steps in
+`docs/git-and-ci.md` even for this first setup commit.
 
 1. Licence. This template is MIT-licensed, copyright abyssLabs; choose the
    project's own licence with whoever owns the project.

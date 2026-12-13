@@ -1,5 +1,7 @@
 # Agent entry
 
+Plan a version bump for every commit, even docs. See docs/git-and-ci.md.
+
 ## Session
 
 Every agent and reviewer starts here, including after compaction. First call:

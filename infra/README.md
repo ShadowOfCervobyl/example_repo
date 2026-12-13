@@ -82,6 +82,9 @@ secret, and what to do when one leaks: `tech/security.md`.
 
 ## Releasing to production
 
+Only approved public versions starting at v1.0.0 can deploy. Keep 0.x private.
+See `docs/git-and-ci.md` for the required bump in every commit.
+
 When the user says to release:
 
 1. CI is green on `staging`, and the change works there.
