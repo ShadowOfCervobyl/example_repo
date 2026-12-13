@@ -129,3 +129,24 @@ it("reports ignored Finder artifacts but leaves dependency outputs alone", ({ on
   expect(result.code).toBe(1);
   expect(JSON.parse(result.stdout).artifacts.sort()).toEqual([".DS_Store", "._notes"]);
 });
+
+it("keeps the approved baseline independent of skill snapshot refresh", ({ onTestFinished }) => {
+  const { cwd, run } = fixture(onTestFinished);
+  const guard = "scripts/ci/gam_guard.py";
+  cpSync(guard, join(cwd, guard));
+  commitAll(cwd, "install policy");
+  const project = join(cwd, ".agents/skills/project-context/SKILL.md");
+  writeFileSync(project, "---\nname: project-context\n---\n# Project\nA local choice.");
+  expect(run("--sync").code).toBe(0);
+  expect(run("--start").stdout).toContain("A local choice.");
+  const baseline = readFileSync(join(cwd, "docs/skills-lock.json"), "utf8");
+  writeFileSync(join(cwd, guard), "# proposed replacement");
+  writeFileSync(join(cwd, ".agents/skills/gam/SKILL.md"), "---\nname: gam\n---\n# proposed rules");
+  for (const arg of ["--start", "--sync", "--check", "--brief", "--close=invalid"]) {
+    const result = run(arg);
+    expect(result.code).toBe(1);
+    expect(result.stderr).toContain("Owner approval required");
+    expect(result.stdout).toBe("");
+  }
+  expect(readFileSync(join(cwd, "docs/skills-lock.json"), "utf8")).toBe(baseline);
+}, 20000);

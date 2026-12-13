@@ -20,11 +20,19 @@ Phase 0 runs through skill `product-definition` on one branch from `staging`,
 without a plan file; of the definition of done, items 4, 5, 7, 9 and 11 to 14
 apply.
 
+## Shared skills
+
+Every agent loads `skill-creator`, `grill-me` and `handoff` at entry. These are
+locked shared procedures. Only their project-specific outputs evolve without
+owner approval. For a project skill change run
+`node scripts/repo-skills.mjs --load --skill=skill-creator` before editing.
+Review the evaluation evidence and stage the handoff with the skill.
+
 ## Unclear requests
 
 Ask before you build when a request can be read two ways or lacks something the
-work depends on (skill `grilling`). Look up what the docs and code already
-answer first; ask only what changes the work.
+work depends on (`grill-me` uses `grilling`). Look up what the docs and code
+already answer first; ask only what changes the work.
 
 - Number the questions, so the user can answer "1 yes, 2 B".
 - Give each one your recommended answer and the reason.

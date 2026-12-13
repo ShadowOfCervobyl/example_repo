@@ -216,7 +216,7 @@ function unlistedSkillFinding(folder, heading) {
   };
 }
 
-/** skill-list: the Skills list of AGENTS.md names every skill folder, and no other name. */
+/** skill-list: the Skills list of AGENTS.md names shared skills. Project skills are discovered locally. */
 function skillListFindings(root, skills) {
   const text = readTextOrUndefined(join(root, AGENTS));
   if (text === undefined) return [];
@@ -226,7 +226,7 @@ function skillListFindings(root, skills) {
   return [
     ...names.filter((item) => !folders.includes(item.name)).map(unknownSkillFinding),
     ...folders
-      .filter((folder) => !listed.has(folder))
+      .filter((folder) => !listed.has(folder) && !/^project-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(folder))
       .map((folder) => unlistedSkillFinding(folder, heading)),
   ];
 }

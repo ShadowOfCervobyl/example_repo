@@ -12,8 +12,8 @@ folder when the file is there, otherwise a path from the repository root, as
 
 ## Repository and project skills
 
-The mandatory compact GAM and repo skills include the common operating
-procedures. Hygiene, CI and project-context complete the entry bundle.
+All agents load the sixteen mandatory skills listed first in `AGENTS.md`. They
+include the locked skill-creator, grill-me and handoff procedures below.
 Project-specific architecture, stack and design skills evolve with each accepted
 decision. See `docs/agent-tools.md` for lifecycle and checks.
 
@@ -29,6 +29,21 @@ context budget retain longer procedures as guide.md files beside their entry
 points. Unslop covers code, UI and prose. Caveman governs brief handoffs. Token
 efficiency limits reads and repeated work. The original source details below
 refer to the extended guides where present.
+
+## Locked adaptations
+
+These three shared skills load on every entry. Local adaptations condense the
+original procedures and use this repository's evidence and privacy rules.
+
+- `skill-creator` adapts Anthropic's `skills/skill-creator` at
+  `anthropics/skills@c82f95bc9d46711013adb11f692bcd915f559ce0`. Apache-2.0 is in
+  `skill-creator/LICENSE.txt`. The evaluation guide replaces vendor tooling with
+  repository checks. No external runner is installed.
+- `grill-me` and `handoff` adapt `skills/productivity/` from
+  `mattpocock/skills@7dd7987c1ed67ba8703b93955830fc755546ec21`. See
+  `grilling/LICENSE` for Matt Pocock's MIT notice. The first uses our existing
+  interview procedure. The second uses tracked project progress instead of
+  leaving a temporary transcript.
 
 ## Retained procedures
 

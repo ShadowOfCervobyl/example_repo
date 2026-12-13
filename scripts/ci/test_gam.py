@@ -65,5 +65,42 @@ class GamTests(unittest.TestCase):
 
     @patch("gam.subprocess.check_output")
     def test_task_cannot_be_a_sync_flag(self, execute):
-        gam.brief(["--sync"])
-        self.assertEqual(execute.call_args.args[0][-2:],["--brief","--skill=--sync"])
+        execute.return_value = json.dumps(dict(context="rules", close="--sync"))
+        with self.assertRaisesRegex(RuntimeError, "Invalid close token"):
+            gam.read_question(None, "--sync\tquestion")
+        execute.assert_called_once()
+        self.assertEqual(execute.call_args.args[0][-2:],["--reader","--skill=--sync"])
+
+    @patch("gam.subprocess.check_output")
+    def test_reader_requires_clean_close(self, execute):
+        token = "--close=" + "a" * 64
+        start = json.dumps(dict(context="instructions", close=token))
+        clean = dict(duplicates=[], artifacts=[])
+        for unchanged, hygiene in [(False, clean), (True, dict(duplicates=["copy"], artifacts=[])),
+                                    (True, dict(duplicates=[], artifacts=["log"])), (True, None)]:
+            execute.side_effect = [start, json.dumps(dict(unchanged=unchanged, hygiene=hygiene))]
+            with self.assertRaises(RuntimeError):
+                gam.read_question(SimpleNamespace(ask=lambda *a: ("answer",0,0,0)), "question")
+            self.assertEqual(execute.call_args.args[0][-1], token)
+
+    @patch("gam.subprocess.check_output")
+    def test_close_after_failure(self, execute):
+        token = "--close=" + "0"*64
+        execute.side_effect = [json.dumps(dict(context="rules", close=token)),
+                               json.dumps(dict(unchanged=True, hygiene=dict(duplicates=[], artifacts=[])))]
+        def fail(*args):
+            raise ValueError("transport")
+        with self.assertRaisesRegex(ValueError, "transport"):
+            gam.read_question(SimpleNamespace(ask=fail), "question")
+        self.assertEqual(execute.call_args.args[0][-1], token)
+
+    def test_real_reader_round_trip(self):
+        def answer(root, question, context):
+            self.assertEqual(question, "What should we measure?")
+            skill = (root / ".agents/skills/engineering/SKILL.md").read_text()
+            self.assertIn(skill.split("\n---\n", 1)[1].strip(), context)
+            self.assertNotRegex(context, r"--close=[0-9a-f]{64}")
+            return "timing", None, None, None
+
+        client = SimpleNamespace(ask=answer)
+        self.assertEqual(gam.read_question(client, "engineering\tWhat should we measure?"), "timing")

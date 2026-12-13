@@ -18,6 +18,9 @@ const core = [
   "token-efficiency",
   "repo-memory",
   "context-budget",
+  "skill-creator",
+  "grill-me",
+  "handoff",
 ];
 const lock = "docs/skills-lock.json";
 const read = (path) => readFileSync(path, "utf8");
@@ -117,13 +120,16 @@ export function stale(before, after) {
 }
 
 export function packet(args) {
-  const task = resolveSkills(args).slice(core.length);
+  const selected = resolveSkills(args);
+  const task = selected.slice(core.length);
   const blocks = [contract(), "Task skills: " + task.map((s) => s.name).join(", ")];
-  if (args.includes("--start") || args.includes("--load") || args.includes("--brief")) {
-    for (const skill of task) {
-      const guide = skill.path.replace("SKILL.md", "guide.md");
+  for (const skill of selected) {
+    const guide = skill.path.replace("SKILL.md", "guide.md");
+    if (skill.reason === "explicit") {
       blocks.push(skill.path + "\n" + body(skill.name).replaceAll("(guide.md)", "(" + guide + ")"));
-      if (args.includes("--load") && existsSync(guide)) blocks.push(read(guide));
+    }
+    if (args.includes("--load") && args.includes("--skill=" + skill.name)) {
+      if (existsSync(guide)) blocks.push(read(guide));
     }
   }
   return blocks.join("\n\n") + "\n";
@@ -222,14 +228,31 @@ function handleCommand(command) {
   return true;
 }
 
+function approved() {
+  const script = "scripts/ci/gam_guard.py";
+  if (!currentRevision() || !git("ls-tree", "HEAD", "--", script)) return true;
+  const source = execFileSync("git", ["show", "HEAD:" + script]);
+  try {
+    execFileSync(process.platform === "win32" ? "python" : "python3", ["-I", "-B", "-", "local"], {
+      input: source,
+      stdio: ["pipe", "ignore", "inherit"],
+    });
+    return true;
+  } catch {
+    process.exitCode = 1;
+    return false;
+  }
+}
+
 function main(args) {
+  const reader = args[0] === "--reader" ? state().digest : null;
   const missing = core.filter(invalidSkill);
   if (missing.length) {
     console.error(JSON.stringify({ status: "blocked", revision: currentRevision(), missing }));
     process.exitCode = 1;
     return;
   }
-  if (handleCommand(args[0])) return;
+  if (!approved() || handleCommand(args[0])) return;
   const changes = stale(JSON.parse(read(lock)), snapshot());
   if (changes.length) {
     console.error(
@@ -239,6 +262,10 @@ function main(args) {
     process.exitCode = 1;
   }
   if (process.exitCode || args[0] === "--check") return;
+  emitPacket(args, reader);
+}
+
+function emitPacket(args, reader) {
   if (args.includes("--evidence")) {
     const skills = resolveSkills(args);
     process.stdout.write(
@@ -251,6 +278,10 @@ function main(args) {
     return;
   }
 
+  if (reader) {
+    process.stdout.write(JSON.stringify({ context: packet(args), close: "--close=" + reader }));
+    return;
+  }
   process.stdout.write(packet(args));
   if (args.includes("--start")) process.stdout.write(context());
 }

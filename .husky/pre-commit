@@ -7,6 +7,9 @@
 #
 # NON-NEGOTIABLE: Never git commit --no-verify. Fix the failing hook.
 
+if git rev-parse --verify HEAD >/dev/null 2>&1 && git cat-file -e HEAD:scripts/ci/gam_guard.py 2>/dev/null; then
+  git show HEAD:scripts/ci/gam_guard.py | python3 -I -B - local
+fi
 python3 -B scripts/ci/version.py staged
 npx lint-staged
 node scripts/repo-skills.mjs --check

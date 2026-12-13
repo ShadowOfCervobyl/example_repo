@@ -13,5 +13,5 @@ Read affected guides before edits. Align master and task plans, rules and projec
 - Design system. Follow design/design-system.md. Use generated tokens, registered icons and accessible components. Pages compose only. Search existing patterns, extend or create the shared primitive, document states and test before use. Verify keyboard, assistive tech, themes and responsive behavior.
 - Observability. Follow docs/observability.md. Allowlist bounded signals, units and owners. Keep personal data out. Separate typed object_action product events and gate nonessential analytics on consent.
 - Security and delivery. Follow docs/guardrails.md and tech/security.md. Validate inputs, minimize permissions, keep secrets out, branch from staging and use conventional commits. Run the entire suite before completion. Follow the mandatory CI skill.
-- Evolution. Review affected rules, decisions, stack, modules, tests, tokens, product and design. Update skills and examples together. Add recurring workflows and retire stale instructions. Follow docs/agent-tools.md.
+- Evolution. Review affected rules, decisions, stack, modules, tests, tokens, product and design. Maintain project-* and examples together. Shared changes require owner approval. Follow docs/agent-tools.md.
 - Done. Prove all fourteen criteria in docs/definition-of-done.md. Missing evidence means pending.

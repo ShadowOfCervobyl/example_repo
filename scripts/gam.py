@@ -1,6 +1,7 @@
 """Answer independent, read-only questions over one local Codex stdio connection."""
 import argparse
 import json
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -20,10 +21,27 @@ def catalog_args(home, root):
     return ["-c", "skills.config=[" + ",".join(sorted(entries)) + "]"] if entries else []
 
 
-def brief(skills=()):
-    return subprocess.check_output(
-        ["node", "scripts/repo-skills.mjs", "--brief", *("--skill=" + name for name in skills)], cwd=ROOT, text=True,
-    )
+def resolve(*args):
+    return json.loads(subprocess.check_output(
+        ["node", "scripts/repo-skills.mjs", *args], cwd=ROOT, text=True,
+    ))
+
+
+def read_question(client, line):
+    selection, sep, text = line.partition("\t")
+    skills = selection.split(",") if sep else ()
+    session = resolve("--reader", *("--skill=" + name for name in skills))
+    token = session["close"]
+    if not re.fullmatch(r"--close=[0-9a-f]{64}", token):
+        raise RuntimeError("Invalid close token")
+    try:
+        prompt = "Read-only guidance. No tools or actions. Lead with the answer. Use the fewest words that preserve the decision, test and risk. Flag missing evidence.\n"
+        answer, _, _, _ = client.ask(ROOT, text if sep else line, session["context"] + prompt)
+    finally:
+        report = resolve(token)
+        if report.get("unchanged") is not True or report.get("hygiene") != {"duplicates": [], "artifacts": []}:
+            raise RuntimeError("Read-only verification failed")
+    return answer
 
 
 class Client:
@@ -114,12 +132,7 @@ def main():
                 question = line.strip()
                 if not question:
                     continue
-                selection, sep, text = question.partition("\t")
-                context = brief(selection.split(",") if sep else ())
-                if sep:
-                    question = text
-                prompt = "Read-only guidance. No tools or actions. Lead with the answer. Use the fewest words that preserve the decision, test and risk. Flag missing evidence.\n"
-                answer, _, _, _ = client.ask(ROOT, question, context + prompt)
+                answer = read_question(client, question)
                 print(json.dumps({"answer": answer}), flush=True)
         finally:
             process.stdin.close()

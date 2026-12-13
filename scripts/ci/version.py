@@ -31,9 +31,40 @@ def read(root, ref):
     return parse(value)
 
 
+def check_handoff(root, parent, ref):
+    refs = [parent, ref] if ref else ["--cached", parent]
+    if not git(root, "diff", "--no-renames", "--name-only", *refs,
+               "--", ":(glob).agents/skills/project-*/**"):
+        return
+    path = "docs/memory/progress.md"
+
+    def entries(revision):
+        source = f"{revision}:{path}"
+        metadata = (git(root, "ls-tree", revision, "--", path) if revision else
+                    git(root, "ls-files", "--stage", "--", path))
+        if not metadata.startswith("100"):
+            return []
+        sections = re.split(r"^## ", git(root, "show", source), flags=re.MULTILINE)
+        return [section.strip() for section in sections[1:]]
+
+    def body(entry):
+        content = entry.partition("\n")[2]
+        return " ".join(re.split(r"^# ", content, maxsplit=1, flags=re.MULTILINE)[0].split())
+
+    current = next(iter(entries(ref)), "")
+    statuses = re.findall(r"^- Status:(.*)$", current, re.MULTILINE)
+    if (not re.match(r"\d{4}-\d{2}-\d{2}:[ \t]+\S", current)
+            or body(current) in {body(entry) for entry in entries(parent)}
+            or len(statuses) != 1 or statuses[0].strip() not in {"done", "partial", "blocked"}
+            or any(not re.search(rf"^- {field}:[ \t]+\S", current, re.MULTILINE)
+                   for field in ("Done", "Evidence", "Next", "Open"))):
+        raise ValueError(f"Project skill changed. Stage a fresh entry in {path} per docs/context-and-memory.md")
+
+
 def check(root, ref, parents):
     new = read(root, ref)
     for parent in parents:
+        check_handoff(root, parent, ref)
         old = read(root, parent)
         if new <= old:
             raise ValueError(f"{ref or 'Index'} must bump the version above {parent}")

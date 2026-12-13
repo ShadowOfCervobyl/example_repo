@@ -103,8 +103,8 @@ pointer like the three in this repository: a few lines that send it to
   duplicate key, an unclosed quote or `: ` in an unquoted value is reported),
   the body length, the total listing size and the `.claude/skills` link. It
   reports a folder in `.agents/skills` without `SKILL.md`. `AGENTS.md` (Skills)
-  lists skills in mandatory-first order; the check reports a skill that list
-  does not name, and a name in it with no skill folder.
+  lists shared skills in mandatory-first order. New project-* skills are
+  discovered by folder and do not require a shared registry change.
 
 ## Living skills
 
@@ -146,15 +146,15 @@ outputs. A client that ignores instructions cannot attest to reading them.
 1. Inspect `npm run skills:check` and the diff. A changed project rule,
    decision, UI surface, module entry, product file or package invalidates the
    reviewed snapshot. Resolve stale content before refreshing it.
-2. Keep reusable principles in repo-skills. Update project-context and the
-   relevant project-architecture, project-stack or project-design skill with
-   actual choices and examples. Replace obsolete starter material. Read the
+2. Follow `docs/gam-approval.md` before shared changes. Update project-context
+   and the relevant project-architecture, project-stack or project-design skill
+   with actual choices and examples. Replace obsolete starter material. Read the
    affected guide and rerun its check.
-3. For a new recurring procedure add a folder under `.agents/skills/` with a
-   concise SKILL.md, trigger, inputs, steps, failure cases and proof. Include a
-   realistic example. Register its name in the Skills list, describe its purpose
-   and record provenance. No resolver edit is needed. Keep long references
-   outside startup.
+3. For local procedures use `.agents/skills/project-<name>/` with a concise
+   SKILL.md, trigger, inputs, steps, failure cases and proof. Include a
+   realistic example. Describe its purpose and provenance in the project skill.
+   Discovery is automatic. Leave the shared registry unchanged. Keep long
+   references outside startup.
 4. Run `npm run skills:sync` after review. Inspect and commit
    `docs/skills-lock.json` with the change. CI compares current Git blob
    fingerprints to reviewed sources. A hash refresh alone cannot establish
@@ -211,32 +211,40 @@ failures separately.
 
 ## Task evidence
 
-Pass the chosen IDs to `node scripts/repo-skills.mjs --load` to include guides.
-Use `--evidence` instead for a checklist of mandatory and selected IDs and
-paths. Attach a check, artifact or justified exclusion for each item in the
-handoff. Never commit empty forms. Recompute after scope changes, delegation or
-resume. Apply every applicable procedure. Report conflicts with the mandatory
-contract before continuing.
+Pass each chosen ID as `--skill=ID` to `node scripts/repo-skills.mjs --load`.
+This includes each explicitly requested guide once, even for mandatory skills.
+For example, `--load --skill=repo-memory --skill=project-design` includes the
+memory guide and project design instructions. Startup stays compact. Repeated
+selections never duplicate the mandatory instructions or guides. Use
+`--evidence` instead for a checklist of mandatory and selected IDs and paths.
+Attach a check, artifact or justified exclusion for each item in the handoff.
+Never commit empty forms. Recompute after scope changes, delegation or resume.
+Apply every applicable procedure. Report conflicts with the mandatory contract
+before continuing.
 
 ## GAM for short questions
 
 For a self-contained, read-only question use
 `node scripts/repo-skills.mjs --brief`. It checks the current snapshot, emits
 the entire mandatory contract and adds each selected skill's operating
-instructions. Keep the substantive guides beside those skills. For
-implementation, detailed advice, investigation or review use `--load` to include
-the full guides. A task change requires a fresh assessment. Never use a short
-answer as evidence that code ran.
+instructions. A standalone `--skill=ID` also returns the complete body. Only
+count bodies you actually read. The `--evidence` list alone proves no load. Keep
+the substantive guides beside those skills. For implementation, detailed advice,
+investigation or review use `--load` to include the full guides. A task change
+requires a fresh assessment. Never use a short answer as evidence that code ran.
 
 For several independent questions on one unchanged revision, an optional Codex
 reader keeps one
 [stdio app server](https://developers.openai.com/codex/app-server/) open. It
 starts an ephemeral read-only thread per line, reloads the brief, rejects
-interactive approvals and returns only a completed answer. It does not cache
-answers or reuse conversation history. Use Python 3.10+, Node 24, Git and an
-authenticated Codex CLI. Tested with CLI 0.177.1. Stop the process after the
-batch. Restart after any change to instructions, credentials, checkout or client
-configuration.
+interactive approvals and runs `--close` even on a failed model call. The
+`--reader` packet keeps the Git status digest outside model input. A revision or
+status change, duplicate, leftover artifact or failed verification blocks the
+answer. The digest does not detect every edit to already dirty files. It does
+not cache answers or reuse conversation history. Use Python 3.10+, Node 24, Git
+and an authenticated Codex CLI. Tested with CLI 0.177.1. Stop the process after
+the batch. Restart after any change to instructions, credentials, checkout or
+client configuration.
 
 ```sh
 printf '%s\n' 'What counts as done?' 'How should a component be registered?' | python3 -B scripts/gam.py

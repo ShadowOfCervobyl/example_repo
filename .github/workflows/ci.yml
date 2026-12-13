@@ -41,6 +41,24 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Verify shared GAM changes against the trusted base
+        shell: bash
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          TIP: ${{ github.event.pull_request.head.sha || github.sha }}
+          MODE: ${{ github.event_name == 'pull_request' && 'squash' || 'range' }}
+          GAM_PASSKEY: ${{ vars.GAM_PASSKEY }}
+          GAM_OWNER_KEY: ${{ vars.GAM_OWNER_KEY }}
+        run: |
+          if [[ -n "$BASE" && "$BASE" != 0000000000000000000000000000000000000000 ]]; then
+            # One-time installation from the last reviewed pre-guard template.
+            if [[ "$BASE" == ac39ee01e4125af4ddacc019668b7e194be442bf ]]; then
+              test -s scripts/ci/gam_guard.py
+              exit 0
+            fi
+            git show "$BASE:scripts/ci/gam_guard.py" > "$RUNNER_TEMP/gam_guard.py"
+            python3 -I -B "$RUNNER_TEMP/gam_guard.py" "$MODE" "$BASE" "$TIP"
+          fi
       - name: Check every incoming version
         run: python3 -B scripts/ci/version.py ci
       - name: Set up Node
