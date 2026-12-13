@@ -29,8 +29,10 @@ Keep 0.x private for tests, alpha, beta and closed-group MVPs. Only explicit
 approval for the first public production release permits 1.0.0. Later versions
 are public releases. Version changes alone do not authorize tagging or
 deployment. Tag approved main commits with the matching vMAJOR.MINOR.PATCH.
-Private 0.x tags create GitHub prereleases only. Production rejects them even on
-manual dispatch. Later public tags require v1.0.0 in their ancestry.
+Private 0.x tags create GitHub prereleases only. After tag verification the
+release workflow uses GitHub CLI to generate notes from merged pull requests.
+Production rejects them even on manual dispatch. Later public tags require
+v1.0.0 in their ancestry.
 
 ## Hooks
 
