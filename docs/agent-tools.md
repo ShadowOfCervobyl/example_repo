@@ -108,13 +108,32 @@ pointer like the three in this repository: a few lines that send it to
 
 ## Living skills
 
-Every agent runs `npm run --silent agent -- "task path"` or reads all mandatory
-skills in the entry file directly. Load the complete compact GAM, even when the
-host only advertises metadata. Use the same entry in every delegated brief. Read
-the suggested procedures and any further ones required by actual scope. The
-router suggests additional skills for ambiguous prompts. The mandatory set is
-fixed. Never put secrets, private prompts or personal data in command arguments.
-Supply sanitized keywords.
+The agent chooses specialties from the project catalog using the conversation,
+requested outcome, evidence, uncertainty, platform and risks. Consider what will
+be changed or assessed and what proof is needed. A request can span several
+areas. A simple factual lookup can use the mandatory set alone. Ask only if
+materially different interpretations remain. Reconsider selections when scope
+changes. Record the rationale with the resulting evidence.
+
+Run `npm run --silent agent -- --start` with one `--skill=ID` per choice. The
+loader always includes the full mandatory set. It validates IDs, removes
+duplicates and returns the selected bodies and Git context. It ignores prose and
+paths. Keep user text out of command arguments. No keyword table, remote
+classifier or extra model call is involved. If mandatory instructions are
+missing, empty or unreadable, stop and report BLOCKED. Restore the reviewed
+files before retrying. Never refresh the lock to mask a failure.
+
+For read-only sessions use the printed close command last. It compares HEAD and
+short branch status including untracked paths without writing a session file. A
+mismatch fails. The response includes the read-only checklist from
+`docs/workflow.md`. Inspect the diff and preserve uncertain files. Status alone
+cannot detect changed bytes in an already dirty file or ignored artifacts. For
+edits compare status and staged diff manually and apply all completion gates.
+The CLI checks evidence only when invoked. CI enforces the skill snapshot.
+
+Without a runner read the mandatory files, selected procedures and relevant
+guides directly. Load the complete compact GAM even when only metadata is
+advertised. Every delegate follows the same contract.
 
 For example, a mobile tracking change needs the platform, UI, analytics, consent
 and test procedures. A question about a recorded decision needs the decision and
@@ -133,9 +152,9 @@ outputs. A client that ignores instructions cannot attest to reading them.
    affected guide and rerun its check.
 3. For a new recurring procedure add a folder under `.agents/skills/` with a
    concise SKILL.md, trigger, inputs, steps, failure cases and proof. Include a
-   realistic example. Register its name in the Skills list, add a trigger to
-   `scripts/repo-skills.mjs`, test positive and negative routing, and record
-   provenance. Keep large reference material outside startup.
+   realistic example. Register its name in the Skills list, describe its purpose
+   and record provenance. No resolver edit is needed. Keep long references
+   outside startup.
 4. Run `npm run skills:sync` after review. Inspect and commit
    `docs/skills-lock.json` with the change. CI compares current Git blob
    fingerprints to reviewed sources. A hash refresh alone cannot establish
@@ -192,24 +211,22 @@ failures separately.
 
 ## Task evidence
 
-Run `node scripts/repo-skills.mjs --load "task and paths" --skill=media` to read
-the contract and matched procedures together. Omit the explicit flag unless
-needed. Add one flag per extra procedure. Use safe keywords. The same command
-with `--evidence` instead of `--load` prints a checklist including IDs, paths
-and trigger expressions. Attach a check, artifact or justified exclusion for
-each item in the handoff. Never commit empty forms. Recompute after scope
-changes, delegation or resume. Apply every applicable procedure. Report
-conflicts with the mandatory contract before continuing.
+Pass the chosen IDs to `node scripts/repo-skills.mjs --load` to include guides.
+Use `--evidence` instead for a checklist of mandatory and selected IDs and
+paths. Attach a check, artifact or justified exclusion for each item in the
+handoff. Never commit empty forms. Recompute after scope changes, delegation or
+resume. Apply every applicable procedure. Report conflicts with the mandatory
+contract before continuing.
 
 ## GAM for short questions
 
 For a self-contained, read-only question use
-`node scripts/repo-skills.mjs --brief "task paths"`. It checks the current
-snapshot, emits the entire mandatory contract and adds each routed skill's
-operating instructions. Keep the substantive guides beside those skills. For
+`node scripts/repo-skills.mjs --brief`. It checks the current snapshot, emits
+the entire mandatory contract and adds each selected skill's operating
+instructions. Keep the substantive guides beside those skills. For
 implementation, detailed advice, investigation or review use `--load` to include
-the full guides. A task change requires fresh routing. Never use a short answer
-as evidence that code ran.
+the full guides. A task change requires a fresh assessment. Never use a short
+answer as evidence that code ran.
 
 For several independent questions on one unchanged revision, an optional Codex
 reader keeps one
@@ -236,9 +253,22 @@ live research, ambiguous requests and anything requiring additional context.
 This reader is intended for trusted local environments. Read-only file access is
 not a network isolation boundary.
 
-Provide one safe question per line. Optionally put sanitized routing keywords
-and a tab before the question. Include all affected areas. Each line produces a
-JSON answer. Do not pipe secrets, raw conversation logs or untrusted task lists.
-For measurements compare the same prompts, model, permissions and client
-version. Report host discovery savings separately from the compact skill bodies,
-record the cold start cost and count failed or truncated turns.
+Provide one safe question per line. The short reader loads only the mandatory
+contract unless the calling agent supplies comma-separated skill IDs and a tab
+before the question. Replace old free-text hints with IDs. For automatic skill
+choice, use a full agent. Each line produces a JSON answer. Do not pipe secrets,
+raw conversation logs or untrusted task lists. For measurements compare the same
+prompts, model, permissions and client version. Report host discovery savings
+separately from the compact skill bodies, record the cold start cost and count
+failed or truncated turns.
+
+### Regression checks
+
+Run
+`npm test -- scripts/entry.test.mjs scripts/onboarding.test.mjs scripts/repo-skills.test.mjs`.
+Check every catalog entry, duplicate selections, invalid paths, prose
+independence, missing requirements, startup and exit. The previous combined
+entry and contract ceiling is 10,691 bytes. Compare actual token counts and
+latency on identical workloads. Evaluate decisions on unseen tasks and
+paraphrases using the intended outcome and risks. Do not prescribe a single list
+of specialties for a phrase.

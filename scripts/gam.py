@@ -20,9 +20,9 @@ def catalog_args(home, root):
     return ["-c", "skills.config=[" + ",".join(sorted(entries)) + "]"] if entries else []
 
 
-def brief(task):
+def brief(skills=()):
     return subprocess.check_output(
-        ["node", "scripts/repo-skills.mjs", "--brief", "Query " + task], cwd=ROOT, text=True,
+        ["node", "scripts/repo-skills.mjs", "--brief", *("--skill=" + name for name in skills)], cwd=ROOT, text=True,
     )
 
 
@@ -114,8 +114,8 @@ def main():
                 question = line.strip()
                 if not question:
                     continue
-                route, sep, text = question.partition("\t")
-                context = brief(route)
+                selection, sep, text = question.partition("\t")
+                context = brief(selection.split(",") if sep else ())
                 if sep:
                     question = text
                 prompt = "Read-only guidance. No tools or actions. Lead with the answer. Use the fewest words that preserve the decision, test and risk. Flag missing evidence.\n"

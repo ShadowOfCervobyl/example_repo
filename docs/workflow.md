@@ -41,6 +41,12 @@ answer first; ask only what changes the work.
 Phase 0 fills the `product/` files with questions like these, one file at a time
 (skill `product-definition`).
 
+## Read-only close
+
+Check evidence against the question. Confirm the working tree matches entry,
+remove only your own temporary artifacts and report unresolved differences.
+State limitations. Never claim edits, passing checks or approval without proof.
+
 ## Session loop
 
 Each session starts and ends as `AGENTS.md` (Session) says (skill

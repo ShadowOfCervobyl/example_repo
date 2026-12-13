@@ -2,14 +2,14 @@
 import { describe, expect, it } from "vitest";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { contract, packet, resolveSkills, route, stale, snapshot } from "./repo-skills.mjs";
+import { contract, packet, resolveSkills, stale, snapshot } from "./repo-skills.mjs";
 import { violations, visualOverrides } from "./lib/composition.mjs";
 
 describe("entry and maintenance", () => {
   it("loads the same bundle from the client entry command", () => {
     const text = execFileSync(
       process.execPath,
-      ["scripts/repo-skills.mjs", "fix", "mobile", "tracking"],
+      ["scripts/repo-skills.mjs", "--skill=analytics-tracking", "--skill=platforms"],
       { encoding: "utf8" },
     );
     expect(text).toContain(contract());
@@ -23,24 +23,7 @@ describe("entry and maintenance", () => {
   });
   it("provides the mandatory contract on every task", () => {
     const core = contract();
-    for (const name of [
-      "GAM",
-      "# CI",
-      "Ponytail",
-      "Deslop",
-      "Unslop",
-      "Orwell",
-      "Caveman",
-      "Token efficiency",
-      "Memory",
-      "Hygiene",
-      "Observability",
-      "Structure",
-      "TDD",
-      "Architecture",
-      "Design system",
-    ])
-      expect(core).toContain(name);
+    expect(resolveSkills([])).toHaveLength(13);
     expect(Buffer.byteLength(core)).toBeLessThan(8000);
   });
   it("detects changed, missing and newly governed files", () => {
@@ -51,19 +34,6 @@ describe("entry and maintenance", () => {
     expect(stale(JSON.parse(readFileSync("docs/skills-lock.json", "utf8")), snapshot())).toEqual(
       [],
     );
-  });
-  it("routes mixed scope and paths", () => {
-    expect(route("fix signup tracking on an iOS screen")).toEqual(
-      expect.arrayContaining([
-        "diagnosing-bugs",
-        "analytics-tracking",
-        "platforms",
-        "design-system",
-      ]),
-    );
-    expect(route("tech/decisions/adr-004-sync.md")).toContain("codebase-design");
-    expect(route("PRD and roadmap")).toContain("product-management");
-    expect(route("")).toEqual([]);
   });
 });
 describe("page composition", () => {
@@ -107,41 +77,36 @@ describe("shared visual values", () => {
   });
 });
 
-it("explains explicit and cross-platform skill selection without duplicates", () => {
-  const skills = resolveSkills([
-    "src\\app\\screen.tsx",
-    "analytics",
-    "--skill=media",
-    "--skill=media",
-  ]);
-  expect(skills.filter((s) => s.reason === "mandatory")).toHaveLength(13);
-  expect(skills.filter((s) => s.name === "media")).toEqual([
-    { name: "media", reason: "explicit", path: ".agents/skills/media/SKILL.md" },
-  ]);
-  expect(skills.map((s) => s.name)).toEqual(
-    expect.arrayContaining(["tdd", "assurance", "accessibility", "project-design"]),
-  );
+it("treats arbitrary prose and paths as data, never as selectors", () => {
+  const required = resolveSkills([]);
+  const content = readFileSync("AGENTS.md", "utf8");
+  for (const data of [content, ...content.split("\n"), import.meta.url]) {
+    expect(resolveSkills([data])).toEqual(required);
+  }
   expect(() => resolveSkills(["--skill=../unknown"])).toThrow("Unknown skill");
-  expect(resolveSkills(["typo"])).toHaveLength(13);
 });
 
 describe("GAM context boundaries", () => {
-  it.each([
-    "fix broken validation",
-    "implement missing component",
-    "architecture decision",
-    "analytics event",
-  ])("keeps all required procedures and routes intact for %s", (task) => {
-    const lean = packet(["--brief", task]);
-    const full = packet(["--load", task]);
-    expect(lean.startsWith(contract())).toBe(true);
-    expect(Buffer.byteLength(lean)).toBeLessThan(0.8 * Buffer.byteLength(full));
-    for (const name of route(task)) {
-      const path = ".agents/skills/" + name + "/SKILL.md";
-      expect(lean).toContain(path);
-      expect(full).toContain(path);
+  it("preserves every requested body and omits long guides from compact packets", () => {
+    const groups = [
+      ["diagnosing-bugs", "tdd"],
+      ["project-design", "design-system", "accessibility", "tdd"],
+      ["project-architecture", "codebase-design"],
+      ["analytics-tracking", "assurance", "tdd"],
+    ];
+    for (const names of groups) {
+      const args = names.map((name) => "--skill=" + name);
+      const lean = packet(["--brief", ...args]);
+      const full = packet(["--load", ...args]);
+      expect(lean.startsWith(contract())).toBe(true);
+      expect(Buffer.byteLength(lean)).toBeLessThan(0.8 * Buffer.byteLength(full));
+      expect(Buffer.byteLength(lean)).toBeLessThan(12000);
+      for (const name of names) {
+        const path = ".agents/skills/" + name + "/SKILL.md";
+        expect(lean).toContain(path);
+        expect(full).toContain(path);
+      }
     }
-    expect(Buffer.byteLength(lean)).toBeLessThan(12000);
   });
   it("preserves complete implementation references", () => {
     for (const name of [

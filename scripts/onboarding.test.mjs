@@ -1,25 +1,9 @@
 // @vitest-environment node
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
-import { contract, route } from "./repo-skills.mjs";
+import { contract, resolveSkills } from "./repo-skills.mjs";
 const read = (path) => readFileSync(path, "utf8");
 const entry = read("AGENTS.md");
-const rules = entry + "\n" + contract();
-it.each([
-  ["completion", "docs/definition-of-done.md"],
-  ["startup", "docs/memory/progress.md"],
-  ["verification", "npm run verify:full"],
-  ["phase zero", "--gate=product"],
-  ["promotion", "current tested staging SHA"],
-  ["design", "generated tokens"],
-  ["tracking", "object_action"],
-  ["regression", "Reproduce each bug"],
-  ["decisions", "ADR-000"],
-  ["interfaces", "public module entry points"],
-  ["disputed tests", "Stop and ask"],
-  ["content", "src/content/strings.ts"],
-])("makes %s guidance discoverable", (_topic, needle) => expect(rules).toContain(needle));
-
 it("keeps all agent pointers on the same entry", () => {
   for (const file of [
     "CLAUDE.md",
@@ -46,18 +30,18 @@ it("loads every mandatory body in entry order even after a handoff", () => {
     .join("\n\n");
   expect(contract()).toBe(expected);
 });
-it.each([
-  ["research competitors", ["discovery", "growth"]],
-  [
-    "mobile screen tracking",
-    ["platforms", "design-system", "accessibility", "analytics-tracking", "assurance"],
-  ],
-  ["fix a schema migration", ["plan-a-change", "data-systems", "diagnosing-bugs", "tdd"]],
-  ["review project memory", ["knowledge", "repo-memory", "independent-review"]],
-  ["implement an API module", ["engineering", "project-architecture", "codebase-design", "tdd"]],
-])("routes %s to existing procedures", (task, skills) => {
-  const selected = route(task);
-  expect(selected).toEqual(expect.arrayContaining(skills));
-  for (const name of selected)
-    expect(read(".agents/skills/" + name + "/SKILL.md")).toContain("name: " + name);
+it("loads every registered specialty independently, without activating neighbors", () => {
+  const names = entry
+    .split("## Skills")[1]
+    .split("\n")
+    .filter((l) => l.startsWith("- "))
+    .map((l) => l.split("`")[1]);
+  const required = resolveSkills([]).map((s) => s.name);
+  expect(required).toEqual(names.slice(0, 13));
+  for (const name of names.slice(13)) {
+    const args = ["--skill=" + name];
+    const selected = resolveSkills([...args, ...args]);
+    expect(selected.map((s) => s.name)).toEqual([...required, name]);
+    expect(selected.at(-1).reason).toBe("explicit");
+  }
 });

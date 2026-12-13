@@ -2,14 +2,22 @@
 
 ## Session
 
-Every agent and reviewer loads the complete contract at entry and after
-compaction. Run `npm run --silent agent -- "task paths"` or read the first
-thirteen skills below in full. Read all applicable task skills and the relevant
-project guides. Recheck scope and report gaps.
+Every agent and reviewer starts here, including after compaction. First call:
+`npm run --silent agent -- --start`, appending one `--skill=ID` per relevant
+specialty below. Decide from the whole conversation, desired outcome, risks and
+project state. Never match words or pass the prompt. Simple lookups need only
+the core. Reuse returned skills and context. Open applicable guides. Reassess as
+evidence changes and read additional skills directly. Check current phase in
+`docs/development-plan.md` and latest `docs/memory/progress.md` if incomplete.
 
-Read the current phase of `docs/development-plan.md`, the latest
-`docs/memory/progress.md`, status and recent commits. End with
-`docs/workflow.md` and hygiene.
+Without a runner read the first thirteen skills and both documents, check status
+and recent commits. On startup failure inspect error and status. Missing or
+unreadable mandatory skill? Reply BLOCKED, name it and stop. No answer, edits,
+sync or promotion.
+
+Finish with hygiene and `docs/workflow.md`. Last read-only call MUST run the
+returned --close command (includes checklist) or compare git status against
+entry manually. Report unexpected changes. Preserve others’ work.
 
 ## Modes
 
@@ -73,8 +81,7 @@ prompt initiator.
 
 ## Skills
 
-Read SKILL.md in each applicable folder under `.agents/skills/`. The command
-suggests specialties. The mandatory skills govern conflicts.
+First thirteen mandatory. Choose others by purpose. Mandatory rules prevail.
 
 - `gam`
 - `repo-skills`
