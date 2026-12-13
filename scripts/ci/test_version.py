@@ -108,3 +108,53 @@ class VersionTests(unittest.TestCase):
         self.git("tag", "-f", "v1.0.0", base)
         with self.assertRaises(ValueError):
             version.release(self.root, "v1.0.1", True)
+
+    def test_project_skill_handoff_in_index_and_ci(self):
+        progress = self.root / "docs/memory/progress.md"
+        progress.parent.mkdir(parents=True)
+        entry = ("## 2026-12-13: Stack\n\n- Status: partial\n- Done: Pinned runtime\n"
+                 "- Evidence: Verified version\n- Next: Review\n- Open: Approval")
+        progress.write_text("# Progress\n\n" + entry)
+        self.stage("0.2.5")
+        base = self.commit()
+        skill = self.root / ".agents/skills/project-stack/SKILL.md"
+        skill.parent.mkdir(parents=True)
+        skill.write_text("stack")
+        self.stage("0.2.6")
+        updated = "# Progress\n\n" + entry.replace("Pinned runtime", "Documented runtime") + "\n\n" + entry
+        progress.write_text(updated)
+        with self.assertRaisesRegex(ValueError, "progress.md"):
+            version.staged(self.root)
+        bad = self.commit()
+        with self.assertRaisesRegex(ValueError, "progress.md"):
+            version.ci(self.root, {"before": base, "after": bad})
+        self.git("reset", "--soft", base)
+        for text in ("# Progress", updated.replace("partial", "invalid"),
+                     updated.replace("Documented", "Pinned"), "# Progress\n\n## New\n\n" + entry):
+            progress.write_text(text)
+            self.git("add", ".")
+            with self.assertRaisesRegex(ValueError, "progress.md"):
+                version.staged(self.root)
+        progress.write_text(updated)
+        self.git("add", ".")
+        version.staged(self.root)
+        good = self.commit()
+        version.ci(self.root, {"pull_request": {"base": {"sha": base}, "head": {"sha": good}}})
+        skill.unlink()
+        self.stage("0.2.7")
+        with self.assertRaisesRegex(ValueError, "progress.md"):
+            version.staged(self.root)
+        # Neither deleting the latest entry nor reordering old ones creates a handoff.
+        older = "# Progress\n\n" + entry
+        for text in (older, older + "\n\n" + entry.replace("Pinned", "Documented"),
+                     older + "\n\n" + updated,
+                     updated.replace("partial", "partial\n- Status: done", 1)):
+            with self.subTest(progress=text):
+                progress.write_text(text)
+                self.git("add", ".")
+                with self.assertRaisesRegex(ValueError, "progress.md"):
+                    version.staged(self.root)
+                tip = self.commit()
+                with self.assertRaisesRegex(ValueError, "progress.md"):
+                    version.ci(self.root, {"before": good, "after": tip})
+                self.git("reset", "--soft", good)

@@ -23,49 +23,79 @@ The generated skills snapshot is a freshness check and grants no permission.
 
 ## Trusted setup
 
-The owner controls an external Ed25519 signing identity. Prefer a separate
-hardware-backed key with user presence. Never give the agent signing access. The
-owner pins only the public key in global Git configuration (`gam.ownerKey`) and
-in the protected GitHub repository variable `GAM_OWNER_KEY`. Leave these unset
-to deny all shared changes. Never accept a public key supplied by a proposed
-patch. A new clone needs Python 3 and OpenSSH with signature support. Install
-the hooks as described in `docs/git-and-ci.md`. Trust the initial baseline only
-after owner review.
+AbyssLabs owners administer the private signing site separately. Cloudflare
+Access limits page access. Every protected change requires a WebAuthn signature.
+The agent must never enroll, sign, replace trust settings or receive a private
+key. Use Python 3, OpenSSL and the hooks in docs/git-and-ci.md.
+
+On the private page at https://sign.abysslabs.io, the owner enters the exact
+GitHub owner/repository, creates a passkey in Passwords and saves
+public-pin.json. Use the same synced credential across devices. Independently
+verify the public pin, then install its single-line JSON in GitHub Actions
+variable GAM_PASSKEY and locally on each development machine. Keep one pin per
+repository in global Git. Local checks use the GitHub origin. CI uses
+GITHUB_REPOSITORY. Missing trust blocks protected changes. Do not copy trust
+from a template.
+
+```sh
+git config --global --add gam.passkey "$(cat ../public-pin.json)"
+```
+
+## Migration
+
+The old committed verifier alone controls installation. Review the full patch
+and independently reproduce its request using the command below. For this
+transition only, use the existing owner key and gam-owner-v1 namespace on the
+old request. Stage .github/gam-approval.sig, sync the snapshot and verify with
+the old base. Retain GAM_OWNER_KEY while CI still uses the old verifier. An
+existing SSH signature cannot approve edits under the new verifier.
 
 ## Approved changes
 
-1. After explicit permission, start at current staging. Format and stage just
-   the intended changes. Review the complete staged diff. Keep one protected
-   change in one commit per PR.
-2. Generate the request using the committed verifier from the repository root.
-   Send the owner the base, readable diff and request for independent review.
-   Keep the request outside the checkout.
-3. The owner independently reproduces the request, checks it byte for byte
-   against the proposed diff and signs it on the trusted machine. The agent must
-   never sign, provision its own key or edit trust settings.
-4. Save the detached signature at .github/gam-approval.sig, stage it, refresh
-   the skill snapshot and run verification. The signature is public evidence. A
-   changed base or protected delta requires fresh approval. Include the version
-   bump. Never reuse approval on a different revision.
-
-Request generation and verification use these commands.
+1. Start from current staging after explicit permission. Bump the version,
+   format, stage and review the full diff. Keep one protected commit per PR.
+2. On a trusted checkout, independently generate the exact request with the
+   committed guard. Inspect the base, repository, credential and protected file
+   modes and blob IDs against the patch. Keep the request outside the checkout.
+3. Choose that file on the private page, confirm the review and sign with your
+   passkey. Transfer gam-approval.json to .github/gam-approval.json and stage
+   it. The proof is public. Refresh the snapshot and verify before committing.
 
 ```sh
 git show HEAD:scripts/ci/gam_guard.py | python3 -I -B - request > ../gam-request.json
-# Owner only, after independently reproducing the request
-ssh-keygen -Y sign -f "$OWNER_KEY" -n gam-owner-v1 ../gam-request.json
-# Agent, after receiving and staging the owner's detached signature
+# After owner approval
+git add .github/gam-approval.json
 node scripts/repo-skills.mjs --sync
 node scripts/repo-skills.mjs --check
 ```
 
+The challenge hashes a domain separator, issuance time, random nonce and raw
+request. The verifier checks the pinned P-256 key, exact site and relying party,
+user presence and verification. Repeated verification of the same protected
+delta on the same base is allowed for 24 hours. Rebase, protected edits or
+expiry require a new approval. Complete promotion within this window.
+
+## Recovery only
+
+Keep the offline Ed25519 public key in global Git gam.ownerKey. If access is
+lost, the owner enrolls a replacement, reviews both pins and signs only the
+replacement request on a trusted machine. Use OpenSSH with signature support.
+
+```sh
+git show HEAD:scripts/ci/gam_guard.py | python3 -I -B - recovery-request ../new.json > ../rotation.json
+ssh-keygen -Y sign -f "$OWNER_KEY" -n gam-recovery-v1 ../rotation.json
+git show HEAD:scripts/ci/gam_guard.py | python3 -I -B - recover ../new.json ../rotation.json.sig
+```
+
+Only after successful verification, manually replace that repository's pin in
+global Git and GitHub with the verified **to** object. This command changes no
+settings and grants no code approval. Administrator control of those settings
+can bypass rotation checks. Restrict it separately.
+
 ## Boundaries
 
-The resolver and commit hook check the working tree and index against HEAD. CI
-uses the base revision's policy for incoming commits and the combined diff. Use
-a trusted external required workflow and separate administration if contributors
-can change workflows or control their checkout. Git hooks cannot prevent raw
-writes or prove who typed a prompt. An agent with control of the signing key,
-global Git settings or CI administration is outside the trust boundary. Never
-give agents those privileges. Protect the original baseline and enrollment
-separately for every generated repository.
+Hooks check the index and working tree. CI checks incoming commits and the PR
+delta using the base verifier. Use independent required workflows where agents
+can edit workflows. Git cannot prevent raw writes or attest to conversations.
+Keep the signing site, account administration and enrollment independent of
+project agents. Never publish the private link or put it in a repository.

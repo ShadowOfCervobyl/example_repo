@@ -47,6 +47,7 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
           TIP: ${{ github.event.pull_request.head.sha || github.sha }}
           MODE: ${{ github.event_name == 'pull_request' && 'squash' || 'range' }}
+          GAM_PASSKEY: ${{ vars.GAM_PASSKEY }}
           GAM_OWNER_KEY: ${{ vars.GAM_OWNER_KEY }}
         run: |
           if [[ -n "$BASE" && "$BASE" != 0000000000000000000000000000000000000000 ]]; then

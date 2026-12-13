@@ -18,6 +18,9 @@ const core = [
   "token-efficiency",
   "repo-memory",
   "context-budget",
+  "skill-creator",
+  "grill-me",
+  "handoff",
 ];
 const lock = "docs/skills-lock.json";
 const read = (path) => readFileSync(path, "utf8");
@@ -119,13 +122,13 @@ export function stale(before, after) {
 export function packet(args) {
   const task = resolveSkills(args).slice(core.length);
   const blocks = [contract(), "Task skills: " + task.map((s) => s.name).join(", ")];
-  if (args.includes("--start") || args.includes("--load") || args.includes("--brief")) {
-    for (const skill of task) {
-      const guide = skill.path.replace("SKILL.md", "guide.md");
-      blocks.push(skill.path + "\n" + body(skill.name).replaceAll("(guide.md)", "(" + guide + ")"));
-      if (args.includes("--load") && existsSync(guide)) blocks.push(read(guide));
-    }
+  for (const skill of task) {
+    const guide = skill.path.replace("SKILL.md", "guide.md");
+    blocks.push(skill.path + "\n" + body(skill.name).replaceAll("(guide.md)", "(" + guide + ")"));
+    if (args.includes("--load") && existsSync(guide)) blocks.push(read(guide));
   }
+  if (args.includes("--load") && args.includes("--skill=skill-creator"))
+    blocks.push(read(".agents/skills/skill-creator/guide.md"));
   return blocks.join("\n\n") + "\n";
 }
 
@@ -239,6 +242,7 @@ function approved() {
 }
 
 function main(args) {
+  const reader = args[0] === "--reader" ? state().digest : null;
   const missing = core.filter(invalidSkill);
   if (missing.length) {
     console.error(JSON.stringify({ status: "blocked", revision: currentRevision(), missing }));
@@ -255,6 +259,10 @@ function main(args) {
     process.exitCode = 1;
   }
   if (process.exitCode || args[0] === "--check") return;
+  emitPacket(args, reader);
+}
+
+function emitPacket(args, reader) {
   if (args.includes("--evidence")) {
     const skills = resolveSkills(args);
     process.stdout.write(
@@ -267,6 +275,10 @@ function main(args) {
     return;
   }
 
+  if (reader) {
+    process.stdout.write(JSON.stringify({ context: packet(args), close: "--close=" + reader }));
+    return;
+  }
   process.stdout.write(packet(args));
   if (args.includes("--start")) process.stdout.write(context());
 }

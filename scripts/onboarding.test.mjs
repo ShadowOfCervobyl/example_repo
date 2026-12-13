@@ -4,6 +4,7 @@ import { expect, it } from "vitest";
 import { contract, resolveSkills } from "./repo-skills.mjs";
 const read = (path) => readFileSync(path, "utf8");
 const entry = read("AGENTS.md");
+const mandatoryCount = 16;
 it("keeps all agent pointers on the same entry", () => {
   for (const file of [
     "CLAUDE.md",
@@ -18,7 +19,7 @@ it("loads every mandatory body in entry order even after a handoff", () => {
     .split("## Skills")[1]
     .split("\n")
     .filter((l) => l.startsWith("- "))
-    .slice(0, 13)
+    .slice(0, mandatoryCount)
     .map((l) => l.split("\x60")[1]);
   const expected = names
     .map((name) =>
@@ -37,8 +38,8 @@ it("loads every registered specialty independently, without activating neighbors
     .filter((l) => l.startsWith("- "))
     .map((l) => l.split("`")[1]);
   const required = resolveSkills([]).map((s) => s.name);
-  expect(required).toEqual(names.slice(0, 13));
-  for (const name of names.slice(13)) {
+  expect(required).toEqual(names.slice(0, mandatoryCount));
+  for (const name of names.slice(mandatoryCount)) {
     const args = ["--skill=" + name];
     const selected = resolveSkills([...args, ...args]);
     expect(selected.map((s) => s.name)).toEqual([...required, name]);

@@ -5,44 +5,30 @@ docs/gam-approval.md.
 
 ## Session
 
-All agents start here, also after compaction:
-`npm run --silent agent -- --start`, appending one `--skill=ID` per relevant
-specialty. Select by context, outcome and risk. Never match words or pass the
-prompt. Simple lookups need only core. Read applicable guides and reassess as
-evidence changes. Check phase in `docs/development-plan.md` and latest
-`docs/memory/progress.md` if incomplete.
+Start and resume with `npm run --silent agent -- --start`, appending one
+`--skill=ID` per need. Choose by context and risk. Never match words or pass the
+prompt. Read relevant guides. Reassess with
+`node scripts/repo-skills.mjs --skill=ID`. Check phase in
+`docs/development-plan.md` and latest `docs/memory/progress.md` if incomplete.
 
-Without a runner read the first thirteen skills and both documents, check status
-and recent commits. On startup failure inspect error and status. Missing or
-unreadable mandatory skill? Reply BLOCKED, name it and stop. No answer, edits,
-sync or promotion.
+No runner? Read all sixteen and both docs. Check status and recent commits.
+Missing or unreadable mandatory skill? Reply BLOCKED, name it and stop. No
+answer, edits, sync or promotion.
 
-Every task ends with hygiene and `docs/workflow.md`. Check duplicates and
-residue. Run --close last for read-only work. Without a runner check manually
-against entry. Report unexpected changes. Preserve others’ work.
-
-## Modes
+Finish with hygiene and `docs/workflow.md`. Check duplicates and residue. Run
+--close last for read-only work. Without a runner check manually against entry.
+Report unexpected changes. Preserve others’ work.
 
 Answer read-only. State one criterion for a small change. Otherwise agree a plan
 in `docs/plans/`.
 
-## Phases
+Apply and verify GitHub protections before phase 0. Follow
+`docs/development-plan.md` and `docs/guardrails.md`. Require product sign-off
+and `npm run check:docs -- --gate=product` before architecture.
 
-Before phase 0, agents must apply and verify GitHub protections (CI skill).
-
-0. Define. User sign-off and `npm run check:docs -- --gate=product`.
-1. Architect. Agree ADRs, design and tests.
-2. Build tested slices.
-3. Verify independently.
-4. Sign off and commit.
-5. Launch when authorized. Review outcomes.
-
-## MUST
-
-Follow the master plan, mandatory skills and `docs/guardrails.md`. Commit
-locally on feature branches from staging. Use public module interfaces,
-registered components and `src/content/strings.ts`. After token changes run
-`npm run tokens:build`.
+Use public module interfaces, registered components and
+`src/content/strings.ts`. Run `npm run tokens:build` after token changes. Commit
+on local features from staging.
 
 ## MUST NOT
 
@@ -53,15 +39,11 @@ registered components and `src/content/strings.ts`. After token changes run
 - Read secret environment files, commit secrets, hardcode styling or edit
   generated bindings.
 
-## Commands
-
-`npm ci`, `npm run dev`, `npm run verify` for feedback. Require
-`npm run verify:full` before completion.
+Run `npm run verify:full` before completion.
 
 ## Definition of done
 
-All 14 in `docs/definition-of-done.md` apply. Require explicit acceptance by the
-prompt initiator.
+Require initiator acceptance. See `docs/definition-of-done.md`.
 
 1. **Built to plan.**
 2. **Conventions followed.**
@@ -78,14 +60,9 @@ prompt initiator.
 13. **Committed; pushed only when told.**
 14. **Evidence for every claim.**
 
-## Docs index
-
-`docs/agent-tools.md`, `docs/start-a-new-project.md`,
-`docs/context-and-memory.md`, `docs/git-and-ci.md`.
-
 ## Skills
 
-First thirteen mandatory. Select by purpose. Discover project-* locally.
+First sixteen mandatory. Select by purpose. Discover project-* locally.
 
 - `gam`
 - `repo-skills`
@@ -100,6 +77,9 @@ First thirteen mandatory. Select by purpose. Discover project-* locally.
 - `token-efficiency`
 - `repo-memory`
 - `context-budget`
+- `skill-creator`
+- `grill-me`
+- `handoff`
 - `project-architecture`
 - `project-stack`
 - `project-design`

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { contract, packet, resolveSkills, stale, snapshot } from "./repo-skills.mjs";
 import { violations, visualOverrides } from "./lib/composition.mjs";
 
@@ -16,6 +16,21 @@ describe("entry and maintenance", () => {
     expect(text).toContain("analytics-tracking");
     expect(text).toContain("platforms");
   });
+  it("delivers the full instructions for each standalone selection", () => {
+    for (const entry of readdirSync(".agents/skills", { withFileTypes: true })) {
+      if (!entry.isDirectory()) continue;
+      const id = entry.name;
+      const file = ".agents/skills/" + id + "/SKILL.md";
+      const instructions = readFileSync(file, "utf8")
+        .split("\n---\n")
+        .slice(1)
+        .join("\n---\n")
+        .trim()
+        .replaceAll("(guide.md)", "(.agents/skills/" + id + "/guide.md)");
+      expect(instructions).toBeTruthy();
+      expect(packet(["--skill=" + id]).includes(instructions), id).toBe(true);
+    }
+  });
   it("checks the live project without writing", () => {
     expect(
       execFileSync(process.execPath, ["scripts/repo-skills.mjs", "--check"], { encoding: "utf8" }),
@@ -23,7 +38,16 @@ describe("entry and maintenance", () => {
   });
   it("provides the mandatory contract on every task", () => {
     const core = contract();
-    expect(resolveSkills([])).toHaveLength(13);
+    expect(resolveSkills([])).toHaveLength(16);
+    for (const id of ["skill-creator", "grill-me", "handoff"]) {
+      expect(resolveSkills([])).toContainEqual(
+        expect.objectContaining({ name: id, reason: "mandatory" }),
+      );
+    }
+    const guide = readFileSync(".agents/skills/skill-creator/guide.md", "utf8");
+    expect(packet(["--load", "--skill=skill-creator"])).toContain(guide);
+    expect(packet(["--start"])).not.toContain(guide);
+    expect(Buffer.byteLength(core) + readFileSync("AGENTS.md").length).toBeLessThanOrEqual(10691);
     expect(Buffer.byteLength(core)).toBeLessThan(8000);
   });
   it("detects changed, missing and newly governed files", () => {

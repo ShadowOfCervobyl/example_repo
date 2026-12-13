@@ -90,6 +90,12 @@ session needs it.
 
 ## Progress entries
 
+When adding, changing, moving or deleting a project skill, stage the newest
+entry with the skill and the version bump. The commit hook and CI compare the
+newest entry with all entries in the parent. Include every field below and use
+one status value. An unstaged note, an edited heading alone or a later commit
+cannot supply the missing handoff. Reviewers still check the facts.
+
 `docs/memory/progress.md` holds one entry per session, newest first, right under
 the title. Write what the next session needs, not a diary; git keeps the
 history.
