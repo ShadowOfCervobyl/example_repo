@@ -254,6 +254,7 @@ class Gates(unittest.TestCase):
                 input=json.dumps(dict(state,ui=ui)),text=True,capture_output=True)
             if ui == state["runtime"]:
                 self.assertEqual(result.returncode,0,result.stderr)
+                self.assertIn("ARTEX ", result.stderr)
                 names={row["name"] for row in json.loads(result.stdout)}
                 self.assertTrue({"gam","orwell-writing","security-review","anton","matej","project-personas"} <= names)
             else:

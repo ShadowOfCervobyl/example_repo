@@ -38,8 +38,9 @@ authorizes a particular patch. The
 47 profiles, tested decisions and limitations. The weekly workflow reports
 changes only. Before committing, follow
 [the ARTEX evidence guide](docs/assessment.md). Every project needs a fresh
-scope decision. Applicable projects require a privately issued, independently
-verified closure statement.
+scope decision. The agent reports the evidence status at startup. An approved
+exemption remains valid while scope and exposure match. Applicable projects
+require a privately issued, independently verified closure for the exact tree.
 
 ## Quick start
 

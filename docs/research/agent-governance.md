@@ -225,5 +225,7 @@ and
 inform the separation of private reports, public statements and CI trust
 settings. Require
 [protected branch checks](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)
-before promotion. See docs/assessment.md for the seven-day evidence lifetime, a
-template policy choice. Verify the trust boundary again for each deployment.
+before promotion. Version 0.3.1 applied its seven-day limit to both types of
+evidence. Version 0.3.2 keeps that limit only for independent closure
+statements. See docs/assessment.md for scope-based reassessment. Verify the
+trust boundary again for each deployment.

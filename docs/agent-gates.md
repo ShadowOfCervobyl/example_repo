@@ -76,7 +76,8 @@ implementation and retesting. No response means pending. Never downgrade
 security, accessibility requirements or missing rights to optional feedback. Run
 security-review independently for every change. Stop for every open finding, fix
 it and rerun before commit and push. Check independent ARTEX evidence or the
-initiator’s exact-tree scope decision under docs/assessment.md on every release.
+initiator’s approved scope under docs/assessment.md. Tell the user at entry if
+delivery evidence is pending. Reassess whenever scope or exposure changes.
 
 Record mandatory issues in blockers until resolved and retested. They must all
 be closed. Mark each remaining suggestion optional, cite its session ID and

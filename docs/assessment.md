@@ -1,81 +1,133 @@
 # ARTEX evidence before delivery
 
-Start by describing the project to the prompt initiator. Record the deployed
-surfaces, architecture and trust boundaries, sign-in and roles, externally
-reachable APIs, and sensitive data in a private decision log. Include the scope,
-reviewer, date, rationale and relevant environment. Revisit these facts after
-changes. Treat exposure, privileged actions or sensitive data as reasons for
-independent assessment. Ask when uncertain and stop until resolved. Absence of a
-known API alone cannot establish non-applicability.
+Start the review when you start the project. Agent startup shows the evidence
+status for HEAD. If it says delivery is pending, tell the initiator immediately
+what is missing. You can still work on setup, fixes and evidence collection.
+Commits, pushes and required CI checks stay blocked until the evidence passes.
 
-The undeployed sample page and native starters illustrate a project without a
-live service, authenticated account, API or sensitive-data workflow. This
-example is never proof of a scope decision. Clones have no local decision.
-Exports must start their own assessment.
+| Situation                                                          | What to do                                                                                                                 |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| New project, changed scope or exposure, or uncertain facts         | Review applicability with the initiator. Stop delivery until resolved.                                                     |
+| Human-approved non-applicability, same project, scope and exposure | Continue. No calendar renewal is needed.                                                                                   |
+| Applicable project                                                 | Arrange independent review externally. Require signed closure for this scope and the exact tree, issued within seven days. |
+| Any open or unverified finding                                     | Fix it and obtain independent verification. Every severity counts.                                                         |
 
-## Freeze the content
+A public copy starts without approval. The template's own decision never
+authorizes a new project. No job launches external testing. Keep reports,
+personal information and private keys outside Git and Actions variables.
 
-After formatting, tests, PM and user approval, stage every intended file. Run
-`python3 -I -B scripts/ci/assessment.py digest`. This is the SHA-256 of the full
-recursive Git tree listing, including names, modes and object IDs, for the exact
-index. It includes approval records. An edit changes the digest. A squash can
-preserve it. Check the actual merge tree again in CI.
+## 1. Review the project
 
-## Record the outcome
+Record deployment exposure, architecture and trust boundaries, authentication
+and roles, API reachability and sensitive data in a private decision log.
+Include the date, rationale, environment, reviewer and initiator's reply.
+Consider exposure, privileged actions and sensitive data reasons to seek
+independent assessment. Do not infer safety from a missing API alone.
 
-A designated custodian independent of the change author supplies a JSON array of
-current decisions outside the checkout. Use exactly one entry per tree. Use Unix
-time in seconds for issued. Entries expire after seven days, including scheduled
-checks. Renew by reassessing the decision. Retain the current staging and main
-entries while a separate candidate is under review.
+The deployment owner assigns a public identifier in the form
+`owner/repository@revision`. Use the actual GitHub repository and a new revision
+for every exposure change. For example, an undeployed starter might use
+`studio/example@undeployed-v1`. Record the same identifier in local Git config
+artex.exposure and the GitHub Actions repository variable ARTEX_EXPOSURE. CI
+checks the repository identity. The value carries no approval by itself.
 
-- If out of scope, explain why and obtain explicit human approval for that exact
-  content. Keep the dated reply and supporting facts privately. Only then may
-  the custodian supply a record with decision `user-approved-not-applicable`,
-  tree, issued, actor `prompt-initiator`, approvalRef (8 to 80 letters, digits,
-  dots, dashes or underscores identifying the private decision log) and reviewed
-  set to the ordered list ["exposure", "architecture", "authentication", "apis",
-  "data"]. A human scope decision cannot waive existing findings.
-- Otherwise require an independent ARTEX report for that content. Keep the full
-  report, findings and retest details private. Require a second review of all
-  fixes. Informational and low severity findings count too. Even one unresolved
-  or unverified item stops delivery. No report is imported or run.
-- For applicable work the independent authority supplies a closure statement
-  containing decision `applicable`, tree, issued, reportSha256 (lowercase digest
-  of the private report), complete, independent and allSeverities (all true),
-  total, fixed and verified (equal nonnegative integer counts). Its signature
-  field contains the armored OpenSSH signature over the other fields encoded as
-  compact JSON with sorted keys, ASCII escapes and no newline. Use namespace
-  `artex-closure-v1` and an independently trusted Ed25519 public key. The
-  authority must reconcile the full private report, scope, counts and
-  independent retests before issuing this statement. The validator checks the
-  attestation and cannot independently observe those facts.
+**Changes outside Git need an explicit signal.** Before changing hosting,
+ingress, access settings, privilege boundaries, data use or other scope facts,
+invalidate the old decision, update the exposure revision locally and in GitHub,
+and trigger CI manually. Update it even if no code changes. A deployment owner
+can automate that step in their own deployment process. Clear the setting while
+the scope is uncertain. CI also runs daily. A repository cannot observe a change
+that the environment never reports. Do not rely on an older green check after
+conditions change.
 
-Supply the array through local Git config artex.gate and the Actions repository
-variable ARTEX_GATE. For an applicable project use artex.key and ARTEX_KEY for
-the verified public key without comment. Never put a private key, report or
-personal information into Actions variables. They are readable by workflows. For
-a custodian-provided public decision file outside the repository use:
+## 2. Identify the candidate
+
+After formatting, stage all intended changes and run:
+
+```sh
+python3 -I -B scripts/ci/assessment.py scope
+python3 -I -B scripts/ci/assessment.py digest
+```
+
+The first command prints the scope fingerprint. It binds the project and
+exposure revision to tracked paths, modes, object types and content. Source,
+infrastructure, project requirements, dependencies, scripts, policy, workflow,
+skills and unclassified changes trigger reassessment. This conservative policy
+can also flag code changes that ultimately leave the decision unchanged.
+
+Ordinary non-executable files at these paths are excluded from scope:
+
+- README.md, docs/memory/progress.md and Markdown under docs/research/
+- docs/skills-lock.json, .github/gam-approval.json, .github/feature.json and
+  .github/review.json
+
+The scope check ignores release-number changes in native VERSION and the root
+package versions in package.json and package-lock.json. Dependencies, scripts,
+links and permission changes still count. If a project starts executing or
+publishing an excluded input, change the exposure revision and review this list
+before delivery.
+
+The second command hashes the complete recursive Git tree listing. It includes
+the approval records and all excluded paths. For applicable projects freeze the
+final index after PM and initiator decisions, then obtain independent closure.
+Recheck after a squash. Pre-commit uses the index. Pre-push checks the verified
+HEAD. CI checks the proposed merge and the actual staging and main revisions. A
+changed tree always needs new independent closure when applicable.
+
+## 3. Supply the decision outside the checkout
+
+A trusted custodian maintains a JSON array in local Git config artex.gate and
+the GitHub Actions repository variable ARTEX_GATE. Use the same reviewed records
+in both places. The array can also hold records for other active branches.
+Record issued as a positive Unix timestamp in seconds. Future dates, duplicate
+matches and conflicting outcomes block delivery.
+
+**For non-applicability**, obtain explicit approval for the scope fingerprint.
+Keep the dated reply and supporting facts privately. The public record has
+exactly these fields:
+
+- decision set to `user-approved-not-applicable`, scope, issued and actor set to
+  `prompt-initiator`
+- approvalRef, an opaque reference of 8 to 80 letters, digits, dots, dashes or
+  underscores identifying the private decision log
+- reviewed set to the ordered list
+  `["exposure","architecture","authentication","apis","data"]`
+
+**For applicable projects**, keep the private ARTEX report and retest evidence
+with the independent authority. Require a second review of all fixes. The
+authority supplies decision `applicable`, scope, tree, issued, reportSha256
+(lowercase digest of the private report), complete, independent and
+allSeverities (all true), total, fixed and verified (equal nonnegative integer
+counts). The signature field contains the armored OpenSSH signature over all
+other fields encoded as compact JSON with sorted keys, ASCII escapes and no
+newline. Use namespace `artex-closure-v1`. Supply the independently verified
+Ed25519 public key without comment through artex.key and ARTEX_KEY. The
+authority must reconcile the full report, scope, counts and independent retests.
+The validator verifies the statement. It cannot observe the private review
+itself.
+
+For a custodian-provided public decision file outside the repository use:
 
 ```sh
 git config --local artex.gate "$(cat ../public-decisions.json)"
 python3 -I -B scripts/ci/assessment.py staged
 ```
 
-A missing, invalid, stale or conflicting decision blocks delivery. Fix the
-evidence with its issuer. After committing use the head mode to recheck. The
-pre-push hook requires the current commit. GitHub CI checks the candidate merge
-tree and staging and main on push. ARTEX evidence is required by the aggregate
-delivery and staging checks in every profile, alongside Semgrep and Gitleaks.
-Each new tree must have its own decision.
+Use the head mode after committing and the notice mode for read-only entry
+guidance. A notice cannot authorize delivery.
 
-## Trust boundaries
+## Migration and trust
 
-Local hooks and Git config are controlled by the developer. They catch mistakes.
-They cannot prove who gave consent. Restrict changes to Actions variables and
-require independent review of workflows and policy through branch rules. Use an
-organization-controlled required workflow or independent check provider where
-stronger isolation is needed. A project administrator able to replace the
-workflow or trust anchors can change enforcement. A post-push failure alone
-cannot undo a publication. Keep branch protections active and verify the staging
-revision before promotion.
+Version 0.3.2 requires one fresh scope review when upgrading from a tree-only
+decision. The old approval cannot expand itself. During migration retain the
+previous entry for any branch still on the older verifier. Remove obsolete
+entries after promotion. To revoke a decision remove it locally and in GitHub,
+change the exposure revision and rerun CI. Do not renew a record by changing its
+date or repurpose an exemption to waive findings.
+
+Local hooks and Git config help catch mistakes. A developer controls them.
+Restrict the ability to edit Actions variables and require independent review of
+workflows, trust anchors and policy through branch protections. For stronger
+isolation use an organization-managed required workflow or independent check.
+Keep Semgrep, Gitleaks and the ARTEX evidence job required in every profile.
+Verify staging before promoting the exact revision to main.

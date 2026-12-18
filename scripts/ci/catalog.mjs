@@ -56,5 +56,12 @@ export function preflight(args) {
       ),
     );
     args.push(...decision.skills.map((name) => "--skill=" + name));
+    const notice = execFileSync(
+      process.platform === "win32" ? "python" : "python3",
+      ["-I", "-B", "scripts/ci/assessment.py", "notice"],
+      { encoding: "utf8" },
+    );
+    if (args.includes("--evidence")) process.stderr.write(notice);
+    else process.stdout.write(notice);
   }
 }

@@ -89,6 +89,7 @@ jobs:
       - name: Require current independent closure or a human scope decision
         shell: bash
         env:
+          ARTEX_EXPOSURE: ${{ vars.ARTEX_EXPOSURE }}
           ARTEX_GATE: ${{ vars.ARTEX_GATE }}
           ARTEX_KEY: ${{ vars.ARTEX_KEY }}
         run: python3 -I -B scripts/ci/assessment.py head
