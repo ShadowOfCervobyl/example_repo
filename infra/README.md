@@ -20,6 +20,11 @@ previews use staging's settings and data.
 
 ## Local setup
 
+Start with the [clean setup checklist](../docs/clean-setup.md). Use Git, Python
+3.10+, Gitleaks and Semgrep 1.190.0 on PATH. The agent checks local readiness at
+startup. Rerun `python3 -I -B scripts/ci/setup_check.py` after installing tools
+or repairing hooks.
+
 1. Install Node 24 (the version in `.nvmrc`) with npm 11.
 2. `npm ci`: installs the packages and the git hooks.
 3. Install the gitleaks command-line tool; `npm run verify` needs it

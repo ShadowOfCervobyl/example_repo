@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 
@@ -20,7 +20,7 @@ export function approved(currentRevision, git) {
       ? transition(script)
       : execFileSync("git", ["show", "HEAD:" + script]);
   try {
-    execFileSync(process.platform === "win32" ? "python" : "python3", ["-I", "-B", "-", "local"], {
+    execFileSync(python, ["-I", "-B", "-", "local"], {
       input: source,
       stdio: ["pipe", "ignore", "inherit"],
     });
@@ -36,32 +36,60 @@ export function verifyCatalog(currentRevision, git) {
     existsSync("docs/skills-manifest.json") ||
     (currentRevision() && git("ls-tree", "HEAD", "--", "docs/skills-manifest.json"))
   ) {
-    execFileSync(
-      process.platform === "win32" ? "python" : "python3",
-      ["-B", "scripts/ci/skills.py", "check"],
-      { stdio: "inherit" },
-    );
+    execFileSync(python, ["-B", "scripts/ci/skills.py", "check"], { stdio: "inherit" });
   }
 }
 
+const python = process.platform === "win32" ? "python" : "python3";
+
+// Give actionable errors before reading Git state or invoking a Python policy.
+export function entryAvailable(args) {
+  if (!args.includes("--start") && args[0] !== "--reader") return true;
+  const message = (reason) => {
+    console.error("Local setup blocked. " + reason + " See docs/clean-setup.md.");
+    process.exitCode = 1;
+    return false;
+  };
+  const options = { stdio: "ignore", timeout: 6000 };
+  if (
+    !existsSync(".git") ||
+    spawnSync("git", ["rev-parse", "--show-toplevel"], options).status !== 0
+  )
+    return message("Run from the root of a trusted Git clone or profile export.");
+  if (
+    spawnSync(
+      python,
+      ["-I", "-B", "-c", "import sys; sys.exit(sys.version_info < (3, 10))"],
+      options,
+    ).status !== 0
+  )
+    return message("Install Python 3.10+ and check PATH.");
+  return true;
+}
+
 export function preflight(args) {
+  let checks = "";
   if (args.includes("--start") && existsSync("docs/skills-manifest.json")) {
     if (process.stdin.isTTY)
       throw new Error("Supply model and task JSON on stdin per docs/agent-gates.md");
     const decision = JSON.parse(
-      execFileSync(
-        process.platform === "win32" ? "python" : "python3",
-        ["-B", "scripts/ci/gates.py", "route"],
-        { input: readFileSync(0), encoding: "utf8" },
-      ),
+      execFileSync(python, ["-B", "scripts/ci/gates.py", "route"], {
+        input: readFileSync(0),
+        encoding: "utf8",
+      }),
     );
+    checks = "Required work includes " + decision.tools.join(", ") + ".\n";
     args.push(...decision.skills.map((name) => "--skill=" + name));
-    const notice = execFileSync(
-      process.platform === "win32" ? "python" : "python3",
-      ["-I", "-B", "scripts/ci/assessment.py", "notice"],
-      { encoding: "utf8" },
-    );
-    if (args.includes("--evidence")) process.stderr.write(notice);
-    else process.stdout.write(notice);
   }
+  if (
+    (!args.includes("--start") && args[0] !== "--reader") ||
+    !existsSync("docs/skills-manifest.json")
+  )
+    return "";
+  const check = (script, mode) =>
+    execFileSync(python, ["-I", "-B", "scripts/ci/" + script, mode], { encoding: "utf8" });
+  const notice = check("setup_check.py", "--notice") + check("assessment.py", "notice") + checks;
+  if (args.includes("--evidence") || args[0] === "--reader") process.stderr.write(notice);
+  else process.stdout.write(notice);
+  return notice;
 }

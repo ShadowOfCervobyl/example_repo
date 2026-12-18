@@ -84,7 +84,7 @@ node scripts/repo-skills.mjs --check
     message.chmod(0o755)
     note = f"""# {target} project
 
-Run `git config core.hooksPath .githooks` on clone. Increase VERSION for every commit.
+Follow docs/clean-setup.md. Run `git config --local core.hooksPath .githooks` on clone. Increase VERSION for every commit.
 Only {target} is selected. This profile supersedes the web starter, Node package commands and web examples in generic guides.
 Use Xcode and Python 3 for the product. Node 24 runs the standalone skill resolver without any packages.
 Read docs/assessment.md before committing. For the first commit follow docs/platforms.md.
@@ -182,7 +182,10 @@ def verify(lint=False):
                   clear=True,confidence=1,evidence=["profile fixture"],needs=["question"],
                   findings=[],injection=False)))
             token = re.search(r"--close=[0-9a-f]{64}",entry)
-            if not token or "adr-002-styling-approach.md" not in entry:
+            expected = ".githooks" if target in NATIVE else ".husky/_"
+            if not (dest/"docs/clean-setup.md").is_file() or "Local setup incomplete" not in entry or expected not in entry:
+                raise ValueError("Missing new-copy setup instructions")
+            if not token or "adr-002-styling-approach.md" not in entry or "docs/clean-setup.md" not in entry:
                 raise ValueError("Incomplete first session")
             run(dest,"node","scripts/repo-skills.mjs",token[0])
             check_jobs(dest)

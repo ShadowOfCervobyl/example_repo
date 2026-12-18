@@ -73,6 +73,34 @@ REPORT = dict(
 
 
 class Gates(unittest.TestCase):
+    def test_complete_catalog(self):
+        names = [line.split("`")[1] for line in Path("AGENTS.md").read_text().split("## Skills")[1].splitlines()
+                 if line.startswith("- `")]
+        manifest = json.loads(Path("docs/skills-manifest.json").read_text())
+        self.assertEqual(set(names), set(manifest))
+        self.assertEqual(set(gates.ROUTES), set(gates.TOOLS))
+        self.assertEqual(set(names[:16]) | {s for route in gates.ROUTES.values() for s in route}, set(manifest))
+
+    def test_delivery_tools_match_profile(self):
+        if Path("package.json").is_file():
+            self.assertEqual(gates.TOOLS["security"], "npm run security")
+            self.assertEqual(gates.TOOLS["delivery"], "npm run verify:full")
+        else:
+            self.assertIn("scripts/ci/security.py", gates.TOOLS["security"])
+            self.assertIn("gitleaks", gates.TOOLS["security"])
+            self.assertEqual(gates.TOOLS["delivery"], "python3 -B scripts/platforms/apple.py verify")
+            self.assertFalse(any("npm" in tool for tool in gates.TOOLS.values()))
+
+    def test_additional_routes(self):
+        cases = {"data": "data-systems", "frontend": "frontend-design", "plan": "plan-a-change",
+                 "growth": "growth", "grill": "grilling", "setup": "project-stack"}
+        for need, skill in cases.items():
+            self.assertIn(skill, gates.ROUTES[need])
+            self.assertIn(need, gates.TOOLS)
+        self.assertTrue(set(gates.ROUTES["design"]) <= set(gates.ROUTES["frontend"]))
+        self.assertNotIn("frontend-design", gates.ROUTES["media"])
+        self.assertNotIn("frontend-design", gates.ROUTES["copy"])
+
     def test_isolated_routes(self):
         for model in ["OpenAI/gpt-6/standard", "Anthropic/claude/high", "Cursor/resolved-id/high"]:
             state = dict(
@@ -95,7 +123,7 @@ class Gates(unittest.TestCase):
                 self.assertTrue({"security-review","independent-review"} <= set(result["skills"]))
                 if task == "design":
                     self.assertIn("design-system", result["skills"])
-                self.assertEqual(result["review"], task in ("design", "media"))
+                self.assertEqual(result["review"], task in ("design", "media", "frontend"))
                 for skill in result["skills"]:
                     self.assertTrue((skills.ROOT / skill / "SKILL.md").is_file())
             self.assertEqual(gates.route(dict(state, needs=["question"], write=False))["skills"], [])
@@ -124,7 +152,7 @@ class Gates(unittest.TestCase):
                         uncertaintyAccepted=True,
                     )
                 )["tools"],
-                ["regression test", "npm run security"],
+                ["regression test", gates.TOOLS["security"]],
             )
 
     def test_review(self):
@@ -255,8 +283,13 @@ class Gates(unittest.TestCase):
             if ui == state["runtime"]:
                 self.assertEqual(result.returncode,0,result.stderr)
                 self.assertIn("ARTEX ", result.stderr)
+                self.assertIn("Local setup", result.stderr)
+                self.assertIn("docs/clean-setup.md", result.stderr)
+                for tool in ("editorial review", "isolated reviews", gates.TOOLS["security"]):
+                    self.assertIn(tool, result.stderr)
                 names={row["name"] for row in json.loads(result.stdout)}
                 self.assertTrue({"gam","orwell-writing","security-review","anton","matej","project-personas"} <= names)
             else:
                 self.assertNotEqual(result.returncode,0)
                 self.assertEqual(result.stdout,"")
+                self.assertNotIn("Local setup", result.stderr)

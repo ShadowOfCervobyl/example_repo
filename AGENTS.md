@@ -1,31 +1,29 @@
 # Agent entry
 
-First read docs/agent-gates.md. Verify model against UI, stop on mismatch.
-Require 98% evidence or explicit exception. Never infer intent. Bump per commit.
+Read docs/agent-gates.md first. Stop on model/UI mismatch. Require 98% evidence
+or explicit exception. Never infer intent. Bump each commit.
 
 ## Session
 
-Supply preflight JSON on stdin. Start and resume with
-`npm run --silent agent -- --start`, appending one `--skill=ID` per need. Choose
-by context and risk. Never match words or pass the prompt. Read relevant guides.
-Reassess with `node scripts/repo-skills.mjs --skill=ID`. Check phase and latest
-progress.
+Start/resume with `npm run --silent agent -- --start`, preflight JSON on stdin.
+Select `--skill=ID` by intent and risk. Never match keywords or pass prompts.
+Read guides, phase and progress. Reassess with
+`node scripts/repo-skills.mjs --skill=ID`.
 
-No verified runner or missing core skill? Stop and report BLOCKED.
+Report setup each time. If incomplete, follow docs/clean-setup.md. Only read or
+perform authorized repairs until rechecked. Missing verified runner or core
+skill means BLOCKED. Stop.
 
-Finish with hygiene, docs/workflow.md and read-only --close. Preserve others’
-work.
-
-Answer read-only. State one criterion for a small change. Otherwise agree a plan
-in `docs/plans/`.
+Preserve others’ work. Finish with hygiene, docs/workflow.md and read-only
+--close. Answer read-only. State one criterion for small edits, otherwise agree
+a plan in docs/plans/.
 
 Apply and verify GitHub protections before phase 0. Follow
-`docs/development-plan.md` and `docs/guardrails.md`. Require product sign-off
-and `npm run check:docs -- --gate=product` before architecture.
+docs/development-plan.md and docs/guardrails.md. Before architecture require
+product sign-off and `npm run check:docs -- --gate=product`.
 
-Use public module interfaces, registered components and
-`src/content/strings.ts`. Run `npm run tokens:build` after token changes. Commit
-on local features from staging.
+Use public module APIs, registered components and src/content/strings.ts. After
+token edits run `npm run tokens:build`. Branch locally from staging.
 
 ## MUST NOT
 

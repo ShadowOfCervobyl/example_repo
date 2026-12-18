@@ -106,6 +106,8 @@ class GamTests(unittest.TestCase):
         def answer(root, question, context):
             self.assertEqual(question, "What should we measure?")
             skill = (root / ".agents/skills/engineering/SKILL.md").read_text()
+            self.assertIn("Local setup", context)
+            self.assertIn("ARTEX ", context)
             self.assertIn(skill.split("\n---\n", 1)[1].strip(), context)
             self.assertNotRegex(context, r"--close=[0-9a-f]{64}")
             return "timing", None, None, None

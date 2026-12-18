@@ -54,19 +54,20 @@ From a clean checkout of the original template with Git, Python 3.10+ and Node
 ios, macos, web, landing or combined. The output must be a new sibling
 directory. The exporter uses tracked files from the clean index. It initializes
 staging without a remote or commit. It stages the baseline and records the
-exported tree locally. Review it with the initiator. Install the hooks as
-described in the generated README. Run git switch -c feature/bootstrap, obtain
-approval for the exact initial tree and follow docs/assessment.md. Use a chore
-commit for this unmodified baseline. Create staging at HEAD with git switch -c
-staging and delete the merged bootstrap branch with git branch -d
-feature/bootstrap. Make customizations on a new local branch. Only with explicit
-permission push the initial staging commit to the new empty remote. For an
-exported web baseline with no remote tracking ref, the pre-push check compares
-against the exact recorded root. Before this first push run
-CHECK_TESTS_BASE=HEAD npm run verify:full after the unchanged bootstrap commit.
-Immediately run the mandatory protection setup in `docs/start-a-new-project.md`
-(step 2), then verify the initial staging CI run. Never point a generated
-project at the template remote.
+exported tree locally. Review it with the initiator. Use the
+[setup checklist](clean-setup.md) and install the hooks as described in the
+generated README. Agent startup checks the exported profile. Run git switch -c
+feature/bootstrap, obtain approval for the exact initial tree and follow
+docs/assessment.md. Use a chore commit for this unmodified baseline. Create
+staging at HEAD with git switch -c staging and delete the merged bootstrap
+branch with git branch -d feature/bootstrap. Make customizations on a new local
+branch. Only with explicit permission push the initial staging commit to the new
+empty remote. For an exported web baseline with no remote tracking ref, the
+pre-push check compares against the exact recorded root. Before this first push
+run CHECK_TESTS_BASE=HEAD npm run verify:full after the unchanged bootstrap
+commit. Immediately run the mandatory protection setup in
+`docs/start-a-new-project.md` (step 2), then verify the initial staging CI run.
+Never point a generated project at the template remote.
 
 Web and landing retain the Next starter and static home. Native profiles remove
 the web app and npm lock, retain the standalone Node skill resolver and select

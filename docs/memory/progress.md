@@ -1,5 +1,16 @@
 # Progress
 
+## 2026-12-18: Check setup at agent entry, version 0.4.0
+
+- Status: partial
+- Done: Added a local checklist to startup, reader context and all exports.
+  Added six routing choices and a test for full catalog coverage.
+- Evidence: See docs/clean-setup.md and scripts/ci/test_setup_check.py.
+- Next: Verify local readiness in each copy and confirm hosted checks before
+  promotion.
+- Open: Machine-specific hook initialization and hosted settings require
+  separate verification.
+
 ## 2026-12-18: Scope-based assessment review, version 0.3.2
 
 - Status: partial

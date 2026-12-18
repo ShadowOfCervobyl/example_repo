@@ -62,6 +62,11 @@ class ApprovalTests(unittest.TestCase):
             self.assertIn(b"User approval required", result.stderr)
         return result.stdout
 
+    def test_startup_guide_requires_approval(self):
+        self.write("docs/clean-setup.md", "replacement")
+        self.git("add", "docs/clean-setup.md")
+        self.guard("local")
+
     def test_project_changes_allowed_and_shared_edits_blocked(self):
         self.write(PROJECT, "new project facts")
         self.write(".agents/skills/project-search/SKILL.md", "local")

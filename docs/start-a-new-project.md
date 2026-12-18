@@ -27,6 +27,10 @@ empty, fetch origin and check out the initial branch. For existing clones set
 `REPO` to the new repository's full owner/name. Check
 `git remote get-url origin` before proceeding. Never use the template remote.
 
+Follow the [clean setup checklist](clean-setup.md) in every new checkout. Agent
+entry checks the local environment. Configure branch protections and project
+evidence separately.
+
 ## 2. Protect main and staging
 
 Run this from the new checkout before feature work. The first command checks the
