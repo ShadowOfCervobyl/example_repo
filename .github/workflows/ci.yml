@@ -47,18 +47,18 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
           TIP: ${{ github.event.pull_request.head.sha || github.sha }}
           MODE: ${{ github.event_name == 'pull_request' && 'squash' || 'range' }}
-          GAM_PASSKEY: ${{ vars.GAM_PASSKEY }}
-          GAM_OWNER_KEY: ${{ vars.GAM_OWNER_KEY }}
         run: |
           if [[ -n "$BASE" && "$BASE" != 0000000000000000000000000000000000000000 ]]; then
-            # One-time installation from the last reviewed pre-guard template.
-            if [[ "$BASE" == ac39ee01e4125af4ddacc019668b7e194be442bf ]]; then
-              test -s scripts/ci/gam_guard.py
-              exit 0
-            fi
             git show "$BASE:scripts/ci/gam_guard.py" > "$RUNNER_TEMP/gam_guard.py"
+            if [[ "$BASE" == 875d7ef9a4e2ce0eed5d586f1c6936d68326b397 ]]; then
+              # First migration only. Review this verifier independently.
+              echo "ac6542b1cea7171a0d84e9b0120dffe4230d6ff8d479ead708c2e17838280666  scripts/ci/gam_guard.py" | sha256sum --check --strict
+              cp scripts/ci/gam_guard.py "$RUNNER_TEMP/gam_guard.py"
+            fi
             python3 -I -B "$RUNNER_TEMP/gam_guard.py" "$MODE" "$BASE" "$TIP"
+            python3 -B scripts/ci/gates.py "$MODE" "$BASE" "$TIP"
           fi
+          python3 -B scripts/ci/skills.py check
       - name: Check every incoming version
         run: python3 -B scripts/ci/version.py ci
       - name: Set up Node
@@ -76,6 +76,40 @@ jobs:
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       - name: Scan the history and the working tree
         run: npm run gitleaks
+
+  assessment:
+    name: ARTEX evidence
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out the proposed tree
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Require current independent closure or a human scope decision
+        shell: bash
+        env:
+          ARTEX_GATE: ${{ vars.ARTEX_GATE }}
+          ARTEX_KEY: ${{ vars.ARTEX_KEY }}
+        run: python3 -I -B scripts/ci/assessment.py head
+
+  semgrep:
+    name: semgrep
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install hash-locked scanner
+        run: |
+          python3.12 -m venv "$RUNNER_TEMP/scanner"
+          "$RUNNER_TEMP/scanner/bin/pip" install --quiet --disable-pip-version-check --require-hashes --only-binary=:all: -r scripts/ci/semgrep.lock
+          echo "$RUNNER_TEMP/scanner/bin" >> "$GITHUB_PATH"
+      - name: Scan local rules
+        run: python3 -B scripts/ci/security.py
 
   audit:
     name: audit
@@ -436,6 +470,8 @@ jobs:
     needs:
       [
         secrets,
+        assessment,
+        semgrep,
         audit,
         quality,
         unit,

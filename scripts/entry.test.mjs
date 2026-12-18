@@ -135,17 +135,21 @@ it("keeps the approved baseline independent of skill snapshot refresh", ({ onTes
   const guard = "scripts/ci/gam_guard.py";
   cpSync(guard, join(cwd, guard));
   commitAll(cwd, "install policy");
-  const project = join(cwd, ".agents/skills/project-context/SKILL.md");
-  writeFileSync(project, "---\nname: project-context\n---\n# Project\nA local choice.");
+  mkdirSync(join(cwd, ".agents/skills/project-sample"));
+  const project = join(cwd, ".agents/skills/project-sample/SKILL.md");
+  writeFileSync(
+    project,
+    "---\nname: project-sample\ndescription: Check a local choice.\n---\n# Project\nA local choice.",
+  );
   expect(run("--sync").code).toBe(0);
-  expect(run("--start").stdout).toContain("A local choice.");
+  expect(run("--start", "--skill=project-sample").stdout).toContain("A local choice.");
   const baseline = readFileSync(join(cwd, "docs/skills-lock.json"), "utf8");
   writeFileSync(join(cwd, guard), "# proposed replacement");
   writeFileSync(join(cwd, ".agents/skills/gam/SKILL.md"), "---\nname: gam\n---\n# proposed rules");
   for (const arg of ["--start", "--sync", "--check", "--brief", "--close=invalid"]) {
     const result = run(arg);
     expect(result.code).toBe(1);
-    expect(result.stderr).toContain("Owner approval required");
+    expect(result.stderr).toContain("User approval required");
     expect(result.stdout).toBe("");
   }
   expect(readFileSync(join(cwd, "docs/skills-lock.json"), "utf8")).toBe(baseline);

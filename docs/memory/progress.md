@@ -1,5 +1,27 @@
 # Progress
 
+## 2026-12-18: Release checks and independent evidence, version 0.3.1
+
+- Status: partial
+- Done: Reviewed five workflow areas, fixed entry and export issues, and
+  required tree-specific ARTEX decisions in hooks and CI.
+- Evidence: See docs/research/agent-governance.md for review and simulation
+  results. The owner check matched 47 profiles at preparation time.
+- Next: Check the hosted staging revision before promotion and verify main.
+- Open: Every new tree needs a current assessment decision. No live product
+  assessment or deployment is included.
+
+## 2026-12-18: Portable review gates, version 0.3.0
+
+- Status: partial
+- Done: Replaced vendor approval, reviewed the repository catalog and added
+  model checks, isolated design reviews, local branch rules, Semgrep and weekly
+  reporting.
+- Evidence: See docs/research/agent-governance.md for fresh-session trials and
+  limitations.
+- Next: Verify hosted checks only after separate publication authorization.
+- Open: No site rollout, production promotion or real-user study.
+
 ## 2026-12-13: Handoff scope
 
 - Status: partial

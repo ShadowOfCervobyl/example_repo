@@ -1,3 +1,4 @@
+import { approved, verifyCatalog, preflight } from "./ci/catalog.mjs";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -64,7 +65,7 @@ function blob(path) {
   );
 }
 
-export function snapshot() {
+function snapshotPaths() {
   const paths = execFileSync(
     "git",
     [
@@ -75,10 +76,17 @@ export function snapshot() {
       "--exclude-standard",
       "--",
       "AGENTS.md",
+      "docs/skills-manifest.json",
+      ".semgrep.yml",
+      ".semgrepignore",
+      ".husky/pre-push",
+      ".husky/commit-msg",
+      ".githooks/commit-msg",
       "package.json",
       "VERSION",
       ".husky/pre-commit",
       ".githooks/pre-commit",
+      ".githooks/pre-push",
       "tech",
       "design",
       "product",
@@ -102,7 +110,11 @@ export function snapshot() {
   )
     .split("\0")
     .filter(Boolean);
-  const watched = paths.filter(
+  return paths;
+}
+
+export function snapshot() {
+  const watched = snapshotPaths().filter(
     (path) => !/^docs\/(?:memory|plans|research)\//.test(path) && !path.includes(".test."),
   );
   return Object.fromEntries(
@@ -121,7 +133,7 @@ export function stale(before, after) {
 
 export function packet(args) {
   const selected = resolveSkills(args);
-  const task = selected.slice(core.length);
+  const task = selected.filter((s) => args.includes("--skill=" + s.name));
   const blocks = [contract(), "Task skills: " + task.map((s) => s.name).join(", ")];
   for (const skill of selected) {
     const guide = skill.path.replace("SKILL.md", "guide.md");
@@ -129,7 +141,7 @@ export function packet(args) {
       blocks.push(skill.path + "\n" + body(skill.name).replaceAll("(guide.md)", "(" + guide + ")"));
     }
     if (args.includes("--load") && args.includes("--skill=" + skill.name)) {
-      if (existsSync(guide)) blocks.push(read(guide));
+      if (existsSync(guide)) blocks.push("Loaded " + guide + "\n" + read(guide));
     }
   }
   return blocks.join("\n\n") + "\n";
@@ -228,23 +240,11 @@ function handleCommand(command) {
   return true;
 }
 
-function approved() {
-  const script = "scripts/ci/gam_guard.py";
-  if (!currentRevision() || !git("ls-tree", "HEAD", "--", script)) return true;
-  const source = execFileSync("git", ["show", "HEAD:" + script]);
-  try {
-    execFileSync(process.platform === "win32" ? "python" : "python3", ["-I", "-B", "-", "local"], {
-      input: source,
-      stdio: ["pipe", "ignore", "inherit"],
-    });
-    return true;
-  } catch {
-    process.exitCode = 1;
-    return false;
-  }
-}
-
 function main(args) {
+  if (args[0] === "--proposal") {
+    process.stdout.write(JSON.stringify(snapshot(), null, 2) + "\n");
+    return;
+  }
   const reader = args[0] === "--reader" ? state().digest : null;
   const missing = core.filter(invalidSkill);
   if (missing.length) {
@@ -252,7 +252,9 @@ function main(args) {
     process.exitCode = 1;
     return;
   }
-  if (!approved() || handleCommand(args[0])) return;
+  if (!approved(currentRevision, git)) return;
+  verifyCatalog(currentRevision, git);
+  if (handleCommand(args[0])) return;
   const changes = stale(JSON.parse(read(lock)), snapshot());
   if (changes.length) {
     console.error(
@@ -262,6 +264,7 @@ function main(args) {
     process.exitCode = 1;
   }
   if (process.exitCode || args[0] === "--check") return;
+  preflight(args);
   emitPacket(args, reader);
 }
 

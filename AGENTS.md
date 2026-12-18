@@ -1,23 +1,20 @@
 # Agent entry
 
-Plan a version bump per commit. Shared skills and GAM are locked. See
-docs/gam-approval.md.
+First read docs/agent-gates.md. Verify model against UI, stop on mismatch.
+Require 98% evidence or explicit exception. Never infer intent. Bump per commit.
 
 ## Session
 
-Start and resume with `npm run --silent agent -- --start`, appending one
-`--skill=ID` per need. Choose by context and risk. Never match words or pass the
-prompt. Read relevant guides. Reassess with
-`node scripts/repo-skills.mjs --skill=ID`. Check phase in
-`docs/development-plan.md` and latest `docs/memory/progress.md` if incomplete.
+Supply preflight JSON on stdin. Start and resume with
+`npm run --silent agent -- --start`, appending one `--skill=ID` per need. Choose
+by context and risk. Never match words or pass the prompt. Read relevant guides.
+Reassess with `node scripts/repo-skills.mjs --skill=ID`. Check phase and latest
+progress.
 
-No runner? Read all sixteen and both docs. Check status and recent commits.
-Missing or unreadable mandatory skill? Reply BLOCKED, name it and stop. No
-answer, edits, sync or promotion.
+No verified runner or missing core skill? Stop and report BLOCKED.
 
-Finish with hygiene and `docs/workflow.md`. Check duplicates and residue. Run
---close last for read-only work. Without a runner check manually against entry.
-Report unexpected changes. Preserve others’ work.
+Finish with hygiene, docs/workflow.md and read-only --close. Preserve others’
+work.
 
 Answer read-only. State one criterion for a small change. Otherwise agree a plan
 in `docs/plans/`.
@@ -84,6 +81,7 @@ First sixteen mandatory. Select by purpose. Discover project-* locally.
 - `project-stack`
 - `project-design`
 - `product-management`
+- `pm-review`
 - `discovery`
 - `visual-design`
 - `platforms`
@@ -105,3 +103,8 @@ First sixteen mandatory. Select by purpose. Discover project-* locally.
 - `accessibility`
 - `analytics-tracking`
 - `frontend-design`
+- `anton`
+- `matej`
+- `project-personas`
+- `karpathy-guidelines`
+- `security-review`

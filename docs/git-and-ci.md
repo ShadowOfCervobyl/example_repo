@@ -38,11 +38,11 @@ v1.0.0 in their ancestry.
 
 `npm ci` installs the hooks (Husky). They run on every commit and push.
 
-| Hook       | Runs                                  | What it checks                                                    |
-| ---------- | ------------------------------------- | ----------------------------------------------------------------- |
-| pre-commit | version guard, lint-staged, typecheck | Prettier and ESLint on the staged files; types across the project |
-| commit-msg | `node scripts/check-commit-msg.mjs`   | the commit message format (`docs/workflow.md`)                    |
-| pre-push   | `npm run verify`                      | every fast check that `scripts/verify.mjs` lists, one line each   |
+| Hook       | Runs                                                                      | What it checks                                                                       |
+| ---------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| pre-commit | branch, version, lint, review, skills, security, ARTEX evidence and types | Prettier and ESLint on the staged files; types across the project                    |
+| commit-msg | `node scripts/check-commit-msg.mjs`                                       | message format and feature acceptance before commit                                  |
+| pre-push   | `npm run verify`                                                          | publication authority, ARTEX evidence, clean tree, catalog, security and fast checks |
 
 When a hook fails, read the finding, fix the cause and commit again; push again
 only as the push rule allows. `npm run verify:full` runs the slower checks too
@@ -50,6 +50,11 @@ only as the push rule allows. `npm run verify:full` runs the slower checks too
 change.
 
 ## Branch flow
+
+Keep one local feature per prompt. Complete and retire it locally as described
+in docs/agent-gates.md. The following PR workflow applies only to separately
+approved remote publication. A bot proposal lacking a version bump or policy
+approval must be recreated as a reviewed versioned change. Never exempt bots.
 
 1. A feature branch starts from `staging`, the default branch of a project's
    repository (`docs/start-a-new-project.md`, `docs/workflow.md`).
@@ -91,7 +96,10 @@ the check fails.
 ```bash
 set -eu
 git fetch origin staging main
+git switch staging
+git merge --ff-only origin/staging
 tested=$(git rev-parse origin/staging)
+test "$(git rev-parse HEAD)" = "$tested"
 git merge-base --is-ancestor origin/main "$tested"
 export GITHUB_REPOSITORY=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
 python3 -B scripts/ci/policy.py "$tested"
@@ -134,7 +142,9 @@ to Actions and Checks. No result from another branch substitutes for staging.
 | lighthouse                            | Lighthouse on the production build against each URL in `.lighthouserc.json`; each lab budget in `tech/performance.md` is an error                                                                                       |
 | Apple platforms                       | Compile the iOS simulator and macOS samples and run native behavior checks                                                                                                                                              |
 | full verification                     | Clean install, all fast checks, integration, browser tests and production build                                                                                                                                         |
-| staging verified or delivery verified | Require all thirteen upstream results and clean logs. Only the staging push produces staging verified.                                                                                                                  |
+| ARTEX evidence                        | Validate the independent closure statement or the prompt initiator’s current non-applicability decision for this exact tree. See docs/assessment.md.                                                                    |
+| semgrep                               | Offline code rules, hash-locked scanner, all findings block.                                                                                                                                                            |
+| staging verified or delivery verified | Require all fifteen upstream results in the combined profile and clean logs. Only the staging push produces staging verified.                                                                                           |
 
 The base of the change: for a pull request, the commit where it leaves its base
 branch; for a push, the previous tip of the branch; for a manual run, a new

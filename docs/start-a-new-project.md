@@ -1,5 +1,10 @@
 # Start a new project
 
+After the initial baseline, changing package identity, CODEOWNERS or shipped
+skills requires docs/gam-approval.md and a fresh snapshot. Supply model
+verification from docs/agent-gates.md at every start. Export a clean profile
+before customization.
+
 Before phase 0 the agent creating a GitHub project must install and verify its
 protections. Template generation does not copy repository settings. This also
 applies to exported profiles and projects created in the GitHub UI. Use an

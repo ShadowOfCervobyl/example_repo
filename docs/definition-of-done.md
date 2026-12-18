@@ -80,3 +80,14 @@ with no user-facing part fires no new events, for example).
 14. **Evidence for every claim.** The report pairs each claim with its evidence;
     anything unfinished, skipped or unverified is reported as partial. Evidence:
     the report itself.
+
+## Additional evidence
+
+Apply docs/agent-gates.md before work and at handoff. Require both reviewer
+replies and every user decision for visual work. Security findings always block.
+After acceptance verify the local integration branch and remove only the fully
+merged local feature.
+
+For features, GAM records the full test matrix under docs/testing.md. Require an
+independent PM walkthrough against the original story and the prompt initiator’s
+final acceptance. The PM cannot accept on the user’s behalf.

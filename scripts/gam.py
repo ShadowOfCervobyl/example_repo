@@ -27,9 +27,9 @@ def resolve(*args):
     ))
 
 
-def read_question(client, line):
+def read_question(client, line, routed=()):
     selection, sep, text = line.partition("\t")
-    skills = selection.split(",") if sep else ()
+    skills = dict.fromkeys([*routed, *(selection.split(",") if sep else [])])
     session = resolve("--reader", *("--skill=" + name for name in skills))
     token = session["close"]
     if not re.fullmatch(r"--close=[0-9a-f]{64}", token):
@@ -45,7 +45,8 @@ def read_question(client, line):
 
 
 class Client:
-    def __init__(self, process):
+    def __init__(self, process, expected=None):
+        self.expected = expected
         self.process = process
         self.sequence = 0
         self.request("initialize", {"clientInfo": {"name": "gam_reader", "version": "1.0"}})
@@ -82,6 +83,10 @@ class Client:
         })
         thread = result["thread"]["id"]
         try:
+            if self.expected:
+                provider, model, effort = self.expected.split("/")
+                if (result.get("modelProvider"), result.get("model"), result.get("reasoningEffort")) != (provider, model, effort):
+                    raise RuntimeError("Reader provider, model or effort differs from confirmed settings. Recheck the UI.")
             self.request("turn/start", {"threadId": thread, "input": [
                 {"type": "text", "text": context + "\n\n" + question},
             ]})
@@ -122,17 +127,24 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo-only", action="store_true", help="omit personal ~/.agents skills")
     args = parser.parse_args()
+    # Validate session observations before opening the read-only agent.
+    evidence=sys.stdin.readline()
+    decision = subprocess.run(["python3","-B","scripts/ci/gates.py","route"], cwd=ROOT,
+                              input=evidence, text=True, stdout=subprocess.PIPE)
+    if decision.returncode:
+        sys.exit("Provide one verified JSON record first, then questions. See docs/agent-gates.md.")
+    skills = json.loads(decision.stdout)["skills"]
     flags = catalog_args(Path.home(), ROOT) if args.repo_only else []
     command = ["codex", "app-server", "--disable", "plugins", "--disable", "shell_snapshot", *flags]
     with subprocess.Popen(command, cwd=ROOT, text=True, stdin=subprocess.PIPE,
                           stdout=subprocess.PIPE) as process:
         try:
-            client = Client(process)
+            client = Client(process, json.loads(evidence)["runtime"])
             for line in sys.stdin:
                 question = line.strip()
                 if not question:
                     continue
-                answer = read_question(client, question)
+                answer = read_question(client, question, skills)
                 print(json.dumps({"answer": answer}), flush=True)
         finally:
             process.stdin.close()
@@ -143,4 +155,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (RuntimeError, subprocess.CalledProcessError) as error:
+        sys.exit(str(error))

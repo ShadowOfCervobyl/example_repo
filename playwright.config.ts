@@ -2,7 +2,8 @@ import { defineConfig, devices } from "@playwright/test";
 
 // The specs run against the production build, on a port of their own so a dev server on 3000
 // is never tested by mistake.
-const PORT = "3100";
+const PORT = process.env.E2E_PORT ?? "3100";
+if (!/^[1-9][0-9]{3,4}$/.test(PORT) || Number(PORT) > 65535) throw new Error("Invalid E2E_PORT");
 const CHROME_PATH = process.env.CHROME_PATH;
 
 export default defineConfig({

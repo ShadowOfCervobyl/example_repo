@@ -4,4 +4,6 @@
 #
 # NON-NEGOTIABLE: Never git commit --no-verify. Fix the message.
 
+set -eu
 node scripts/check-commit-msg.mjs "$1"
+python3 -B scripts/ci/gates.py message "$1"

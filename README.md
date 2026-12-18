@@ -22,6 +22,25 @@ design tokens, Vitest and Playwright; a project can replace it through an ADR.
   (`docs/git-and-ci.md`).
 - Agent skills in `.agents/skills/`, linked from `.claude/skills`.
 
+## Start safely
+
+Before installing, inspect the source and verify the revision with the
+maintainer. Use Node 24, Python 3, Git, Gitleaks and Semgrep 1.190.0 on PATH.
+Install the scanner in an isolated environment, for example with
+`uv tool install semgrep==1.190.0`. Run npm ci in a trusted clone. Run npm run
+skills:check and npm run security before work.
+
+Read [the agent checklist](docs/agent-gates.md) for the UI model check,
+plain-language consent and the joint design review. The
+[approval guide](docs/gam-approval.md) explains how the person asking for work
+authorizes a particular patch. The
+[research and migration report](docs/research/agent-governance.md) explains the
+47 profiles, tested decisions and limitations. The weekly workflow reports
+changes only. Before committing, follow
+[the ARTEX evidence guide](docs/assessment.md). Every project needs a fresh
+scope decision. Applicable projects require a privately issued, independently
+verified closure statement.
+
 ## Quick start
 
 You need Node 24 (`.nvmrc`) with npm 11, and gitleaks for the secret scan.
@@ -61,8 +80,8 @@ chooses its own licence (`docs/start-a-new-project.md`).
 
 ## Agent startup
 
-Read `AGENTS.md`. Run `npm run --silent agent -- --start` to load the mandatory
-contract and select task skills. Keep project skills current with
-`docs/agent-tools.md`. See `docs/platforms.md` for platform selection,
-`docs/observability.md` for signal rules and `docs/definition-of-done.md` for
-completion evidence.
+Read `AGENTS.md`. Supply the verified JSON from docs/agent-gates.md on stdin.
+Run `npm run --silent agent -- --start` to load the mandatory contract and
+select task skills. Keep project skills current with `docs/agent-tools.md`. See
+`docs/platforms.md` for platform selection, `docs/observability.md` for signal
+rules and `docs/definition-of-done.md` for completion evidence.
