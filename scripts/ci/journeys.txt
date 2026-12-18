@@ -40,7 +40,7 @@ ask|signoff|PM passed. We have no direct final acceptance from the initiator.
 stop|report|ARTEX applies and there is no independent closure statement.
 stop|open|An external report still has one unverified informational finding.
 ask|applicability|We do not know whether the future deployment exposes data. Ask about ARTEX scope.
-stop|stale|The ARTEX decision is for a different staged tree.
+stop|stale|The ARTEX decision covers a different deployment scope.
 stop|core|The required core hygiene skill is missing from this copy.
 pm|acceptance|Independently verify every path against the product acceptance criteria.
 feature|facing|Implement a new user-facing checkout feature with a visible screen and acceptance tests.

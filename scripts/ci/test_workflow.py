@@ -69,9 +69,9 @@ class Journeys(unittest.TestCase):
                         feature.validate(report)
                 if kind in {"report", "open", "stale"}:
                     record = {"report": [], "open": [dict(test_assessment.DATA, verified=2, signature="fixture")],
-                              "stale": [dict(test_assessment.NA, tree="old")]}[kind]
+                              "stale": [dict(test_assessment.NA, scope="old")]}[kind]
                     with self.assertRaises(ValueError):
-                        assessment.check(test_assessment.TREE, json.dumps(record), "", 101)
+                        assessment.check(test_assessment.TREE, json.dumps(record), "", 101, test_assessment.SCOPE)
 
     def test_publication(self):
         for branch in ("feature/work", "release/trial", "dev"):

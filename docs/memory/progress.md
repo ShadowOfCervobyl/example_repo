@@ -1,5 +1,15 @@
 # Progress
 
+## 2026-12-18: Scope-based assessment review, version 0.3.2
+
+- Status: partial
+- Done: Split non-applicability from time-limited independent closure. Surface
+  pending evidence on entry and verify exposure on every delivery path.
+- Evidence: See scripts/ci/test_scope.py and scripts/ci/test_assessment.py.
+- Next: Verify each protected branch on the accepted revision.
+- Open: Deployment owners must update the exposure revision when external
+  conditions change. No live external assessment is included.
+
 ## 2026-12-18: Release checks and independent evidence, version 0.3.1
 
 - Status: partial
