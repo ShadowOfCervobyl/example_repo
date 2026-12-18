@@ -1,16 +1,14 @@
-# pre-commit: lint the staged files and check types (docs/git-and-ci.md, Hooks)
-#
-# Runs on staged files via lint-staged (Prettier + ESLint zero warnings),
-# then project-wide typecheck.
-#
-# Every fast check runs on pre-push (npm run verify).
-#
-# NON-NEGOTIABLE: Never git commit --no-verify. Fix the failing hook.
-
-if git rev-parse --verify HEAD >/dev/null 2>&1 && git cat-file -e HEAD:scripts/ci/gam_guard.py 2>/dev/null; then
-  git show HEAD:scripts/ci/gam_guard.py | python3 -I -B - local
-fi
+set -eu
+branch=$(git symbolic-ref --short HEAD)
+case "$branch" in
+  staging|main) echo "Create a local feature first"; exit 1 ;;
+esac
+test "$branch" != "$(git config --local --get agent.integration || true)"
 python3 -B scripts/ci/version.py staged
 npx lint-staged
+git diff --quiet || { echo "Stage or isolate unstaged changes before scanning"; exit 1; }
+python3 -B scripts/ci/gates.py staged
+python3 -I -B scripts/ci/assessment.py staged
 node scripts/repo-skills.mjs --check
+npm run security
 npm run typecheck

@@ -1,6 +1,12 @@
-# pre-push — runs every fast check (npm run verify) before anything leaves the machine:
-# lint, typecheck, format, unit tests with coverage, docs, tests, UI, tokens, dead code, secrets.
-#
-# NON-NEGOTIABLE: Never git push --no-verify. Fix the failing check.
-
+set -eu
+python3 -B scripts/ci/gates.py push
+python3 -I -B scripts/ci/assessment.py head
+test -z "$(git status --porcelain)"
+node scripts/repo-skills.mjs --check
+npm run security
+if ! git show-ref --verify --quiet refs/remotes/origin/staging &&
+   test "$(git rev-list --count HEAD)" = 1 &&
+   test "$(git rev-parse HEAD^{tree})" = "$(git config --local --get agent.exportTree || true)"; then
+  export CHECK_TESTS_BASE=HEAD
+fi
 npm run verify

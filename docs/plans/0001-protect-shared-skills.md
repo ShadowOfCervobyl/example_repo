@@ -1,6 +1,6 @@
 # Plan for shared skill approval
 
-- Status: requested by the initiator on 2026-12-13, verification pending
+- Status: superseded by docs/gam-approval.md. Historical context only.
 - For: GAM approval and 50 independent agent trials
 
 ## Context

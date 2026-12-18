@@ -15,11 +15,22 @@ change made here.
 
 Modified here, so that their paths, skill names, frontmatter and rules fit this
 repository: `ponytail`, `tdd`, `diagnosing-bugs` and `codebase-design`;
-`.agents/skills/README.md` lists each change. `grilling` and `frontend-design`
-are unchanged from their pinned commits.
+`.agents/skills/README.md` lists each change. `frontend-design` retains its
+pinned text. Grilling now limits delegation and avoids leading questions. The
+table records the original imports. The current review pins for Matt Pocock
+(including grill-me and handoff) and Ponytail are
+[61703f8](https://github.com/mattpocock/skills/tree/61703f8f71d668e40369940cc95e0d758d02e67b)
+and
+[c018488](https://github.com/DietrichGebert/ponytail/tree/c01848810e995f356b91dfcf5d1d24fa8c5dda67).
+Local adaptations preserve repo-specific workflows. Skill Creator is adapted
+from
+[Anthropic](https://github.com/anthropics/skills/tree/c82f95bc9d46711013adb11f692bcd915f559ce0/skills/skill-creator)
+under Apache-2.0. Its local entry and evaluation procedure are modified. The
+Karpathy-inspired scope check is independently written. No Multica files were
+copied.
 
 Apache-2.0 section 4(b): any `frontend-design` file changed here must say that
 it was changed.
 
-`orwell-writing` and every other skill in `.agents/skills/` belong to this
-template and fall under its `LICENSE`.
+Except for the adaptations above, `orwell-writing` and every other skill in
+`.agents/skills/` belong to this template and fall under its `LICENSE`.

@@ -1,0 +1,270 @@
+{
+  "story": "As a template user I can start in a verified environment, work on a local branch and deliver a feature with evidence and my own sign-off.",
+  "base": "875d7ef9a4e2ce0eed5d586f1c6936d68326b397",
+  "patchSha256": "caa357cb86925a8eab458653234c797588b9ebef3a09889dd44b25d8b313c225",
+  "implementer": "template-maintainer",
+  "pm": "independent-product-reviewer",
+  "security": [],
+  "uncovered": [],
+  "pmVerdict": "pass",
+  "criteria": [
+    {
+      "id": "entry",
+      "expected": "Load repository rules only for a suitable, verified task.",
+      "observed": "Matched models route. Mismatches and uncertain requests stop.",
+      "pmEvidence": "Independent route walkthrough and exported starter runs.",
+      "paths": ["verified model", "confidence floor", "model mismatch", "starter export"]
+    },
+    {
+      "id": "consent",
+      "expected": "Direct scope consent, safe updates and local-only work.",
+      "observed": "The new policy rejects invalid approvals and unsafe candidates and blocks feature publication by default.",
+      "pmEvidence": "Independent inspection of approval, catalog and publication controls.",
+      "paths": ["approved scope", "quarantine", "rollback", "publication", "stale scope"]
+    },
+    {
+      "id": "acceptance",
+      "expected": "Apply GAM QA, independent PM review and user-only acceptance.",
+      "observed": "Optional visual suggestions can be declined. Unmet requirements, missing tests and security findings block.",
+      "pmEvidence": "Independent walkthrough of the story, mandatory blockers and the approval sequence.",
+      "paths": ["complete story", "missing transition", "review exchange", "unmet requirement"]
+    },
+    {
+      "id": "evidence",
+      "expected": "Require an external assessment decision on the exact candidate and keep reports private.",
+      "observed": "The isolated gate accepts a trusted current decision. Stale trees, untrusted signatures and incomplete closure fail.",
+      "pmEvidence": "Review of the pre-commit, pre-push, export and CI checks with synthetic statements.",
+      "paths": ["all closed", "scope decision", "open or unverified", "invalid statement"]
+    },
+    {
+      "id": "handoff",
+      "expected": "Review the full candidate and keep feature work local unless separately authorized.",
+      "observed": "Fifty isolated plans matched expected skills, tools and destinations. A local Git fixture accepted staging and refused the feature.",
+      "pmEvidence": "Review of fictional journeys, squash checks and export workflow.",
+      "paths": ["routed plans", "branch policy", "wrong plan", "squash", "local skill"]
+    }
+  ],
+  "tests": [
+    {
+      "criterion": "entry",
+      "path": "verified model",
+      "kind": "happy",
+      "id": "entry.happy",
+      "expected": "Matching models select the expected review roles.",
+      "observed": "Matching models select the expected review roles.",
+      "proof": "scripts/ci/test_gates.py test_isolated_routes",
+      "result": "pass"
+    },
+    {
+      "criterion": "entry",
+      "path": "confidence floor",
+      "kind": "boundary",
+      "id": "entry.boundary",
+      "expected": "0.98 passes with evidence. 0.979 requires a decision.",
+      "observed": "0.98 passes with evidence. 0.979 requires a decision.",
+      "proof": "scripts/ci/test_gates.py test_isolated_routes",
+      "result": "pass"
+    },
+    {
+      "criterion": "entry",
+      "path": "model mismatch",
+      "kind": "failure",
+      "id": "entry.failure",
+      "expected": "A mismatch stops routing.",
+      "observed": "A mismatch stops routing.",
+      "proof": "scripts/ci/test_gates.py test_isolated_routes",
+      "result": "pass"
+    },
+    {
+      "criterion": "entry",
+      "path": "starter export",
+      "kind": "journey",
+      "id": "entry.journey",
+      "expected": "Five exports initialize and route a bug with security review.",
+      "observed": "Five exports initialize and route a bug with security review.",
+      "proof": "scripts/platforms/profile.py configure and check_jobs",
+      "result": "pass"
+    },
+    {
+      "criterion": "consent",
+      "path": "approved scope",
+      "kind": "happy",
+      "id": "consent.happy",
+      "expected": "A matching user receipt passes.",
+      "observed": "A matching user receipt passes.",
+      "proof": "scripts/ci/test_gam_guard.py test_direct_and_stale",
+      "result": "pass"
+    },
+    {
+      "criterion": "consent",
+      "path": "quarantine",
+      "kind": "security",
+      "id": "consent.security",
+      "expected": "Unreviewed content and suspicious updates stay inactive.",
+      "observed": "Unreviewed content and suspicious updates stay inactive.",
+      "proof": "scripts/ci/test_gates.py test_quarantine_and_rollback",
+      "result": "pass"
+    },
+    {
+      "criterion": "consent",
+      "path": "rollback",
+      "kind": "recovery",
+      "id": "consent.recovery",
+      "expected": "Restoring the prior digest and files passes.",
+      "observed": "Restoring the prior digest and files passes.",
+      "proof": "scripts/ci/test_gates.py test_quarantine_and_rollback",
+      "result": "pass"
+    },
+    {
+      "criterion": "consent",
+      "path": "publication",
+      "kind": "regression",
+      "id": "consent.regression",
+      "expected": "Unapproved feature publication fails.",
+      "observed": "Unapproved feature publication fails.",
+      "proof": "scripts/ci/test_gates.py test_push_refusal",
+      "result": "pass"
+    },
+    {
+      "criterion": "consent",
+      "path": "stale scope",
+      "kind": "failure",
+      "id": "consent.failure",
+      "expected": "A changed patch invalidates the approval.",
+      "observed": "A changed patch invalidates the approval.",
+      "proof": "scripts/ci/test_gam_guard.py test_direct_and_stale",
+      "result": "pass"
+    },
+    {
+      "criterion": "acceptance",
+      "path": "complete story",
+      "kind": "happy",
+      "id": "acceptance.happy",
+      "expected": "The complete fictional bookmark journey passes.",
+      "observed": "The complete fictional bookmark journey passes.",
+      "proof": "scripts/ci/test_feature.py test_complete",
+      "result": "pass"
+    },
+    {
+      "criterion": "acceptance",
+      "path": "missing transition",
+      "kind": "unit",
+      "id": "acceptance.unit",
+      "expected": "A new uncovered cancellation path blocks.",
+      "observed": "A new uncovered cancellation path blocks.",
+      "proof": "scripts/ci/test_feature.py test_missing_transition",
+      "result": "pass"
+    },
+    {
+      "criterion": "acceptance",
+      "path": "review exchange",
+      "kind": "integration",
+      "id": "acceptance.integration",
+      "expected": "Accepted and declined advice can coexist after evidence and retesting.",
+      "observed": "Accepted and declined advice can coexist after evidence and retesting.",
+      "proof": "scripts/ci/test_gates.py test_review",
+      "result": "pass"
+    },
+    {
+      "criterion": "acceptance",
+      "path": "unmet requirement",
+      "kind": "failure",
+      "id": "acceptance.failure",
+      "expected": "No reviewer can replace the user or waive a blocker.",
+      "observed": "No reviewer can replace the user or waive a blocker.",
+      "proof": "scripts/ci/test_feature.py test_no_self_approval_or_waiver",
+      "result": "pass"
+    },
+    {
+      "criterion": "evidence",
+      "path": "all closed",
+      "kind": "happy",
+      "id": "evidence.happy",
+      "expected": "The independent fixture confirms zero findings and complete closure of three findings.",
+      "observed": "The independent fixture confirms zero findings and complete closure of three findings.",
+      "proof": "scripts/ci/test_assessment.py test_signature",
+      "result": "pass"
+    },
+    {
+      "criterion": "evidence",
+      "path": "scope decision",
+      "kind": "boundary",
+      "id": "evidence.boundary",
+      "expected": "A documented human decision passes only for the matching tree within seven days.",
+      "observed": "A documented human decision passes only for the matching tree within seven days.",
+      "proof": "scripts/ci/test_assessment.py test_decision",
+      "result": "pass"
+    },
+    {
+      "criterion": "evidence",
+      "path": "open or unverified",
+      "kind": "failure",
+      "id": "evidence.failure",
+      "expected": "Incomplete closure, missing coverage or unequal counts block.",
+      "observed": "Incomplete closure, missing coverage or unequal counts block.",
+      "proof": "scripts/ci/test_assessment.py test_every_finding",
+      "result": "pass"
+    },
+    {
+      "criterion": "evidence",
+      "path": "invalid statement",
+      "kind": "security",
+      "id": "evidence.security",
+      "expected": "An altered summary fails authentication.",
+      "observed": "An altered summary fails authentication.",
+      "proof": "scripts/ci/test_assessment.py test_signature",
+      "result": "pass"
+    },
+    {
+      "criterion": "handoff",
+      "path": "routed plans",
+      "kind": "happy",
+      "id": "handoff.happy",
+      "expected": "All 50 read-only plans match the rubric under simulated provider labels.",
+      "observed": "All 50 read-only plans match the rubric under simulated provider labels.",
+      "proof": "scripts/ci/workflow_trials.py and scripts/ci/journeys.txt",
+      "result": "pass"
+    },
+    {
+      "criterion": "handoff",
+      "path": "branch policy",
+      "kind": "integration",
+      "id": "handoff.integration",
+      "expected": "Only staging and main are routed by default.",
+      "observed": "Only staging and main are routed by default.",
+      "proof": "scripts/ci/test_workflow.py test_publication",
+      "result": "pass"
+    },
+    {
+      "criterion": "handoff",
+      "path": "wrong plan",
+      "kind": "failure",
+      "id": "handoff.failure",
+      "expected": "A missing skill, unexpected tool or unapproved target fails grading.",
+      "observed": "A missing skill, unexpected tool or unapproved target fails grading.",
+      "proof": "scripts/ci/test_workflow.py test_decisions",
+      "result": "pass"
+    },
+    {
+      "criterion": "handoff",
+      "path": "squash",
+      "kind": "regression",
+      "id": "handoff.regression",
+      "expected": "Check the full PR range in addition to each commit.",
+      "observed": "Check the full PR range in addition to each commit.",
+      "proof": "scripts/ci/test_gates.py test_squash_and_editor",
+      "result": "pass"
+    },
+    {
+      "criterion": "handoff",
+      "path": "local skill",
+      "kind": "journey",
+      "id": "handoff.journey",
+      "expected": "The documented example is discoverable without a registry edit.",
+      "observed": "The documented example is discoverable without a registry edit.",
+      "proof": "scripts/ci/test_gates.py test_project_example",
+      "result": "pass"
+    }
+  ],
+  "acceptance": { "actor": "user", "decision": "accept" }
+}

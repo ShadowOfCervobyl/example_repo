@@ -53,6 +53,14 @@ class GamTests(unittest.TestCase):
         self.assertEqual(calls[-1]["method"], "thread/unsubscribe")
         self.assertIn("contract", calls[3]["params"]["input"][0]["text"])
 
+    def test_reader_checks_model_before_question(self):
+        pipe = process({"id":1, "result":{}}, {"id":2,"result":{"thread":{"id":"current"},
+                       "modelProvider":"host","model":"changed","reasoningEffort":"high"}},
+                       {"id":3,"result":{}})
+        with self.assertRaisesRegex(RuntimeError, "confirmed settings"):
+            gam.Client(pipe, "host/reader/high").ask(Path.cwd(), "private", "rules")
+        self.assertNotIn("turn/start",pipe.stdin.getvalue())
+
     def test_fail_closed(self):
         for invalid in [
             event("turn/completed",turn={"status":"failed"}),
@@ -103,4 +111,4 @@ class GamTests(unittest.TestCase):
             return "timing", None, None, None
 
         client = SimpleNamespace(ask=answer)
-        self.assertEqual(gam.read_question(client, "engineering\tWhat should we measure?"), "timing")
+        self.assertEqual(gam.read_question(client, "What should we measure?", ["engineering"]), "timing")

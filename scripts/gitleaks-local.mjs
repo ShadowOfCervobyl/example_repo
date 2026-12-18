@@ -97,7 +97,8 @@ function copyWorkingTree(top, env) {
 export function scanSecrets({ root, env = process.env, run = runCommand }) {
   const top = tryGit(root, ["rev-parse", "--show-toplevel"], env)?.trim();
   if (top === undefined) return { problem: `${root} is not inside a git repository.` };
-  const history = scan(run, "git", { cwd: top, env });
+  const revisions = git(top, ["rev-list", "--all", "--max-count=1"], env);
+  const history = revisions.trim() ? scan(run, "git", { cwd: top, env }) : { findings: [] };
   if (history.problem !== undefined) return history;
   const copy = copyWorkingTree(top, env);
   try {

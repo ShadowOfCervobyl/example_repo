@@ -1,0 +1,36 @@
+rules:
+  - id: reviewed-html-only
+    languages: [javascript, typescript]
+    message: Render text or an approved sanitized component.
+    severity: ERROR
+    pattern-either:
+      - pattern: <$TAG ... dangerouslySetInnerHTML={...} ... />
+      - pattern: $NODE.innerHTML = $VALUE
+      - pattern: $NODE.outerHTML = $VALUE
+      - pattern: $NODE.insertAdjacentHTML(...)
+  - id: static-code-only
+    languages: [javascript, typescript, python]
+    message: Replace dynamic evaluation with explicit parsing.
+    severity: ERROR
+    pattern: eval(...)
+  - id: explicit-redirects
+    languages: [javascript, typescript]
+    message: Map request parameters to approved local destinations.
+    severity: ERROR
+    patterns:
+      - pattern-either:
+          - pattern: redirect($X)
+          - pattern: NextResponse.redirect($X)
+          - pattern: $RES.redirect($X)
+      - pattern-not: redirect("...")
+      - pattern-not: $RES.redirect("...")
+  - id: tls-verification
+    languages: [javascript, typescript]
+    message: Keep certificate checks enabled.
+    severity: ERROR
+    pattern: "{..., rejectUnauthorized: false, ...}"
+  - id: no-shell-mode
+    languages: [python]
+    message: Pass arguments separately.
+    severity: ERROR
+    pattern: subprocess.$F(..., shell=True, ...)

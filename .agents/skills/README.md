@@ -67,29 +67,17 @@ original procedures and use this repository's evidence and privacy rules.
 | `analytics-tracking` | Add, rename or remove a typed analytics event                       | original                                                                                        | MIT        | n/a                                                                                                                                                                                                                                                                                                                                                                                           |
 
 Copyright holders and licence terms are in `THIRD_PARTY_NOTICES.md`. When you
-add, remove or change a skill, update its row here.
+add, remove or change a shared skill, update its row here. Keep new local
+project procedures out of this table. See docs/agent-tools.md for an example.
 
 ## Refresh a copied skill
 
-The seven skills with an upstream commit in the table can be refreshed:
-
-1. Clone the upstream repository outside this one and check out the new commit.
-2. Read what changed since the pinned commit
-   (`git diff <pinned> <new> -- <path>` in the clone), and check the licence
-   file, wherever upstream keeps it. If the licence changed, stop and ask the
-   user.
-3. Replace the files in `.agents/skills/<name>/` with the upstream files at the
-   new commit, and keep the licence file. Prettier skips skill folders
-   (`.prettierignore`), so the files keep their upstream formatting.
-4. Re-apply the local changes in the table. Adapt any new link to a skill or
-   file this repository does not have, and add each new change to the table. A
-   changed `frontend-design` file must say that it was changed (Apache-2.0,
-   section 4(b)).
-5. Put the new commit in the table and in `THIRD_PARTY_NOTICES.md`, in both the
-   link and the Commit column.
-6. Run `npm run check:docs` (frontmatter, description length, listing budget,
-   paths, the Skills list in `AGENTS.md`) and `npm run verify`, then commit the
-   refresh on its own.
+The table above records historical origins. Use docs/skills-manifest.json for
+the current 47 reviewed profiles, including pm-review, anton, matej,
+project-personas, karpathy-guidelines and security-review. All are repository
+skills. Use docs/research/agent-governance.md for review, quarantine and
+rollback. Never install from an upstream working tree or replace local
+adaptations wholesale.
 
 ## The `.claude/skills` link
 

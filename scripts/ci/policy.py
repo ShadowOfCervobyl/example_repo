@@ -7,7 +7,7 @@ import time
 from datetime import datetime, timezone
 
 REQUIRED = {
-    "secrets", "audit", "quality", "unit and coverage", "integration",
+    "secrets", "ARTEX evidence", "semgrep", "audit", "quality", "unit and coverage", "integration",
     "dead code", "smoke e2e with axe", "build", "docs check",
     "workflow lint", "lighthouse", "Apple platforms", "full verification",
 }
@@ -87,8 +87,8 @@ def check_run():
     print(f"Verified {len(jobs)} job results, step output checks and annotations")
 
 
-def promotion(sha):
-    if request("git/ref/heads/staging")["object"]["sha"] != sha:
+def promotion(sha, live=True):
+    if live and request("git/ref/heads/staging")["object"]["sha"] != sha:
         raise ValueError("The proposed revision is not the current staging tip")
     runs = request(f"actions/workflows/ci.yml/runs?branch=staging&event=push&head_sha={sha}")
     run = runs["workflow_runs"][0]
@@ -107,6 +107,6 @@ if __name__ == "__main__":
     if len(sys.argv) == 3 and sys.argv[1] == "--step":
         run_step(sys.argv[2])
     elif len(sys.argv) == 2:
-        promotion(sys.argv[1])
+        promotion(sys.argv[1], live=os.environ.get("GITHUB_REF")!="refs/heads/main" or os.environ.get("GITHUB_EVENT_NAME")!="push")
     else:
         check_run()

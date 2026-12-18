@@ -179,3 +179,16 @@ CVE or GHSA identifiers, reachable behavior and fixes. Check the dependency
 graph and Dependabot alerts. Remove or upgrade affected packages and rerun every
 gate. A clean run describes the feeds and revision checked at that time. It
 cannot certify the absence of unknown vulnerabilities.
+
+## Mandatory local and hosted scans
+
+Run npm run security before every commit and push. Gitleaks checks secrets, npm
+audit checks reported package issues, the inventory check validates reviewed
+skills, and Semgrep 1.190.0 checks committed rules for dynamic evaluation, DOM
+HTML sinks, redirects, TLS settings and Python shell mode. Missing tools,
+findings at any severity and errors block. Resolve issues and retest. Use no
+suppression as a substitute for review. These focused rules cannot establish
+absence of flaws. Independent authorization, privacy and dependency review
+remain necessary. The CI job uses Python 3.12 on Ubuntu 24.04 with hash-locked
+wheels, no SaaS login and metrics disabled. The aggregate gate requires its
+success. Never run candidate code during review.

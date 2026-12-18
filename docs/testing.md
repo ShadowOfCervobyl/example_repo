@@ -5,6 +5,9 @@ How tests are written and run here, and what stops anyone from weakening them.
 (`docs/definition-of-done.md`) says when the tests are enough. File and test
 names: [naming.md](naming.md).
 
+For parallel local work set E2E_PORT to an unused port, for example 41693.
+Playwright always starts a fresh build. Never reuse another project's server.
+
 ## Test first
 
 Every behaviour change starts with a failing test:
@@ -150,3 +153,53 @@ before checkout. Run `npm run skills:check` and
 for path, skill and test guard regressions. Temporary Git fixtures must use
 Git's portable null path to suppress user configuration. Node's Windows device
 spelling fails in Git for Windows.
+
+## GAM QA for every behavior change
+
+QA is part of the working agent’s GAM loop. The PM reviews the completed
+feature. Only the prompt initiator accepts it.
+
+1. Before coding, preserve the request, actor, purpose, scope and exclusions.
+   Convert each criterion into observable examples. Draw a state table with
+   current state, event, role, guards, next state, visible outcome and durable
+   effects. Trace entry, branches, exits, recovery and return visits. Include
+   alternate roles, first use, existing data, navigation back, refresh, undo and
+   cancellation. Ask the initiator about unspecified outcomes.
+2. Enumerate applicable input groups and transitions. Test missing, malformed,
+   empty, zero, duplicate and oversized values. Check lower and upper limits and
+   their neighbors. Cross permissions with resource state and write decision
+   tables for interacting conditions. List unreachable paths and justify them.
+   Report every reachable path lacking evidence as blocked. Unlimited
+   combinations cannot be certified by a coverage percentage.
+3. Start with a failing test. Use unit tests for decisions and invariants,
+   integration tests for persistence and contracts, and isolated end-to-end
+   tests for real critical journeys. Assert what users observe and what is
+   stored, sent or deliberately left untouched. Prefer observable roles and
+   stable assertions over sleeps. Verify keyboard, zoom, reduced motion and
+   assistive technology where relevant. Run automated accessibility checks plus
+   manual review.
+4. Exercise failure and recovery with local controlled doubles. Simulate denied
+   access, timeouts, missing results, interrupted saves, repeated submissions,
+   concurrency and delayed responses. Confirm useful error messages, bounded
+   retries, no duplicate effects, no data leakage, and safe resumption. Never
+   affect live systems. Preserve negative permission cases and rerun mandatory
+   defensive checks. Missing security evidence or findings block even when the
+   initiator declines optional changes.
+5. For each bug, first reproduce the failure. Keep the red-to-green regression
+   case, recheck adjacent paths and run the full suite. Triaging a flaky test
+   means recording the environment, timing and reproducible cause. No silent
+   retries, reduced thresholds, disabled assertions or skipped branches.
+6. Maintain a matrix for the PM with criterion ID, reachable path, test ID,
+   kind, expected and actual effects, result, execution environment and
+   reproducible evidence. Each criterion needs a successful path and all listed
+   transitions need evidence. Cover happy, unit, integration, journey, boundary,
+   failure, recovery, regression and security across the feature. Count each
+   named test once. If a level seems inapplicable, find the equivalent
+   observable behavior or resolve scope with the initiator. Never fabricate a
+   pass.
+
+For example, saving a bookmark should create one record, remain visible after
+reopening and leave existing state unchanged after denial. A delayed response
+followed by a retry must still produce only one record. Verify each claim
+independently. See scripts/ci/test_feature.py for a synthetic record and
+docs/agent-gates.md for the PM handoff.

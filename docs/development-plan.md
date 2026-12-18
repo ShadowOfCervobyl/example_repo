@@ -242,3 +242,8 @@ build or how.
 - Full product: `product/prd.md` names the surface of each capability and
   journey (web app, mobile app, email); slices and smoke specs follow those
   surfaces.
+
+## Continuous checks
+
+Apply docs/agent-gates.md in every phase. Add Semgrep to mandatory security
+checks. Weekly skill drift requires review and never activates changes.

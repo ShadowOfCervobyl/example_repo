@@ -115,8 +115,9 @@ areas. A simple factual lookup can use the mandatory set alone. Ask only if
 materially different interpretations remain. Reconsider selections when scope
 changes. Record the rationale with the resulting evidence.
 
-Run `npm run --silent agent -- --start` with one `--skill=ID` per choice. The
-loader always includes the full mandatory set. It validates IDs, removes
+First provide the verified model and routing JSON from docs/agent-gates.md on
+stdin. Run `npm run --silent agent -- --start` with one `--skill=ID` per choice.
+The loader always includes the full mandatory set. It validates IDs, removes
 duplicates and returns the selected bodies and Git context. It ignores prose and
 paths. Keep user text out of command arguments. No keyword table, remote
 classifier or extra model call is involved. If mandatory instructions are
@@ -131,15 +132,37 @@ cannot detect changed bytes in an already dirty file or ignored artifacts. For
 edits compare status and staged diff manually and apply all completion gates.
 The CLI checks evidence only when invoked. CI enforces the skill snapshot.
 
-Without a runner read the mandatory files, selected procedures and relevant
-guides directly. Load the complete compact GAM even when only metadata is
-advertised. Every delegate follows the same contract.
+Without the verified runner, stop and report the missing prerequisite. Every
+delegate follows the same contract.
 
 For example, a mobile tracking change needs the platform, UI, analytics, consent
 and test procedures. A question about a recorded decision needs the decision and
 project context. Avoid copying the whole library into prompts. Summarize
 selected skills, inputs and proof in the handoff. CI can validate files and
 outputs. A client that ignores instructions cannot attest to reading them.
+
+The optional GAM reader consumes verified preflight JSON as its first input
+line. Never send the actual prompt in that record.
+
+### Example of a new local skill
+
+Save this as .agents/skills/project-receipts/SKILL.md in a project whose
+approved story defines these rules. Record the change in
+docs/memory/progress.md.
+
+```markdown
+---
+name: project-receipts
+description: Check the project receipt text against its approved billing story.
+---
+
+# Receipt review
+
+Use only the approved story and synthetic receipts. Compare the total and
+currency against the order. Stop if the story is missing. For example, an order
+for EUR 8 requires EUR 8 on the receipt. Test a mismatch and record both
+outcomes.
+```
 
 ### Maintain with the code
 
@@ -200,9 +223,8 @@ setup.
 
 ## Onboarding checks
 
-The unit suite verifies the manual skill order against the command output, the
-twelve entry questions and every tool pointer. Check the actual client in a
-clean environment with no global settings. Ask it to locate the completion
+The unit suite checks the startup contract. Manually check the actual client in
+a clean environment with no global settings. Ask it to locate the completion
 rules, startup, verification, product gate, staging promotion, tokens, events,
 bug reproduction, ADRs, module boundary, disputed failures and content. Require
 the corresponding repository references. Restart midway and check handoff
@@ -247,19 +269,25 @@ the batch. Restart after any change to instructions, credentials, checkout or
 client configuration.
 
 ```sh
-printf '%s\n' 'What counts as done?' 'How should a component be registered?' | python3 -B scripts/gam.py
+# Save one verified preflight object outside the checkout. Use the actual
+# Codex provider ID, resolved model ID and explicit reasoning effort.
+{ printf '%s\n' "$(cat ../preflight.json)" 'What counts as done?'; } | python3 -B scripts/gam.py
 ```
 
-By default your personal catalog remains visible. In a project with an approved
-self-contained library, `python3 -B scripts/gam.py --repo-only` excludes
-personal home .agents skill entries for this process via Codex skill settings.
-Use it only when project skills cover the work and no personal procedure is
-required. It does not edit the installed skills or user configuration. The
-reader disables plugins and shell snapshots for this session. Keep project and
-host safety rules. Use the normal agent for tools, private material, changes,
-live research, ambiguous requests and anything requiring additional context.
-This reader is intended for trusted local environments. Read-only file access is
-not a network isolation boundary.
+Use compact, single-line JSON per docs/agent-gates.md. Each question inherits
+the routed skills. Start a new batch for a different scope. The reader compares
+the confirmed values with each new thread before sending the prompt. Missing
+runtime fields block the reader. By default your personal catalog remains
+visible. In a project with an approved self-contained library,
+`python3 -B scripts/gam.py --repo-only` excludes personal home .agents skill
+entries for this process via Codex skill settings. Use it only when project
+skills cover the work and no personal procedure is required. It does not edit
+the installed skills or user configuration. The reader disables plugins and
+shell snapshots for this session. Keep project and host safety rules. Use the
+normal agent for tools, private material, changes, live research, ambiguous
+requests and anything requiring additional context. This reader is intended for
+trusted local environments. Read-only file access is not a network isolation
+boundary.
 
 Provide one safe question per line. The short reader loads only the mandatory
 contract unless the calling agent supplies comma-separated skill IDs and a tab

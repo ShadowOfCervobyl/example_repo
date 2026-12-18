@@ -24,7 +24,7 @@ apply.
 
 Every agent loads `skill-creator`, `grill-me` and `handoff` at entry. These are
 locked shared procedures. Only their project-specific outputs evolve without
-owner approval. For a project skill change run
+user approval. For a project skill change run
 `node scripts/repo-skills.mjs --load --skill=skill-creator` before editing.
 Review the evaluation evidence and stage the handoff with the skill.
 
@@ -99,31 +99,32 @@ notes, and how to keep context small on a long task (skill `context-budget`):
 4. Before you change a shared type, an external API contract, auth or a token,
    search for every place that uses it and keep them working in the same change.
 5. Update affected skills and guides. Run `npm run verify:full` and all platform
-   suites on final code.
+   suites on final code. For shared proposals the live loader requires approval.
+   Run the pre-approval tests in an isolated preview per docs/gam-approval.md.
+   Repeat full verification on the real approved index before committing.
 6. Check items 1 to 10 of `docs/definition-of-done.md` one by one; run the
    skills `deslop`, then `independent-review`.
 7. Record memory and run `hygiene`. Review the final diff and repeat
    verification after substantive changes.
-8. Commit each logical step locally (below); the push rule is in `AGENTS.md`
-   (MUST NOT).
-9. Report (below).
-10. Ask the prompt initiator for explicit acceptance of the tested result (item
-    12), then confirm items 11 to 14. After sign-off, the branch goes through
-    its pull request into `staging` when the user says so (`docs/git-and-ci.md`,
-    Pull requests).
+8. Report the tested result and any remaining gaps. For a feature, an
+   independent PM must verify the whole story before you ask the initiator for
+   final acceptance. Collect any protected change approval on the final diff.
+9. Commit locally after acceptance. Recheck the evidence after any edit.
+10. Confirm the remaining definition of done and report the commit. Publish only
+    with explicit permission under docs/git-and-ci.md.
 
 ## Branches
 
-Work flows from a feature branch through a pull request into `staging`, and
-`main` is promoted to the tested `staging` commit. Each step and the merge
-rules: `docs/git-and-ci.md`.
+Follow docs/agent-gates.md locally. When publication is authorized, work flows
+through a pull request into `staging`, and `main` is promoted to the tested
+`staging` commit. Each step and the merge rules: `docs/git-and-ci.md`.
 
 - Branch from `staging`, never from `main`.
 - Name it `<type>/<id>-<slug>`, or `<type>/<slug>` with no story or issue: the
   type is a commit type, the id the story or issue number, the slug a few
   kebab-case words. Examples: `feat/us-012-guest-checkout`,
   `fix/142-rounding-error`, `chore/update-deps`.
-- One branch per plan or small change; delete it after the merge.
+- One local feature per prompt; delete it after the merge.
 
 ## Commits
 
