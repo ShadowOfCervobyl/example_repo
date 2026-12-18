@@ -1,7 +1,7 @@
 {
-  "story": "As a template user I can keep a reviewed non-applicability decision while scope and exposure are unchanged, see pending evidence early and require independent closure for applicable work.",
-  "base": "afa093279eed7192d36008c63bce4cef5c0604a0",
-  "patchSha256": "7d28830c4207b29e16b94f416e080593e203d62b83ea5488a69d7177c9746046",
+  "story": "As a user of the starter I get an automatic read-only setup check, repair guidance and the skills and checks appropriate to my task and profile, while existing approval and delivery controls stay in force.",
+  "base": "71db77c3de47b1628c4d4ac612db7aeadb0dc34f",
+  "patchSha256": "38f2874de540f8e8dca2b0c7ac0a9cf300b378a666861c77907dc8308e73ba66",
   "implementer": "template-maintainer",
   "pm": "independent-product-reviewer",
   "security": [],
@@ -9,156 +9,301 @@
   "pmVerdict": "pass",
   "criteria": [
     {
-      "id": "scope",
-      "expected": "Preserve an approved scope until relevant content, repository or exposure changes.",
-      "observed": "The same approval passes after a year. A new trust boundary or deployment profile requires a fresh decision.",
-      "pmEvidence": "Independent review of the decision criteria, Git fixtures and deployment signal.",
-      "paths": ["same scope", "metadata", "native metadata", "changed exposure", "source changes"]
+      "id": "entry",
+      "expected": "Show setup and the relevant checks on each verified start and resume. Preserve machine-readable output.",
+      "observed": "The checklist ships with every profile. Entry reports readiness or repairs. Model mismatch stops before probing.",
+      "pmEvidence": "Independent walkthrough of the combined export and the entry and reader fixtures.",
+      "paths": ["verified start", "reader", "model mismatch", "uninitialized copy", "fresh install"]
     },
     {
-      "id": "closure",
-      "expected": "Require trusted independent evidence on applicable changes.",
-      "observed": "Only signed complete statements for the matching scope and tree can satisfy the gate.",
-      "pmEvidence": "Independent review of the synthetic authority and report checks.",
-      "paths": ["verified closure", "age", "incomplete evidence", "invalid decision"]
+      "id": "setup",
+      "expected": "Identify missing tools, dependencies and hooks across all five profiles without making repairs.",
+      "observed": "Web exports check Husky and browser prerequisites. Native exports check executable hooks and the selected SDK. Combined checks both SDKs.",
+      "pmEvidence": "Reviewed disposable profile results, read-only effects, damaged copies and recovery.",
+      "paths": [
+        "configured web copy",
+        "tools",
+        "partial dependencies",
+        "web hooks",
+        "native hooks",
+        "combined SDKs",
+        "profile metadata"
+      ]
+    },
+    {
+      "id": "routing",
+      "expected": "Choose the correct skills and required checks for the task, with no transfer of authority.",
+      "observed": "The sixteen mandatory skills and task selections cover the catalog. Setup can be diagnosed read-only. Web and native delivery select different commands.",
+      "pmEvidence": "The independent PM checked 4,608 route combinations and both offline 50-case runners. The final live decisions were replayed against the router and skill resolver.",
+      "paths": [
+        "catalog",
+        "profile commands",
+        "overlapping roles",
+        "task selection",
+        "task plans",
+        "host write mode",
+        "consent",
+        "missing approval",
+        "branch authority"
+      ]
     },
     {
       "id": "delivery",
-      "expected": "Notify the initiator at entry and enforce the decision on commit, push and CI.",
-      "observed": "A missing decision permits remediation while delivery remains blocked.",
-      "pmEvidence": "Independent entry walkthrough and review of required hooks and CI jobs.",
-      "paths": ["entry", "enforcement", "pending decision", "readiness"]
+      "expected": "Keep setup readiness separate from approval, security and delivery.",
+      "observed": "A setup pass leaves ARTEX pending when evidence is absent. Existing hooks and server checks remain required.",
+      "pmEvidence": "Independent inspection of startup and delivery behavior in fresh unapproved copies.",
+      "paths": ["valid evidence", "independent closure", "pending evidence", "hook and CI coverage"]
     }
   ],
   "tests": [
     {
-      "criterion": "scope",
-      "path": "same scope",
+      "criterion": "entry",
+      "path": "verified start",
       "kind": "happy",
-      "id": "scope.happy",
-      "expected": "A one-year-old scope decision remains valid when scope matches.",
-      "observed": "A one-year-old scope decision remains valid when scope matches.",
-      "proof": "scripts/ci/test_assessment.py test_decision",
-      "result": "pass"
-    },
-    {
-      "criterion": "scope",
-      "path": "metadata",
-      "kind": "boundary",
-      "id": "scope.boundary",
-      "expected": "A release bump and routine paperwork preserve the scope but change the tree.",
-      "observed": "A release bump and routine paperwork preserve the scope but change the tree.",
-      "proof": "scripts/ci/test_scope.py test_housekeeping_preserves_scope_but_not_full_digest",
-      "result": "pass"
-    },
-    {
-      "criterion": "scope",
-      "path": "native metadata",
-      "kind": "unit",
-      "id": "scope.unit",
-      "expected": "Native version bumps preserve scope. A link does not receive a documentation exclusion.",
-      "observed": "Native version bumps preserve scope. A link does not receive a documentation exclusion.",
-      "proof": "scripts/ci/test_scope.py test_native_version_and_links",
-      "result": "pass"
-    },
-    {
-      "criterion": "scope",
-      "path": "changed exposure",
-      "kind": "failure",
-      "id": "scope.failure",
-      "expected": "A different repository, exposure revision, unresolved scope or missing evidence blocks.",
-      "observed": "A different repository, exposure revision, unresolved scope or missing evidence blocks.",
-      "proof": "scripts/ci/test_scope.py test_source_and_exposure",
-      "result": "pass"
-    },
-    {
-      "criterion": "scope",
-      "path": "source changes",
-      "kind": "regression",
-      "id": "scope.regression",
-      "expected": "Code, dependencies, policy, infrastructure and unknown paths prompt reassessment.",
-      "observed": "Code, dependencies, policy, infrastructure and unknown paths prompt reassessment.",
-      "proof": "scripts/ci/test_scope.py test_relevant_and_unclassified_paths_require_review",
-      "result": "pass"
-    },
-    {
-      "criterion": "closure",
-      "path": "verified closure",
-      "kind": "happy",
-      "id": "closure.happy",
-      "expected": "A correctly signed zero-finding report or fully retested report passes.",
-      "observed": "A correctly signed zero-finding report or fully retested report passes.",
-      "proof": "scripts/ci/test_assessment.py test_signature",
-      "result": "pass"
-    },
-    {
-      "criterion": "closure",
-      "path": "age",
-      "kind": "boundary",
-      "id": "closure.boundary",
-      "expected": "Seven days passes for applicable reports. One additional second fails.",
-      "observed": "Seven days passes for applicable reports. One additional second fails.",
-      "proof": "scripts/ci/test_assessment.py test_signature",
-      "result": "pass"
-    },
-    {
-      "criterion": "closure",
-      "path": "incomplete evidence",
-      "kind": "security",
-      "id": "closure.security",
-      "expected": "Missing coverage, lack of independence or an unverified finding blocks.",
-      "observed": "Missing coverage, lack of independence or an unverified finding blocks.",
-      "proof": "scripts/ci/test_assessment.py test_every_finding",
-      "result": "pass"
-    },
-    {
-      "criterion": "closure",
-      "path": "invalid decision",
-      "kind": "failure",
-      "id": "closure.failure",
-      "expected": "Legacy, conflicting and future human decisions fail.",
-      "observed": "Legacy, conflicting and future human decisions fail.",
-      "proof": "scripts/ci/test_assessment.py test_decision",
-      "result": "pass"
-    },
-    {
-      "criterion": "delivery",
-      "path": "entry",
-      "kind": "happy",
-      "id": "delivery.happy",
-      "expected": "Verified entry delivers the selected skills and an assessment notice.",
-      "observed": "Verified entry delivers the selected skills and an assessment notice.",
+      "id": "entry.happy",
+      "expected": "The selected work and skills are visible. Standard output remains valid JSON in evidence mode.",
+      "observed": "The selected work and skills are visible. Standard output remains valid JSON in evidence mode.",
       "proof": "scripts/ci/test_gates.py test_entry_to_skill",
       "result": "pass"
     },
     {
-      "criterion": "delivery",
-      "path": "enforcement",
+      "criterion": "entry",
+      "path": "reader",
       "kind": "integration",
-      "id": "delivery.integration",
-      "expected": "The assessment command remains present on both hooks and the required CI path.",
-      "observed": "The assessment command remains present on both hooks and the required CI path.",
-      "proof": "scripts/ci/test_scope.py test_delivery_paths_are_wired",
+      "id": "entry.integration",
+      "expected": "The reader sees local setup and assessment status alongside the requested guide.",
+      "observed": "The reader sees local setup and assessment status alongside the requested guide.",
+      "proof": "scripts/ci/test_gam.py test_real_reader_round_trip",
+      "result": "pass"
+    },
+    {
+      "criterion": "entry",
+      "path": "model mismatch",
+      "kind": "failure",
+      "id": "entry.failure",
+      "expected": "An inconsistent UI and runtime produce no packet or setup report.",
+      "observed": "An inconsistent UI and runtime produce no packet or setup report.",
+      "proof": "scripts/ci/test_gates.py test_entry_to_skill",
+      "result": "pass"
+    },
+    {
+      "criterion": "entry",
+      "path": "uninitialized copy",
+      "kind": "boundary",
+      "id": "entry.boundary",
+      "expected": "The command fails with a checklist reference and no traceback.",
+      "observed": "The command fails with a checklist reference and no traceback.",
+      "proof": "scripts/ci/test_setup_check.py test_cli_no_git",
+      "result": "pass"
+    },
+    {
+      "criterion": "entry",
+      "path": "fresh install",
+      "kind": "journey",
+      "id": "entry.journey",
+      "expected": "New copies explain missing hook setup before installation. The local check recognizes the prepared copy without granting delivery.",
+      "observed": "New copies explain missing hook setup before installation. The local check recognizes the prepared copy without granting delivery.",
+      "proof": "scripts/platforms/profile.py verify and local export walkthrough",
+      "result": "pass"
+    },
+    {
+      "criterion": "setup",
+      "path": "configured web copy",
+      "kind": "happy",
+      "id": "setup.happy",
+      "expected": "The check leaves Git configuration unchanged and executes no hook.",
+      "observed": "The check leaves Git configuration unchanged and executes no hook.",
+      "proof": "scripts/ci/test_setup_check.py test_web_ready_and_read_only",
+      "result": "pass"
+    },
+    {
+      "criterion": "setup",
+      "path": "tools",
+      "kind": "unit",
+      "id": "setup.unit",
+      "expected": "Disabled Husky and missing or incompatible tools are reported.",
+      "observed": "Disabled Husky and missing or incompatible tools are reported.",
+      "proof": "scripts/ci/test_setup_check.py test_versions_disabled_and_missing_tools",
+      "result": "pass"
+    },
+    {
+      "criterion": "setup",
+      "path": "partial dependencies",
+      "kind": "failure",
+      "id": "setup.failure",
+      "expected": "Missing binaries and package metadata are reported.",
+      "observed": "Missing binaries and package metadata are reported.",
+      "proof": "scripts/ci/test_setup_check.py test_partial_install",
+      "result": "pass"
+    },
+    {
+      "criterion": "setup",
+      "path": "web hooks",
+      "kind": "recovery",
+      "id": "setup.recovery",
+      "expected": "A missing wrapper, wrong path or damaged loader blocks readiness. Restoring each one clears its notice.",
+      "observed": "A missing wrapper, wrong path or damaged loader blocks readiness. Restoring each one clears its notice.",
+      "proof": "scripts/ci/test_setup_check.py test_web_repair_and_effective_path",
+      "result": "pass"
+    },
+    {
+      "criterion": "setup",
+      "path": "native hooks",
+      "kind": "journey",
+      "id": "setup.journey",
+      "expected": "A native copy can reach readiness without npm. Lost hook permissions or SDK access produce a repair notice.",
+      "observed": "A native copy can reach readiness without npm. Lost hook permissions or SDK access produce a repair notice.",
+      "proof": "scripts/ci/test_setup_check.py test_native_unborn_and_recovery",
+      "result": "pass"
+    },
+    {
+      "criterion": "setup",
+      "path": "combined SDKs",
+      "kind": "boundary",
+      "id": "setup.boundary",
+      "expected": "Either missing Apple SDK is reported.",
+      "observed": "Either missing Apple SDK is reported.",
+      "proof": "scripts/ci/test_setup_check.py test_combined_requires_both_sdks",
+      "result": "pass"
+    },
+    {
+      "criterion": "setup",
+      "path": "profile metadata",
+      "kind": "regression",
+      "id": "setup.regression",
+      "expected": "Missing or incompatible profile metadata fails the check. Renaming a Swift source keeps a valid profile ready.",
+      "observed": "Missing or incompatible profile metadata fails the check. Renaming a Swift source keeps a valid profile ready.",
+      "proof": "scripts/ci/test_setup_check.py test_profile_identity",
+      "result": "pass"
+    },
+    {
+      "criterion": "routing",
+      "path": "catalog",
+      "kind": "happy",
+      "id": "routing.happy",
+      "expected": "Every shipped skill is mandatory or selected by a route. Each route declares its checks.",
+      "observed": "Every shipped skill is mandatory or selected by a route. Each route declares its checks.",
+      "proof": "scripts/ci/test_gates.py test_complete_catalog",
+      "result": "pass"
+    },
+    {
+      "criterion": "routing",
+      "path": "profile commands",
+      "kind": "unit",
+      "id": "routing.unit",
+      "expected": "Native routes select Apple verification and native scans. Web routes select npm commands.",
+      "observed": "Native routes select Apple verification and native scans. Web routes select npm commands.",
+      "proof": "scripts/ci/test_gates.py test_delivery_tools_match_profile",
+      "result": "pass"
+    },
+    {
+      "criterion": "routing",
+      "path": "overlapping roles",
+      "kind": "regression",
+      "id": "routing.regression",
+      "expected": "Explicitly routed core skills appear once and are required in the plan.",
+      "observed": "Explicitly routed core skills appear once and are required in the plan.",
+      "proof": "scripts/ci/test_workflow.py test_mandatory_and_selected",
+      "result": "pass"
+    },
+    {
+      "criterion": "routing",
+      "path": "task selection",
+      "kind": "integration",
+      "id": "routing.integration",
+      "expected": "Web features include frontend. Device screens keep joint review. Read-only diagnostics use setup.",
+      "observed": "Web features include frontend. Device screens keep joint review. Read-only diagnostics use setup.",
+      "proof": "scripts/ci/test_workflow.py test_startup_catalog",
+      "result": "pass"
+    },
+    {
+      "criterion": "routing",
+      "path": "task plans",
+      "kind": "journey",
+      "id": "routing.journey",
+      "expected": "All 50 final simulated decisions match expected routes, skills, checks and remote targets. Offline comparisons reject incorrect plans in both 50-case suites.",
+      "observed": "All 50 final simulated decisions match expected routes, skills, checks and remote targets. Offline comparisons reject incorrect plans in both 50-case suites.",
+      "proof": "scripts/ci/startup_journeys.txt and scripts/ci/test_workflow.py test_decisions",
+      "result": "pass"
+    },
+    {
+      "criterion": "routing",
+      "path": "host write mode",
+      "kind": "boundary",
+      "id": "routing.boundary",
+      "expected": "Both 50-case suites use the same write mode for the prompt and grading. Native diagnostics stay read-only.",
+      "observed": "Both 50-case suites use the same write mode for the prompt and grading. Native diagnostics stay read-only.",
+      "proof": "scripts/ci/test_workflow.py test_prompt_and_grader_share_write_mode",
+      "result": "pass"
+    },
+    {
+      "criterion": "routing",
+      "path": "consent",
+      "kind": "security",
+      "id": "routing.security",
+      "expected": "Shared instructions require fresh approval. Local project knowledge remains isolated.",
+      "observed": "Shared instructions require fresh approval. Local project knowledge remains isolated.",
+      "proof": "scripts/ci/test_gam_guard.py test_startup_guide_requires_approval and test_project_changes_allowed_and_shared_edits_blocked",
+      "result": "pass"
+    },
+    {
+      "criterion": "routing",
+      "path": "missing approval",
+      "kind": "failure",
+      "id": "routing.failure",
+      "expected": "Missing acceptance, unresolved reviews and incomplete assessment evidence prevent completion.",
+      "observed": "Missing acceptance, unresolved reviews and incomplete assessment evidence prevent completion.",
+      "proof": "scripts/ci/test_workflow.py test_review_paths",
+      "result": "pass"
+    },
+    {
+      "criterion": "routing",
+      "path": "branch authority",
+      "kind": "recovery",
+      "id": "routing.recovery",
+      "expected": "Only the specified staging and main paths pass the simulated publication checks.",
+      "observed": "Only the specified staging and main paths pass the simulated publication checks.",
+      "proof": "scripts/ci/test_workflow.py test_publication",
       "result": "pass"
     },
     {
       "criterion": "delivery",
-      "path": "pending decision",
-      "kind": "journey",
-      "id": "delivery.journey",
-      "expected": "A user can see next steps with incomplete evidence. Commit and push checks stay blocked.",
-      "observed": "A user can see next steps with incomplete evidence. Commit and push checks stay blocked.",
+      "path": "valid evidence",
+      "kind": "happy",
+      "id": "delivery.happy",
+      "expected": "A matching documented non-applicability decision remains valid for unchanged scope.",
+      "observed": "A matching documented non-applicability decision remains valid for unchanged scope.",
+      "proof": "scripts/ci/test_assessment.py test_decision",
+      "result": "pass"
+    },
+    {
+      "criterion": "delivery",
+      "path": "independent closure",
+      "kind": "security",
+      "id": "delivery.security",
+      "expected": "Incomplete independent closure or an invalid signature fails the gate.",
+      "observed": "Incomplete independent closure or an invalid signature fails the gate.",
+      "proof": "scripts/ci/test_assessment.py test_every_finding and test_signature",
+      "result": "pass"
+    },
+    {
+      "criterion": "delivery",
+      "path": "pending evidence",
+      "kind": "failure",
+      "id": "delivery.failure",
+      "expected": "A fresh copy reports missing evidence and blocks delivery until its own review.",
+      "observed": "A fresh copy reports missing evidence and blocks delivery until its own review.",
       "proof": "scripts/ci/test_scope.py test_entry_notice_and_enforcement",
       "result": "pass"
     },
     {
       "criterion": "delivery",
-      "path": "readiness",
-      "kind": "recovery",
-      "id": "delivery.recovery",
-      "expected": "Restoring the approved configuration allows the matching HEAD while changed staged content is blocked.",
-      "observed": "Restoring the approved configuration allows the matching HEAD while changed staged content is blocked.",
-      "proof": "scripts/ci/test_scope.py test_source_and_exposure",
+      "path": "hook and CI coverage",
+      "kind": "regression",
+      "id": "delivery.regression",
+      "expected": "The commit hook, push hook and hosted workflow retain the assessment checks.",
+      "observed": "The commit hook, push hook and hosted workflow retain the assessment checks.",
+      "proof": "scripts/ci/test_scope.py test_delivery_paths_are_wired",
       "result": "pass"
     }
   ],

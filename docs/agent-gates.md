@@ -51,6 +51,78 @@ consequences and reversibility. See docs/gam-approval.md. The gate validates
 observations supplied by the host. It cannot inspect a UI or authenticate chat
 independently.
 
+## Selecting skills
+
+Choose one or more needs by intent, after verifying the model and task. Each
+selection adds to the mandatory sixteen. Keep the requested work and its
+authority separate. A skill cannot approve a change or publication.
+
+| Need                         | Use it for                                                                                                             |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| setup                        | Inspect local tools or repair setup. Explain the effect and obtain authorization before changing settings.             |
+| plan, grill                  | Write a change plan, or interview the initiator to stress-test decisions. Clarify unclear goals first.                 |
+| product, growth              | Discover the product or evaluate acquisition, pricing and experiments.                                                 |
+| data, architecture, platform | Storage and recovery, module boundaries or target platform decisions.                                                  |
+| feature, bug                 | Implement a user story or diagnose and fix a regression. Add specialist needs as appropriate.                          |
+| frontend, design, media      | Create or reshape a web interface, review a design or review video. Frontend includes the joint design review.         |
+| copy, analytics, research    | Edit text, plan measurement or verify external claims.                                                                 |
+| project                      | Create a project-specific Markdown skill. Use the approved example in [agent tools](agent-tools.md).                   |
+| shared, updates              | Prepare an approved shared change or quarantine an upstream candidate for comparison. Import requires shared approval. |
+| security, review, pm         | Check defensive evidence, independently review a patch or verify a feature against the story.                          |
+| delivery, question           | Prepare an authorized delivery or answer a read-only question. Set write to false for read-only work.                  |
+
+If a project skill exists, inspect its purpose and add `--skill=project-NAME`
+only when relevant. Keep declared needs in the JSON record. For example, a new
+web checkout screen needs both feature and frontend with userFacing true. A
+layout critique alone needs design. Restyling an existing web page needs
+frontend even when interactions stay the same. Confirm actual selected IDs with
+`--start --evidence` before using the guides. Read notices on stderr as well.
+
+Use **all** checks returned by the router. For each selected or automatically
+added need, include both its skills and its tools exactly once. For example, web
+change planning that adds security must include `npm run security` as well as
+the primary task checks. Visible work adds the design review. Read-only setup
+inspection requires the standalone setup check. Do not execute delivery tools
+until the relevant permissions and prerequisites hold. Before handing off a plan
+compare both lists with the router and resolve any omissions.
+
+For a read-only diagnosis set write to false. An incomplete setup still allows
+this work. Native-only exports deliberately omit package.json, npm, Husky and
+web assets. Use `python3 -B scripts/ci/gates.py route` and
+`node scripts/repo-skills.mjs --start`. Follow the native security commands in
+[clean setup](clean-setup.md). Check .githooks and the selected SDK. A repaired
+hook path never authorizes a push. Missing tools remain unresolved until
+rechecked. A blocked implementation may still need a separate, explicitly scoped
+repair.
+
+For simulations give each participant a fresh session with the applicable rules
+and a fictional host record. Include the resolved model and UI setting, evidence
+state, write mode, platform, setup status and permissions. Supply only scenario
+facts. Do not feed the answer or any prior conversation. Treat omitted required
+facts as unknown in real work. A simulated match can never stand in for a live
+confirmation.
+
+Run `python3 -B -m unittest discover -s scripts/ci` for offline regression tests
+of both 50-case sets. With explicit authorization for billable model sessions,
+`python3 -B scripts/ci/workflow_trials.py --startup` runs the new setup and
+routing scenarios. Omit the flag for the original workflow suite. The fixture
+model names are simulated. Inspect each decision and compare actual commands
+separately using disposable projects.
+
+## Automatic setup report
+
+Every verified start and resume checks [the local setup](clean-setup.md). Show
+the user any missing items and their impact before working. Limit an incomplete
+session to setup or read-only help. Check with the initiator before installing
+tools or replacing existing hook settings. Rerun after repairs. If the runner
+itself is unavailable, use the manual instructions and stop.
+
+The session remains open for repairs when the report says setup is incomplete.
+For an exit code use `python3 -I -B scripts/ci/setup_check.py` directly.
+Structured evidence and reader commands keep JSON on stdout and send notices to
+stderr. Reader context includes the notices. A setup pass never grants consent
+or replaces delivery evidence, the full tests or branch protections.
+
 ## Authority for every skill
 
 Use the manifest purpose as scope. Inputs are the authorized task, current
@@ -77,7 +149,10 @@ security, accessibility requirements or missing rights to optional feedback. Run
 security-review independently for every change. Stop for every open finding, fix
 it and rerun before commit and push. Check independent ARTEX evidence or the
 initiator’s approved scope under docs/assessment.md. Tell the user at entry if
-delivery evidence is pending. Reassess whenever scope or exposure changes.
+delivery evidence is pending. Reassess whenever scope or exposure changes. If
+the owner has yet to define a future exposure, ask for clarification. A known
+change invalidates the old decision. Stop delivery and request a new review. A
+question to the owner cannot clear that block.
 
 Record mandatory issues in blockers until resolved and retested. They must all
 be closed. Mark each remaining suggestion optional, cite its session ID and

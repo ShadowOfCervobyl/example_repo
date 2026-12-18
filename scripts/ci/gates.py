@@ -10,6 +10,11 @@ import sys
 
 ROUTES = {
     "copy": ["orwell-writing"],
+    "setup": ["project-stack"],
+    "data": ["data-systems"],
+    "growth": ["growth"],
+    "grill": ["grilling"],
+    "plan": ["plan-a-change"],
     "bug": ["diagnosing-bugs", "tdd"],
     "architecture": ["project-architecture", "codebase-design"],
     "product": ["discovery", "product-definition"],
@@ -36,7 +41,21 @@ ROUTES = {
     "review": ["independent-review"],
     "question": [],
 }
+ROUTES["frontend"] = ["frontend-design", *ROUTES["design"]]
 TOOLS = {
+    "question": "read approved inputs",
+    "architecture": "boundary review",
+    "product": "product discovery",
+    "review": "independent patch review",
+    "copy": "editorial review",
+    "analytics": "event and consent checks",
+    "platform": "platform and token checks",
+    "setup": "python3 -I -B scripts/ci/setup_check.py",
+    "data": "data integrity and recovery checks",
+    "growth": "experiment and consent review",
+    "plan": "change plan and acceptance criteria",
+    "grill": "decision interview",
+    "frontend": "isolated reviews",
     "feature":"GAM test matrix and PM review",
     "pm":"story acceptance walkthrough",
     "research": "primary sources then Firecrawl",
@@ -49,6 +68,11 @@ TOOLS = {
     "shared": "diff review",
     "bug": "regression test",
 }
+
+
+if os.path.isfile("VERSION") and not os.path.isfile("package.json"):
+    TOOLS["security"] = "python3 -B scripts/ci/security.py and gitleaks history and directory checks"
+    TOOLS["delivery"] = "python3 -B scripts/platforms/apple.py verify"
 
 
 def require(condition, message):
@@ -100,14 +124,14 @@ def route(data):
     for flag in ("userFacing", "destructive", "write"):
         require(type(data.get(flag, False)) is bool, "invalid " + flag)
     if (data.get("write", True) or data.get("userFacing") or data.get("destructive")
-            or set(needs) & {"bug","feature","delivery","design","media","shared","updates"}):
+            or set(needs) & {"bug","feature","delivery","design","frontend","media","shared","updates"}):
         needs.append("security")
-    if data.get("userFacing") is True and "design" not in needs:
+    if data.get("userFacing") is True and not {"design", "frontend"} & set(needs):
         needs.append("design")
     return dict(
         skills=list(dict.fromkeys(s for n in needs for s in ROUTES[n])),
-        tools=list(dict.fromkeys(TOOLS.get(n, "read approved inputs") for n in needs)),
-        review=bool({"media", "design"} & set(needs)),
+        tools=list(dict.fromkeys(TOOLS[n] for n in needs)),
+        review=bool({"media", "design", "frontend"} & set(needs)),
     )
 
 

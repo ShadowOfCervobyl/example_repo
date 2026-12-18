@@ -14,6 +14,7 @@ LOCKED = {
     ".semgrepignore",
     "docs/skills-manifest.json",
     "docs/agent-gates.md",
+    "docs/clean-setup.md",
     "docs/assessment.md",
     "docs/git-and-ci.md",
     "scripts/gitleaks-local.mjs",

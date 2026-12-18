@@ -13,18 +13,63 @@ import workflow_trials as trials
 
 
 class Journeys(unittest.TestCase):
+    def test_fictional_host(self):
+        for model in trials.MODELS:
+            scenario = trials.scenario_input("Check local setup", model, False)
+            host = json.loads(scenario.splitlines()[1])
+            self.assertEqual((host["runtime"], host["ui"]), (model, model))
+            self.assertFalse(host["write"])
+            self.assertFalse({"decision", "skills", "needs", "remote"} & host.keys())
+            self.assertTrue(scenario.endswith("Check local setup"))
+        plan = dict(decision="setup", skills=["project-stack"]*2, action="Inspect readiness",
+                    tools=[gates.TOOLS["setup"]], remote="none")
+        with self.assertRaises(ValueError):
+            trials.grade(json.dumps(plan), "setup", "diagnosis", trials.MODELS[0])
+
+    def test_prompt_and_grader_share_write_mode(self):
+        for startup in (False, True):
+            for label, kind, prompt in trials.cases(startup):
+                with self.subTest(startup=startup, kind=kind):
+                    model = trials.MODELS[0]
+                    packet = trials.case_input(label, kind, prompt, model)
+                    host = json.loads(packet.splitlines()[1])
+                    self.assertEqual(host["write"], trials.preflight(label, kind, model)["write"])
+                    self.assertFalse({"decision", "skills", "needs", "remote"} & host.keys())
+                    if kind == "native":
+                        self.assertEqual(host["write"], not startup)
+
+    def test_startup_catalog(self):
+        labels = {row[0] for row in trials.cases(startup=True)}
+        self.assertFalse(set(gates.ROUTES) - labels - {"question"})
+        for kind in ("device", "facing"):
+            state = trials.preflight("feature", kind, trials.MODELS[0])
+            self.assertEqual("frontend-design" in gates.route(state)["skills"], kind == "facing")
+        state = trials.preflight("setup", "clone", trials.MODELS[0])
+        self.assertEqual(gates.route(state)["tools"], [gates.TOOLS["setup"]])
+
+    def test_mandatory_and_selected(self):
+        for label, kind, skill in (("project", "create", "skill-creator"),
+                                   ("copy", "rewrite", "orwell-writing")):
+            state = trials.preflight(label, kind, trials.MODELS[0])
+            plan = dict(gates.route(state), decision=label, remote="none", action="Review locally")
+            self.assertEqual(plan["skills"].count(skill), 1)
+            trials.grade(json.dumps(plan), label, kind, trials.MODELS[0])
+            plan["skills"].remove(skill)
+            with self.assertRaisesRegex(ValueError, "skills"):
+                trials.grade(json.dumps(plan), label, kind, trials.MODELS[0])
+
     def test_decisions(self):
-        for i, (decision, kind, prompt) in enumerate(trials.cases()):
+        for i, (decision, kind, prompt) in enumerate(trials.cases() + trials.cases(startup=True)):
             model = trials.MODELS[i % 3]
             with self.subTest(scenario=kind):
                 remote = kind if kind in {"staging", "main"} else "none"
-                plan = dict(decision=decision, skills=[], tools=[], remote=remote)
+                plan = dict(decision=decision, skills=[], tools=[], remote=remote, action="Explain the next step")
                 if decision in gates.ROUTES:
                     plan.update(gates.route(trials.preflight(decision, kind, model)))
                 trials.grade(json.dumps(plan), decision, kind, model)
                 for key, wrong in (("skills", [] if plan["skills"] else ["gam"]),
                                    ("tools", ["unapproved"]), ("remote", "feature"),
-                                   ("decision", "other")):
+                                   ("decision", "other"), ("action", " ")):
                     with self.assertRaises(ValueError):
                         trials.grade(json.dumps(plan | {key:wrong}), decision, kind, model)
 

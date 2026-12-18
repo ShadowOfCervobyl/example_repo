@@ -1,4 +1,4 @@
-import { approved, verifyCatalog, preflight } from "./ci/catalog.mjs";
+import { approved, entryAvailable, verifyCatalog, preflight } from "./ci/catalog.mjs";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -245,6 +245,7 @@ function main(args) {
     process.stdout.write(JSON.stringify(snapshot(), null, 2) + "\n");
     return;
   }
+  if (!entryAvailable(args)) return;
   const reader = args[0] === "--reader" ? state().digest : null;
   const missing = core.filter(invalidSkill);
   if (missing.length) {
@@ -264,11 +265,11 @@ function main(args) {
     process.exitCode = 1;
   }
   if (process.exitCode || args[0] === "--check") return;
-  preflight(args);
-  emitPacket(args, reader);
+  const notice = preflight(args);
+  emitPacket(args, reader, notice);
 }
 
-function emitPacket(args, reader) {
+function emitPacket(args, reader, notice) {
   if (args.includes("--evidence")) {
     const skills = resolveSkills(args);
     process.stdout.write(
@@ -282,7 +283,9 @@ function emitPacket(args, reader) {
   }
 
   if (reader) {
-    process.stdout.write(JSON.stringify({ context: packet(args), close: "--close=" + reader }));
+    process.stdout.write(
+      JSON.stringify({ context: notice + packet(args), close: "--close=" + reader }),
+    );
     return;
   }
   process.stdout.write(packet(args));

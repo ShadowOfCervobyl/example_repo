@@ -24,6 +24,10 @@ design tokens, Vitest and Playwright; a project can replace it through an ADR.
 
 ## Start safely
 
+Follow the [clean setup checklist](docs/clean-setup.md) for every new copy.
+Agent startup reports missing tools and hooks. You can run the same check before
+installing dependencies with `python3 -I -B scripts/ci/setup_check.py`.
+
 Before installing, inspect the source and verify the revision with the
 maintainer. Use Node 24, Python 3, Git, Gitleaks and Semgrep 1.190.0 on PATH.
 Install the scanner in an isolated environment, for example with
@@ -44,10 +48,12 @@ require a privately issued, independently verified closure for the exact tree.
 
 ## Quick start
 
-You need Node 24 (`.nvmrc`) with npm 11, and gitleaks for the secret scan.
+Use a trusted Git clone with the tools listed above and npm 11.
 
 ```bash
 npm ci            # install the packages and the git hooks
+npx playwright install chromium
+python3 -I -B scripts/ci/setup_check.py
 npm run dev       # start the app on http://localhost:3000
 npm run verify    # run the fast checks
 ```
